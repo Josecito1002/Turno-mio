@@ -58,6 +58,7 @@ paso: Texto con {victima}
 lanzable-desde: cementerio, exilio
 descartar-primero: si          # es la primera opción al descartar para un tutor
 sacrificio-desde-mano: si      # se puede lanzar para usarla de sacrificio (Phyrexian Dreadnought)
+exilia-por-mana: si           # como Food Chain: exilia una criatura tuya y da su valor + 1 para criaturas (permite relanzar al comandante)
 ```
 
 ## [mana]

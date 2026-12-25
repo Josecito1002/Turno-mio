@@ -131,6 +131,16 @@ public class PruebaMotor {
         System.out.println("=== Food Chain + Squee + Minsc en el campo: armada " + fc.armada + ", Minsc " + minsc);
         if (!fc.armada || !minsc) { System.out.println("  FALLO: Food Chain armada debería ofrecer Minsc con Food Chain"); fallos++; }
 
+        // Food Chain y Rocco en el campo, Squee en la biblioteca: exiliar a Rocco y relanzarlo con X=3 por Squee
+        Estado fr = estado(2, nada, new String[] {"Food Chain", "Rocco, Cabaretti Caterer", "Formidable Speaker", "Badgermole Cub", "Tataru Taru", "Elvish Mystic", "Forest"}, nada);
+        fr.impuesto = 2;
+        caso("Food Chain + Rocco en el campo, Squee en la biblioteca", fr, "Food Chain + Squee");
+        detalle(fr, "Food Chain + Squee");
+        // Formidable Speaker + Minsc en la mano: Speaker busca a Academy Rector, Minsc la mata y llega Food Chain
+        Estado sm = estado(12, new String[] {"Formidable Speaker", "Minsc & Boo, Timeless Heroes", "Defense Grid"}, new String[] {"Rocco, Cabaretti Caterer", "Badgermole Cub", "Forest"}, nada);
+        sm.impuesto = 2;
+        caso("Speaker + Minsc en la mano, Rocco en el campo, 12 de maná", sm, "Food Chain + Squee", "Vivien on the Hunt (Arena Rector)");
+
         // consejo de mulligan
         Estado m1 = estado(0, new String[] {"Forest", "Plains", "Birds of Paradise", "Pia, Aether Ascetic", "Squee, the Immortal", "Infernal Plunge", "Sol Ring"}, nada, nada);
         ConsejoMulligan k1 = ConsejoMulligan.evaluar(m1, guia);

@@ -183,6 +183,9 @@ paso: Lanza Eldritch Evolution (3) sacrificando a {victima} (además buscas una 
 lanzable-desde: cementerio, exilio
 descartar-primero: si
 
+[carta] Food Chain
+exilia-por-mana: si
+
 [carta] Phyrexian Dreadnought
 sacrificio-desde-mano: si
 

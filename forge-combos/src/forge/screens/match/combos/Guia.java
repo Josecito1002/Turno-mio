@@ -45,6 +45,7 @@ public class Guia {
     public static class Especial {
         public final Set<String> lanzableDesde = new HashSet<>();
         public boolean descartarPrimero, sacrificioDesdeMano;
+        public boolean exiliaPorMana; // como Food Chain: exilia una criatura tuya y da su valor + 1 para lanzar criaturas
     }
 
     public static class Mana {
@@ -211,6 +212,7 @@ public class Guia {
                 case "lanzable-desde": for (String s : lista(v.toLowerCase(), ",")) e.lanzableDesde.add(s); return true;
                 case "descartar-primero": e.descartarPrimero = si(v); return true;
                 case "sacrificio-desde-mano": e.sacrificioDesdeMano = si(v); return true;
+                case "exilia-por-mana": e.exiliaPorMana = si(v); return true;
                 default: return false;
             }
         }
