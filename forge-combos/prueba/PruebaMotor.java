@@ -141,6 +141,11 @@ public class PruebaMotor {
         sm.impuesto = 2;
         caso("Speaker + Minsc en la mano, Rocco en el campo, 12 de maná", sm, "Food Chain + Squee", "Vivien on the Hunt (Arena Rector)");
 
+        // Rocco en la zona de mando con X=1 trae a Dreadnought, que se sacrifica con Academy Rector: llega Food Chain y Squee ya está
+        Estado dr = estado(6, nada, new String[] {"Academy Rector", "Squee, the Immortal", "Badgermole Cub"}, nada);
+        caso("Academy Rector y Squee en el campo, Rocco en mando, 6 de maná", dr, "Food Chain + Squee");
+        detalle(dr, "Food Chain + Squee");
+
         // consejo de mulligan
         Estado m1 = estado(0, new String[] {"Forest", "Temple Garden", "Plains", "Birds of Paradise", "Pia, Aether Ascetic", "Squee, the Immortal", "Sol Ring"}, nada, nada);
         ConsejoMulligan k1 = ConsejoMulligan.evaluar(m1, guia);

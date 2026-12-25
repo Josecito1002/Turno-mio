@@ -356,7 +356,7 @@ public class MotorCombos {
         for (Ruta l : alCampo(carta, prof - 1, false, veto)) {
             Set<String> v = new HashSet<>(veto);
             v.addAll(l.usa);
-            for (Ruta k : matar(carta, v)) {
+            for (Ruta k : matar(carta, v, prof - 1)) {
                 Ruta r = l.mas(k);
                 if (r != null) out.add(r);
             }
@@ -379,10 +379,20 @@ public class MotorCombos {
     }
 
     /** Formas de matar a una criatura propia que está en el campo. */
-    private List<Ruta> matar(String victima, Set<String> veto) {
+    private List<Ruta> matar(String victima, Set<String> veto, int prof) {
         List<Ruta> out = new ArrayList<>();
         for (Guia.Matar m : g.matar) {
             if (veto.contains(m.carta) || m.carta.equals(victima)) continue;
+            if (m.fuente.equals("entra")) {
+                // mata al entrar (Phyrexian Dreadnought): sirve lanzarla o que un tutor la ponga en el campo (Rocco X=1)
+                Set<String> v = new HashSet<>(veto);
+                v.add(victima);
+                for (Ruta l : alCampo(m.carta, Math.max(1, prof), true, v)) {
+                    Ruta r = l.mas(new Ruta(m.coste, texto(m.paso, "victima", corto(victima))));
+                    if (r != null) out.add(r);
+                }
+                continue;
+            }
             boolean ok;
             Carta enMano = null;
             if (m.fuente.equals("campo")) {

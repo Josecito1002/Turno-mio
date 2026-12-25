@@ -108,9 +108,9 @@ paso: Arena Rector muere: exíliala y pon {carta} en el campo
 # ---------------------------------------------------------------------------------------------------------------------
 
 [matar] Phyrexian Dreadnought
-fuente: mano
-coste: 1
-paso: Lanza Phyrexian Dreadnought (1): al entrar, sacrifica a Dreadnought junto con {victima} (suman más de 12 de fuerza)
+fuente: entra
+coste: 0
+paso: Phyrexian Dreadnought entra: sacrifícala junto con {victima} (entre las dos suman 12 de fuerza o más)
 
 [matar] Fury
 fuente: mano

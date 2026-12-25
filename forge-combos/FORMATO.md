@@ -45,8 +45,8 @@ Formas de matar una criatura propia (para disparar habilidades al morir).
 
 ```
 [matar] Phyrexian Dreadnought
-fuente: mano            # mano | campo
-coste: 1                # negativo si te devuelve maná (Ashnod's Altar: -2)
+fuente: entra           # mano | campo | entra (mata al entrar: vale lanzarla o que un tutor la ponga en el campo)
+coste: 0                # negativo si te devuelve maná (Ashnod's Altar: -2)
 requiere: otra-roja     # opcional: otra-roja | en-campo:Mountain|Sacred Foundry
 paso: Texto con {victima}
 ```
