@@ -157,6 +157,11 @@ public class PruebaMotor {
         nr.impuesto = 2;
         caso("Nature's Rhythm, Rocco, Birds y Faeburrow en el campo, 8 de maná", nr, "Food Chain + Squee");
 
+        // Birthing Pod pagando los símbolos pirexianos con vida: 6 de maná y 8 de vida, sacrificando a Rocco (vm 3)
+        Estado bp = estado(6, new String[] {"Birthing Pod", "Tataru Taru"}, new String[] {"Rocco, Cabaretti Caterer", "Delighted Halfling", "Badgermole Cub", "Mana Confluence", "Mana Vault"}, nada);
+        bp.vida = 38;
+        caso("Birthing Pod en la mano, Rocco en el campo, 6 de maná y 38 de vida", bp, "Birthing Pod");
+
         // consejo de mulligan
         Estado m1 = estado(0, new String[] {"Forest", "Temple Garden", "Plains", "Birds of Paradise", "Pia, Aether Ascetic", "Squee, the Immortal", "Sol Ring"}, nada, nada);
         ConsejoMulligan k1 = ConsejoMulligan.evaluar(m1, guia);

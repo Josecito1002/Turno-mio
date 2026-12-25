@@ -367,6 +367,7 @@ resumen: Pod + una criatura de 3 + 6 de maná: Felidar → Karmic → Kiki-Jiki.
 da: fichas-prisa
 piezas: Birthing Pod
 extra: 6
+vida: 8 = 4
 requiere: en-biblioteca:Felidar Guardian|Karmic Guide|Kiki-Jiki, Mirror Breaker; sacrificio:3
 paso: Birthing Pod (2): sacrifica una criatura de 3 y pon a Felidar Guardian; parpadea a Pod (vuelve enderezado).
 paso: Birthing Pod (2): sacrifica a Felidar y pon a Karmic Guide; devuelve a Felidar, que parpadea a Pod.

@@ -85,6 +85,7 @@ color: R               # de qué color es ese maná (W U B R G, C = incoloro). S
 [linea] Kiki-Jiki + Felidar Guardian
 resumen: Qué consigue
 piezas: Kiki-Jiki, Mirror Breaker; Felidar Guardian   # tienen que acabar en el campo; el motor busca cómo
+vida: 8 = 4             # opcional: pagando 8 de vida (maná pirexiano) pide 4 de maná menos
 extra: 0                # maná que pide además de juntar las piezas
 requiere: ...           # condiciones, separadas por ;
 paso: Un paso (se repite la clave por cada paso). Puede usar {ganar} y {listo}.

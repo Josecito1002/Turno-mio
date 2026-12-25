@@ -59,6 +59,7 @@ public class Guia {
         public String titulo, resumen = "";
         public final List<String> piezas = new ArrayList<>();
         public int extra;
+        public int vidaAhorra, vidaPaga;   // vida: 8 = 4 → pagando 8 de vida (maná pirexiano) pide 4 de maná menos
         public final List<String> requiere = new ArrayList<>();
         public final List<String> pasos = new ArrayList<>();
         public final List<String> notas = new ArrayList<>();
@@ -236,6 +237,12 @@ public class Guia {
                 case "resumen": d.resumen = v; return true;
                 case "piezas": d.piezas.addAll(lista(v, ";")); return true;
                 case "extra": d.extra = entero(v, n); return true;
+                case "vida": {
+                    String[] p = v.split("=");
+                    d.vidaPaga = entero(p[0].trim(), n);
+                    if (p.length > 1) d.vidaAhorra = entero(p[1].trim(), n);
+                    return true;
+                }
                 case "requiere": d.requiere.addAll(lista(v, ";")); return true;
                 case "paso": d.pasos.add(v); return true;
                 case "nota": d.notas.add(v); return true;

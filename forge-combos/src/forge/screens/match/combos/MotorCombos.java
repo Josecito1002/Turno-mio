@@ -619,8 +619,24 @@ public class MotorCombos {
         if (listas.isEmpty()) { cerrar(l, porQue, pasos); return; }
         listas.sort(POR_COSTE);
         Ruta r = listas.get(0);
+        boolean pagable = false;
         for (Ruta x : listas) {
-            if (x.pide() <= e.manaTotal() && e.alcanzanColores(x.pips)) { r = x; break; }
+            if (x.pide() <= e.manaTotal() && e.alcanzanColores(x.pips)) { r = x; pagable = true; break; }
+        }
+        if (!pagable && d.vidaAhorra > 0 && e.vida > d.vidaPaga) {
+            // maná pirexiano: la misma ruta pagando vida en vez de maná
+            for (Ruta x : listas) {
+                Ruta v = x.mas(new Ruta(-d.vidaAhorra, null));
+                if (v == null) continue;
+                v.pico = Math.max(0, x.pico - d.vidaAhorra);
+                v.entrada = Math.max(0, x.entrada - d.vidaAhorra);
+                if (v.pide() <= e.manaTotal() && e.alcanzanColores(v.pips)) {
+                    r = v;
+                    l.vida = d.vidaPaga;
+                    r.nota("Pagas " + d.vidaPaga + " de vida en vez de " + d.vidaAhorra + " de maná (los símbolos pirexianos).");
+                    break;
+                }
+            }
         }
         if (listo != null) for (int i = 0; i < pasos.size(); i++) pasos.set(i, pasos.get(i).replace("{listo}", corto(listo)));
         terminar(l, r, pasos);
