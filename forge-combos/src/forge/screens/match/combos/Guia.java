@@ -39,6 +39,7 @@ public class Guia {
     public static class Matar {
         public String carta, fuente = "mano", paso = "";
         public int coste;
+        public int devuelve = -1;    // devuelve-vm: maná solo para criaturas = valor de maná de la víctima + esto (Metamorphosis: 1)
         public final List<String> requiere = new ArrayList<>();
     }
 
@@ -203,6 +204,7 @@ public class Guia {
                 case "coste": m.coste = entero(v, n); return true;
                 case "paso": m.paso = v; return true;
                 case "requiere": m.requiere.addAll(lista(v, ";")); return true;
+                case "devuelve-vm": m.devuelve = entero(v, n); return true;
                 default: return false;
             }
         }

@@ -35,14 +35,16 @@ public class MotorCombos {
         final List<String> notas = new ArrayList<>();
         boolean dejaComandante; // el comandante queda en el campo (sirve de criatura para sacrificar)
         String pips = "";       // símbolos de color que piden los hechizos que lanza
+        int entrada;            // lo que pide el primer paso: ningún ahorro posterior lo baja
 
         Ruta() {}
 
         /** El maná que tienes que tener para hacerla entera, en orden. */
-        int pide() { return Math.max(0, Math.max(coste, pico)); }
+        int pide() { return Math.max(entrada, Math.max(coste, pico)); }
         Ruta(int coste, String paso, String... usa) {
             this.coste = coste;
             this.pico = Math.max(0, coste);
+            this.entrada = this.pico;
             if (paso != null && !paso.isEmpty()) pasos.add(paso);
             this.usa.addAll(Arrays.asList(usa));
         }
@@ -58,6 +60,7 @@ public class MotorCombos {
             Ruta r = new Ruta();
             r.coste = coste + o.coste;
             r.pico = Math.max(pico, coste + o.pico);
+            r.entrada = pasos.isEmpty() && coste == 0 ? o.entrada : entrada;
             r.usa.addAll(usa); r.usa.addAll(o.usa);
             r.pasos.addAll(pasos); r.pasos.addAll(o.pasos);
             for (String n : notas) if (!r.notas.contains(n)) r.notas.add(n);
@@ -379,6 +382,14 @@ public class MotorCombos {
     }
 
     /** Formas de matar a una criatura propia que está en el campo. */
+    private Carta vmDe(String n) {
+        for (List<Carta> l : Arrays.asList(e.campo, e.mano, e.biblioteca, e.cementerio, e.exilio, e.mando)) {
+            Carta c = Estado.buscar(l, n);
+            if (c != null) return c;
+        }
+        return null;
+    }
+
     private List<Ruta> matar(String victima, Set<String> veto, int prof) {
         List<Ruta> out = new ArrayList<>();
         for (Guia.Matar m : g.matar) {
@@ -389,7 +400,7 @@ public class MotorCombos {
                 v.add(victima);
                 for (Ruta l : alCampo(m.carta, Math.max(1, prof), true, v)) {
                     Ruta r = l.mas(new Ruta(m.coste, texto(m.paso, "victima", corto(victima))));
-                    if (r != null) out.add(r);
+                    if (r != null) { r.usa.add("fc:" + victima); out.add(r); } // ya muerta: Food Chain no la puede exiliar
                 }
                 continue;
             }
@@ -409,7 +420,13 @@ public class MotorCombos {
             for (String r : m.requiere) req &= cumple(r, m.carta, veto);
             if (!req) continue;
             Ruta r = new Ruta(m.coste, texto(m.paso, "victima", corto(victima)), m.carta);
+            if (m.devuelve >= 0) {
+                // Metamorphosis: se paga primero y luego da maná para criaturas según la víctima (Rocco, Squee... son criaturas)
+                Carta v = vmDe(victima);
+                if (v != null) r.coste = m.coste - (v.vm + m.devuelve);
+            }
             if (!m.fuente.equals("campo")) r.conPips(pips(m.carta));
+            r.usa.add("fc:" + victima); // ya muerta: Food Chain no la puede exiliar
             if (enMano != null) {
                 Ruta l = new Ruta(enMano.vm, "Lanza " + corto(m.carta) + " (" + enMano.vm + ")").conPips(enMano.pips);
                 r = l.mas(r);

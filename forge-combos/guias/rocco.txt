@@ -153,6 +153,7 @@ paso: Lanza Infernal Plunge (1) sacrificando a {victima} (te da RRR)
 [matar] Metamorphosis
 fuente: mano
 coste: 1
+devuelve-vm: 1
 paso: Lanza Metamorphosis (1) sacrificando a {victima} (te da 5 de un color solo para criaturas: sirve para Squee o para relanzar a Rocco)
 
 [matar] Minsc & Boo, Timeless Heroes

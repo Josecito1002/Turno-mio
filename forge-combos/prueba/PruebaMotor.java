@@ -146,6 +146,12 @@ public class PruebaMotor {
         caso("Academy Rector y Squee en el campo, Rocco en mando, 6 de maná", dr, "Food Chain + Squee");
         detalle(dr, "Food Chain + Squee");
 
+        // Metamorphosis sacrificando a Academy Rector: Food Chain; Rocco y Speaker exiliados con Food Chain pagan Rocco X=3 por Squee
+        Estado mt = estado(3, new String[] {"Metamorphosis", "Silence"}, new String[] {"Rocco, Cabaretti Caterer", "Academy Rector", "Formidable Speaker", "Elvish Mystic"}, nada);
+        mt.impuesto = 2;
+        caso("Metamorphosis + Academy Rector, Rocco en el campo, 5 de maná", mt, "Food Chain + Squee");
+        detalle(mt, "Food Chain + Squee");
+
         // consejo de mulligan
         Estado m1 = estado(0, new String[] {"Forest", "Temple Garden", "Plains", "Birds of Paradise", "Pia, Aether Ascetic", "Squee, the Immortal", "Sol Ring"}, nada, nada);
         ConsejoMulligan k1 = ConsejoMulligan.evaluar(m1, guia);
