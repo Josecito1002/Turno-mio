@@ -180,15 +180,19 @@ public class MotorCombos {
             if (x.criatura && !x.tierra && !x.nombre.equals(cmd) && !piezasLinea.contains(x.nombre) && !muereBusca(x.nombre)) otras.add(x);
         }
         otras.sort(Comparator.comparingInt((Carta x) -> x.daManaCriatura ? 1 : 0).thenComparingInt(x -> -x.vm));
+        // cada exilio da maná de un solo color: Rocco pide R, G y W, así que hacen falta tantos exilios como colores
+        int colores = rc.pips.length();
         for (Carta x : otras) {
-            if (pool >= pide) break;
+            if (pool >= pide && exiliadas.size() + 1 >= colores) break;
             pool += x.vm + 1;
             exiliadas.add(x.nombre);
         }
         String extra = exiliadas.isEmpty() ? "" : " y a " + String.join(", ", corto(exiliadas));
-        Ruta r = new Ruta(Math.max(0, pide - pool),
+        int sinColor = Math.max(0, colores - exiliadas.size() - 1); // colores que pagas con maná normal
+        Ruta r = new Ruta(Math.max(sinColor, pide - pool),
                 "Exilia a " + corto(cmd) + " con " + corto(fuente) + extra + " (" + pool + " de maná para criaturas); "
-                        + corto(cmd) + " vuelve a la zona de mando", cmd);
+                        + corto(cmd) + " vuelve a la zona de mando"
+                        + (colores > 1 ? " (pide cada exilio de un color distinto: " + rc.pips + ")" : ""), cmd);
         r.usa.addAll(exiliadas);
         for (String x : exiliadas) r.usa.add("fc:" + x); // ya exiliadas: no se pueden volver a exiliar
         if (e.impuesto > 0) r.nota("Relanzar a " + corto(cmd) + " paga " + e.impuesto + " de impuesto de comandante (con maná de Food Chain).");
