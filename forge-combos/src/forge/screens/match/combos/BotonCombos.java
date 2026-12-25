@@ -1,5 +1,8 @@
 package forge.screens.match.combos;
 
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,6 +15,7 @@ import forge.assets.FSkinFont;
 import forge.screens.match.MatchController;
 import forge.toolbox.FDisplayObject;
 import forge.toolbox.FOptionPane;
+import forge.localinstance.properties.ForgeConstants;
 import forge.toolbox.GuiChoose;
 import forge.util.Utils;
 
@@ -33,8 +37,79 @@ public class BotonCombos extends FDisplayObject {
     private int antes;
     private long brillaHasta;
 
+    // Se puede arrastrar: se guarda cuánto se movió desde su sitio de siempre (y se recuerda entre partidas).
+    private static float dx, dy;
+    private static boolean leido;
+    private float baseX, baseY, anchoPantalla, altoPantalla;
+
     public BotonCombos() {
         setVisible(false);
+        if (!leido) {
+            leido = true;
+            try {
+                String[] p = new String(Files.readAllBytes(archivoPosicion().toPath()), StandardCharsets.UTF_8).trim().split(" ");
+                dx = Float.parseFloat(p[0]);
+                dy = Float.parseFloat(p[1]);
+            } catch (Exception ex) {
+                dx = 0;
+                dy = 0;
+            }
+        }
+    }
+
+    private static File archivoPosicion() {
+        return new File(ForgeConstants.USER_DIR, "combos" + File.separator + "boton.txt");
+    }
+
+    /** Lo llama la pantalla al acomodar todo: su sitio de siempre, más lo que lo hayas arrastrado. */
+    public void colocar(float x, float y, float anchoPantalla, float altoPantalla) {
+        baseX = x;
+        baseY = y;
+        this.anchoPantalla = anchoPantalla;
+        this.altoPantalla = altoPantalla;
+        mover();
+    }
+
+    private void mover() {
+        float x = Math.max(0, Math.min(anchoPantalla - ANCHO, baseX + dx));
+        float y = Math.max(0, Math.min(altoPantalla - ALTO, baseY + dy));
+        dx = x - baseX;
+        dy = y - baseY;
+        setBounds(x, y, ANCHO, ALTO);
+    }
+
+    @Override
+    public boolean pan(float x, float y, float deltaX, float deltaY, boolean moreVertical) {
+        dx += deltaX;
+        dy += deltaY;
+        mover();
+        return true;
+    }
+
+    @Override
+    public boolean panStop(float x, float y) {
+        guardarPosicion();
+        return true;
+    }
+
+    /** Mantener presionado lo devuelve a su sitio. */
+    @Override
+    public boolean longPress(float x, float y) {
+        dx = 0;
+        dy = 0;
+        mover();
+        guardarPosicion();
+        return true;
+    }
+
+    private static void guardarPosicion() {
+        try {
+            File f = archivoPosicion();
+            f.getParentFile().mkdirs();
+            Files.write(f.toPath(), (dx + " " + dy).getBytes(StandardCharsets.UTF_8));
+        } catch (Exception ex) {
+            // no pasa nada: solo no se recuerda la posición
+        }
     }
 
     /** Lo llama la pantalla en cada dibujo: lee la partida y decide si se muestra. */

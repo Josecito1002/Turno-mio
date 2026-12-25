@@ -50,8 +50,8 @@ cambiar("        playerViewSet = new HashSet<>();\n",
 cambiar("        bottomPlayerPrompt.setBounds(0, height - VPrompt.HEIGHT, width, VPrompt.HEIGHT);\n",
         "        bottomPlayerPrompt.setBounds(0, height - VPrompt.HEIGHT, width, VPrompt.HEIGHT);\n"
         "        if (botonCombos != null) {\n"
-        "            botonCombos.setBounds(scrollerWidth - BotonCombos.ANCHO - Utils.scale(6),\n"
-        "                    startY + (height - VPrompt.HEIGHT - startY - BotonCombos.ALTO) / 2f, BotonCombos.ANCHO, BotonCombos.ALTO);\n"
+        "            botonCombos.colocar(scrollerWidth - BotonCombos.ANCHO - Utils.scale(6),\n"
+        "                    startY + (height - VPrompt.HEIGHT - startY - BotonCombos.ALTO) / 2f, width, height);\n"
         "        }\n")
 cambiar("""    protected void drawOverlay(Graphics g) {
         final GameView game = MatchController.instance.getGameView();
