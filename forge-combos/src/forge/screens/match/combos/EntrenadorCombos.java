@@ -275,6 +275,7 @@ public final class EntrenadorCombos {
         k.daMana = !c.getManaAbilities().isEmpty();
         k.daManaCriatura = c.isCreature() && k.daMana;
         k.pips = pips(c);
+        if (k.daMana) k.colores = coloresQueDa(c);
         return k;
     }
 

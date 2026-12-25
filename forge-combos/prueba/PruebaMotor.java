@@ -142,7 +142,7 @@ public class PruebaMotor {
         caso("Speaker + Minsc en la mano, Rocco en el campo, 12 de maná", sm, "Food Chain + Squee", "Vivien on the Hunt (Arena Rector)");
 
         // consejo de mulligan
-        Estado m1 = estado(0, new String[] {"Forest", "Plains", "Birds of Paradise", "Pia, Aether Ascetic", "Squee, the Immortal", "Infernal Plunge", "Sol Ring"}, nada, nada);
+        Estado m1 = estado(0, new String[] {"Forest", "Temple Garden", "Plains", "Birds of Paradise", "Pia, Aether Ascetic", "Squee, the Immortal", "Sol Ring"}, nada, nada);
         ConsejoMulligan k1 = ConsejoMulligan.evaluar(m1, guia);
         System.out.println("=== Mulligan, mano con Pia + Squee: " + k1.corto + "\n" + k1.texto());
         if (k1.primerTurno < 1 || k1.primerTurno > 3) { System.out.println("  FALLO: debería abrir línea en T1-T3"); fallos++; }
@@ -150,6 +150,14 @@ public class PruebaMotor {
         ConsejoMulligan k2 = ConsejoMulligan.evaluar(m2, guia);
         System.out.println("=== Mulligan, una tierra y nada de maná: " + k2.corto);
         if (!k2.corto.equals("Mulligan")) { System.out.println("  FALLO: debería pedir mulligan"); fallos++; }
+        // Lion's Eye Diamond y rituales rojos con solo tierras verde y blanca: no es turno 1 (el LED descarta la mano y los rituales piden R)
+        Estado m3 = estado(0, new String[] {"Forest", "Lion's Eye Diamond", "Rite of Flame", "Seething Song", "Squee, the Immortal", "Pia, Aether Ascetic", "Plains"}, nada, nada);
+        ConsejoMulligan k3 = ConsejoMulligan.evaluar(m3, guia);
+        System.out.println("=== Mulligan, LED + rituales sin rojo: " + k3.corto);
+        if (k3.primerTurno == 1) { System.out.println("  FALLO: no debería decir turno 1"); fallos++; }
+        // Infernal Plunge da maná solo después de lanzar a Rocco: con 5 no se paga Rocco con X=4 (7)
+        Estado pl = estado(5, new String[] {"Infernal Plunge"}, nada, nada);
+        caso("Infernal Plunge y 5 de maná: Rocco X=4 pide 7 antes de que Plunge devuelva", pl, "!Vivien on the Hunt (Arena Rector)");
 
         System.out.println(fallos == 0 ? "\nTODO BIEN" : "\nFALLOS: " + fallos);
         if (fallos > 0) System.exit(1);

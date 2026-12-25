@@ -34,6 +34,7 @@ public class ConsejoMulligan {
     private boolean esFuente(Carta c) {
         if (c.tierra) return false;
         Guia.Mana m = datos(c);
+        if (m != null && m.nota != null) return false; // como Lion's Eye Diamond: descarta la mano, no sirve para planear
         if (m != null && m.campo != null) return true;
         return c.daMana || c.daManaCriatura;
     }
@@ -70,24 +71,23 @@ public class ConsejoMulligan {
             if (tierra != null) { mano.remove(tierra); campo.add(copia(tierra, false)); listas.add(campo.get(campo.size() - 1)); }
             int criaturas = 0;
             for (Carta c : campo) if (c.criatura) criaturas++;
-            int mana = 0;
-            for (Carta c : listas) mana += valor(c, criaturas);
-            manaPorTurno[t] = mana;
+            List<String> unidades = new ArrayList<>();
+            for (Carta c : listas) agregar(unidades, c, valor(c, criaturas));
+            manaPorTurno[t] = unidades.size();
             // ¿se abre algo con lo que hay, antes de gastar en fuentes?
-            if (probar(e, mano, campo, mana, t)) break;
-            // baja fuentes de maná, de la más barata a la más cara
+            if (probar(e, mano, campo, unidades, t)) break;
+            // baja fuentes de maná, de la más barata a la más cara (pagando sus colores)
             List<Carta> fs = new ArrayList<>();
             for (Carta c : mano) if (esFuente(c)) fs.add(c);
             fs.sort(Comparator.comparingInt((Carta c) -> c.vm));
             for (Carta f : fs) {
-                if (f.vm > mana) continue;
-                mana -= f.vm;
+                if (!pagar(unidades, f.pips, f.vm)) continue;
                 mano.remove(f);
                 Carta k = copia(f, f.criatura && !sinGirar(f));
                 campo.add(k);
-                if (!k.mareada) mana += valor(k, criaturas + (k.criatura ? 1 : 0));
+                if (!k.mareada) agregar(unidades, k, valor(k, criaturas + (k.criatura ? 1 : 0)));
             }
-            if (probar(e, mano, campo, mana, t)) break;
+            if (probar(e, mano, campo, unidades, t)) break;
         }
         if (primerTurno > 0 && primerTurno <= 3) {
             veredicto = "Quédatela: con estas cartas ya se abre una línea en el turno " + primerTurno + ".";
@@ -111,6 +111,42 @@ public class ConsejoMulligan {
         }
     }
 
+    /** Colores que da una fuente: los de la guía, los leídos de la carta, o cualquiera si no se sabe. */
+    private String colores(Carta c) {
+        Guia.Mana m = datos(c);
+        if (m != null && m.color != null && !m.color.isEmpty()) return m.color;
+        return c.colores.isEmpty() || c.colores.equals("*") ? "WUBRG" : c.colores;
+    }
+
+    private void agregar(List<String> u, Carta c, int n) {
+        String col = colores(c);
+        for (int i = 0; i < n; i++) u.add(col);
+    }
+
+    /**
+     * Gasta unidades para pagar un coste: primero los símbolos de color, luego lo genérico con las unidades menos
+     * flexibles. Devuelve false (sin gastar nada) si no alcanza.
+     */
+    static boolean pagar(List<String> u, String pips, int total) {
+        List<String> copia = new ArrayList<>(u);
+        for (char p : pips.toCharArray()) {
+            String mejor = null;
+            for (String x : copia) if (x.indexOf(p) >= 0 && (mejor == null || x.length() < mejor.length())) mejor = x;
+            if (mejor == null) return false;
+            copia.remove(mejor);
+        }
+        int generico = total - pips.length();
+        for (int i = 0; i < generico; i++) {
+            if (copia.isEmpty()) return false;
+            String menos = copia.get(0);
+            for (String x : copia) if (x.length() < menos.length()) menos = x;
+            copia.remove(menos);
+        }
+        u.clear();
+        u.addAll(copia);
+        return true;
+    }
+
     private boolean sinGirar(Carta c) {
         Guia.Mana m = datos(c);
         return m != null && m.sinGirar;
@@ -121,11 +157,11 @@ public class ConsejoMulligan {
         k.vm = c.vm; k.fuerza = c.fuerza; k.criatura = c.criatura; k.artefacto = c.artefacto;
         k.encantamiento = c.encantamiento; k.tierra = c.tierra; k.planeswalker = c.planeswalker; k.verde = c.verde;
         k.roja = c.roja; k.legendaria = c.legendaria; k.daManaCriatura = c.daManaCriatura; k.daMana = c.daMana;
-        k.pips = c.pips; k.mareada = mareada;
+        k.pips = c.pips; k.colores = c.colores; k.mareada = mareada;
         return k;
     }
 
-    private boolean probar(Estado base, List<Carta> mano, List<Carta> campo, int mana, int t) {
+    private boolean probar(Estado base, List<Carta> mano, List<Carta> campo, List<String> unidadesCampo, int t) {
         Estado e = new Estado();
         e.miTurno = true;
         e.fasePrincipal = true;
@@ -135,14 +171,30 @@ public class ConsejoMulligan {
         e.mando.addAll(base.mando);
         e.cementerio.addAll(base.cementerio);
         e.coloresEnCampo = 3;
-        int extra = 0;
+        // maná rápido de la mano: los rituales se pagan con su color (Rite of Flame pide R) y dan su valor + lo que suman;
+        // las guías espirituales, Lotus Petal y parecidos dan lo suyo gratis
+        List<String> u = new ArrayList<>(unidadesCampo);
+        List<Carta> rapidas = new ArrayList<>();
         for (Carta c : mano) {
             Guia.Mana m = datos(c);
-            if (m == null || m.mano == null) continue;
-            try { int r = Integer.parseInt(m.mano.trim()); if (r > 0) { extra += r; e.rapidasMano.add(c.nombre); } } catch (NumberFormatException ex) { /* mano-rival-3 y otros */ }
+            if (m == null || m.mano == null || m.nota != null) continue;
+            try { if (Integer.parseInt(m.mano.trim()) > 0) rapidas.add(c); } catch (NumberFormatException ex) { /* mano-rival-3 y otros */ }
         }
-        e.manaCampo = mana;
-        e.manaMano = extra;
+        rapidas.sort(Comparator.comparingInt((Carta c) -> esHechizo(c) ? 1 : 0)); // primero lo gratis
+        for (Carta c : rapidas) {
+            Guia.Mana m = datos(c);
+            int r = Integer.parseInt(m.mano.trim());
+            String col = m.color != null && !m.color.isEmpty() ? m.color : "WUBRG";
+            if (esHechizo(c)) {
+                if (!pagar(u, c.pips, c.vm)) continue;
+                r += c.vm;
+            }
+            for (int i = 0; i < r; i++) u.add(col);
+            e.rapidasMano.add(c.nombre);
+        }
+        e.unidades.addAll(u);
+        e.manaCampo = u.size();
+        e.manaMano = 0;
         for (Carta c : e.campo) c.mana = c.criatura && c.daManaCriatura && !c.mareada ? 1 : 0;
         List<Linea> abiertas = new ArrayList<>();
         for (Linea l : new MotorCombos(e, g).analizar()) if (l.abierta) abiertas.add(l);
@@ -150,6 +202,11 @@ public class ConsejoMulligan {
         primerTurno = t;
         for (Linea l : abiertas) lineas.add(l.titulo);
         return true;
+    }
+
+    /** Instantáneo o conjuro (un ritual): hay que lanzarlo y pagar su coste. */
+    private static boolean esHechizo(Carta c) {
+        return !c.criatura && !c.artefacto && !c.encantamiento && !c.tierra && !c.planeswalker;
     }
 
     public String texto() {
@@ -165,9 +222,11 @@ public class ConsejoMulligan {
         if (primerTurno > 0) {
             sb.append("\nLíneas que se abren en el turno ").append(primerTurno).append(":\n");
             for (String l : lineas) sb.append("• ").append(l).append("\n");
-            sb.append("\nEl paso a paso lo ves en esas líneas cuando llegue el turno.");
+            sb.append("\nTurno ").append(primerTurno).append(" quiere decir que, jugando bien la tierra y el maná de cada turno,"
+                    + " ganas en tu fase principal de ese turno. El paso a paso lo ves en esas líneas cuando llegue.");
         }
-        sb.append("\n\nCuenta solo las 7 cartas de la mano: cada robo la mejora. No mira los colores ni lo que haga la mesa.");
+        sb.append("\n\nCuenta solo las 7 cartas de la mano: cada robo la mejora. Lion's Eye Diamond no cuenta (descarta la mano)."
+                + " No mira lo que haga la mesa.");
         return sb.toString().trim();
     }
 }

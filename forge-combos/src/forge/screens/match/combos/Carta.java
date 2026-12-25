@@ -10,6 +10,7 @@ public class Carta {
     public int mana;        // maná que da girándola ahora (0 si no da o no puede)
     public boolean daMana;         // tiene alguna habilidad de maná (tierras, artefactos, criaturas)
     public boolean daManaCriatura; // criatura con habilidad de maná (cuenta como "elfo de maná")
+    public String colores = "";    // colores de maná que da ("G", "WUBRG", "C", "*" = según los colores en el campo; "" = no se sabe)
     public String pips = "";       // símbolos de color de su coste, como "RGW" para Rocco (sin genéricos, híbridos ni pirexianos)
 
     public Carta(String nombre) { this.nombre = nombre; }
@@ -28,6 +29,7 @@ public class Carta {
     public Carta mareada() { mareada = true; return this; }
     public Carta mana(int m) { mana = m; return this; }
     public Carta pips(String p) { pips = p; return this; }
+    public Carta colores(String c) { colores = c; return this; }
     public Carta dork() { daManaCriatura = true; return this; }
 
     /** Puede girarse ahora (por ejemplo para dar maná o activar a Kiki-Jiki). */

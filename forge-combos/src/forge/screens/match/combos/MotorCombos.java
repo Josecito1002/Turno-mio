@@ -29,6 +29,7 @@ public class MotorCombos {
     /** Una forma de conseguir algo: cuánto maná pide, qué cartas gasta y los pasos. */
     static class Ruta {
         int coste;
+        int pico;               // lo más que hay que tener a la vez en algún momento (el maná que dan los pasos llega después)
         final Set<String> usa = new HashSet<>();
         final List<String> pasos = new ArrayList<>();
         final List<String> notas = new ArrayList<>();
@@ -36,8 +37,12 @@ public class MotorCombos {
         String pips = "";       // símbolos de color que piden los hechizos que lanza
 
         Ruta() {}
+
+        /** El maná que tienes que tener para hacerla entera, en orden. */
+        int pide() { return Math.max(0, Math.max(coste, pico)); }
         Ruta(int coste, String paso, String... usa) {
             this.coste = coste;
+            this.pico = Math.max(0, coste);
             if (paso != null && !paso.isEmpty()) pasos.add(paso);
             this.usa.addAll(Arrays.asList(usa));
         }
@@ -52,6 +57,7 @@ public class MotorCombos {
             if (o == null || choca(o)) return null;
             Ruta r = new Ruta();
             r.coste = coste + o.coste;
+            r.pico = Math.max(pico, coste + o.pico);
             r.usa.addAll(usa); r.usa.addAll(o.usa);
             r.pasos.addAll(pasos); r.pasos.addAll(o.pasos);
             for (String n : notas) if (!r.notas.contains(n)) r.notas.add(n);
@@ -76,7 +82,7 @@ public class MotorCombos {
         }
     }
 
-    static final Comparator<Ruta> POR_COSTE = Comparator.comparingInt((Ruta r) -> r.coste).thenComparingInt(r -> r.usa.size());
+    static final Comparator<Ruta> POR_COSTE = Comparator.comparingInt((Ruta r) -> r.pide()).thenComparingInt(r -> r.usa.size());
 
     private static List<Ruta> mejores(List<Ruta> l, int n) {
         l.removeIf(r -> r == null);
@@ -574,7 +580,7 @@ public class MotorCombos {
         listas.sort(POR_COSTE);
         Ruta r = listas.get(0);
         for (Ruta x : listas) {
-            if (Math.max(0, x.coste) <= e.manaTotal() && e.alcanzanColores(x.pips)) { r = x; break; }
+            if (x.pide() <= e.manaTotal() && e.alcanzanColores(x.pips)) { r = x; break; }
         }
         if (listo != null) for (int i = 0; i < pasos.size(); i++) pasos.set(i, pasos.get(i).replace("{listo}", corto(listo)));
         terminar(l, r, pasos);
@@ -620,9 +626,9 @@ public class MotorCombos {
         vistas.add(mejor.usa);
         for (Ruta r : listas) {
             if (l.otras.size() >= 3) break;
-            if (r == mejor || Math.max(0, r.coste) > e.manaTotal() || !e.alcanzanColores(r.pips) || vistas.contains(r.usa) || r.pasos.isEmpty()) continue;
+            if (r == mejor || r.pide() > e.manaTotal() || !e.alcanzanColores(r.pips) || vistas.contains(r.usa) || r.pasos.isEmpty()) continue;
             vistas.add(r.usa);
-            l.otras.add("Pide " + Math.max(0, r.coste) + ": " + String.join(" → ", r.pasos));
+            l.otras.add("Pide " + r.pide() + ": " + String.join(" → ", r.pasos));
         }
     }
 
@@ -674,6 +680,7 @@ public class MotorCombos {
                 int mana = e.datos(exilio).vm + 1;
                 r.pasos.set(i, "Exilia a " + corto(exilio) + " con Food Chain (" + mana + " de maná para criaturas) y lanza a " + cc + desde + " con eso");
                 r.coste -= e.datos(carta).vm;
+                r.pico = Math.max(r.coste, r.pico - e.datos(carta).vm);
                 String sp = e.datos(carta).pips;
                 int k = r.pips.indexOf(sp);
                 if (!sp.isEmpty() && k >= 0) r.pips = r.pips.substring(0, k) + r.pips.substring(k + sp.length());
@@ -697,7 +704,7 @@ public class MotorCombos {
     }
 
     private void terminar(Linea l, Ruta r, List<String> bucle) {
-        l.coste = Math.max(0, r.coste);
+        l.coste = r.pide();
         l.pasos.addAll(r.pasos);
         l.pasos.addAll(bucle);
         l.notas.addAll(r.notas);
