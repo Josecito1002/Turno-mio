@@ -341,9 +341,12 @@ public final class EntrenadorCombos {
         for (int i = 0; i < n; i++) l.add(colores);
     }
 
+    private static int vida; // la tuya, para Treasonous Ogre
+
     private static int valor(String v, int criaturas, int colores, int manoRival, int defecto) {
         if (v == null) return defecto;
         switch (v) {
+            case "vida-3": return Math.max(0, (vida - 1) / 3); // 3 de vida por maná, sin quedarte en 0
             case "criaturas": return criaturas;
             case "colores": return Math.max(1, colores);
             case "mano-rival-3": return Math.max(0, manoRival - 3);
@@ -368,6 +371,7 @@ public final class EntrenadorCombos {
         e.miTurno = proximo || ph.isPlayerTurn(p);
         e.fasePrincipal = proximo || (ph.getPhase() != null && ph.getPhase().isMain());
         e.vida = p.getLife();
+        vida = e.vida;
 
         int criaturas = 0;
         int mascara = 0;
@@ -396,7 +400,7 @@ public final class EntrenadorCombos {
             if (proximo) { k.girada = false; k.mareada = false; }
             Guia.Mana m = g.mana.get(c.getName());
             boolean sinGirar = m != null && m.sinGirar;
-            if (!c.getManaAbilities().isEmpty() && (proximo || (!c.isTapped() && (!c.isSick() || sinGirar)))) {
+            if (!c.getManaAbilities().isEmpty() && (proximo || sinGirar || (!c.isTapped() && !c.isSick()))) {
                 k.mana = valor(m == null ? null : m.campo, criaturas, e.coloresEnCampo, manoRival, 1);
                 if (c.isCreature() && !sinGirar && k.mana > 0) k.mana += extraElfo;
                 manaCampo += k.mana;

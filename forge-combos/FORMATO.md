@@ -77,6 +77,7 @@ color: R               # de qué color es ese maná (W U B R G, C = incoloro). S
 ```
 
 `mano: mano-rival-3` = cartas en la mano rival más grande menos 3 (Jeska's Will).
+`campo: vida-3` = un maná por cada 3 de vida, sin bajar de 1 de vida (Treasonous Ogre).
 
 ## [linea]
 

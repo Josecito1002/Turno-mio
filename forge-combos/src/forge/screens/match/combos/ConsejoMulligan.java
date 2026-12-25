@@ -48,6 +48,7 @@ public class ConsejoMulligan {
             case "criaturas": return criaturas;
             case "colores": return 2;
             case "mano-rival-3": return 0;
+            case "vida-3": return 13; // con 40 de vida
             default:
                 try { return Math.max(0, Integer.parseInt(v.trim())); } catch (NumberFormatException ex) { return 1; }
         }

@@ -233,6 +233,10 @@ campo: 0
 campo: 3
 sin-girar: si
 nota: La cuenta incluye 3 de Lion's Eye Diamond: al usarlo descartas la mano, así que lanza antes lo que necesites de ella (o úsalo en respuesta, con el hechizo ya en la pila).
+[mana] Treasonous Ogre
+campo: vida-3
+sin-girar: si
+color: R
 [mana] High Market
 campo: 0
 [mana] Elvish Spirit Guide
