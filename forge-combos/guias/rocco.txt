@@ -303,6 +303,7 @@ paso: Exilia a Rocco con Food Chain (mándalo a la zona de mando) y relánzalo: 
 paso: Exilia y relanza a Rocco con X=5: busca a Kiki-Jiki.
 paso: Una vez más: busca a Village Bell-Ringer o Felidar Guardian y arma fichas con prisa infinitas.
 paso: {ganar}
+nota: Con Lion's Eye Diamond: lanza Food Chain y, con Food Chain en la pila, rompe el LED (mantén prioridad). Así no descartas Food Chain, Squee se va al cementerio con el resto de la mano y te quedan 3 de maná. No lo rompas antes del disparo de Pia: te quedas sin carta que descartar.
 
 [linea] Felidar + Karmic Guide + Ashnod's Altar
 resumen: Maná incoloro infinito y entradas/salidas infinitas.
