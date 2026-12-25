@@ -332,7 +332,7 @@ public class MotorCombos {
     // Juntar piezas
     // ------------------------------------------------------------------------------------------------------------------
 
-    private Ruta juntar(List<String> piezas, Ruta base, List<String> faltan) {
+    private List<Ruta> juntar(List<String> piezas, Ruta base, List<String> faltan) {
         List<List<Ruta>> ops = new ArrayList<>();
         for (String p : piezas) {
             Set<String> veto = new HashSet<>(piezas);
@@ -342,21 +342,21 @@ public class MotorCombos {
             if (l.isEmpty()) faltan.add(corto(p));
             ops.add(l);
         }
-        if (!faltan.isEmpty()) return null;
-        Ruta[] mejor = new Ruta[1];
-        buscar(ops, 0, base, mejor);
-        return mejor[0];
+        if (!faltan.isEmpty()) return new ArrayList<>();
+        List<Ruta> todas = new ArrayList<>();
+        buscar(ops, 0, base, todas);
+        return mejores(todas, 10);
     }
 
-    private void buscar(List<List<Ruta>> ops, int i, Ruta acc, Ruta[] mejor) {
-        if (mejor[0] != null && acc.coste >= mejor[0].coste + 6) return;
+    private void buscar(List<List<Ruta>> ops, int i, Ruta acc, List<Ruta> todas) {
+        if (todas.size() > 400) return;
         if (i == ops.size()) {
-            if (mejor[0] == null || POR_COSTE.compare(acc, mejor[0]) < 0) mejor[0] = acc;
+            todas.add(acc);
             return;
         }
         for (Ruta r : ops.get(i)) {
             Ruta n = acc.mas(r);
-            if (n != null) buscar(ops, i + 1, n, mejor);
+            if (n != null) buscar(ops, i + 1, n, todas);
         }
     }
 
@@ -465,29 +465,49 @@ public class MotorCombos {
             if (base == null) { cerrar(l, "no tienes cómo poner a " + corto(c) + " en el campo", pasos); return; }
         }
         List<String> faltan = new ArrayList<>();
-        Ruta r = d.piezas.isEmpty() ? base : juntar(d.piezas, base, faltan);
-        if (r == null) {
+        List<Ruta> candidatas = d.piezas.isEmpty() ? new ArrayList<>(Arrays.asList(base)) : juntar(d.piezas, base, faltan);
+        if (candidatas.isEmpty()) {
             cerrar(l, faltan.isEmpty() ? "no hay forma de juntar las piezas sin repetir cartas" : "no tienes cómo conseguir " + String.join(" ni ", faltan), pasos);
             return;
         }
-        for (String req : posteriores) {
-            String k = req.contains(":") ? req.substring(0, req.indexOf(':')).trim().toLowerCase() : req.toLowerCase();
-            String v = req.contains(":") ? req.substring(req.indexOf(':') + 1).trim() : "";
-            if (k.equals("sacrificio")) {
-                int vm = Integer.parseInt(v);
-                Ruta s = sacrificio(r, vm);
-                if (s == null) { cerrar(l, "necesitas una criatura de " + vm + " para sacrificar", pasos); return; }
-                r = s;
-            } else if (k.equals("pagar-con-food-chain")) {
-                pagarConFoodChain(r, v);
-            } else {
-                l.notas.add("Requisito que no entiendo: " + req);
+        List<Ruta> listas = new ArrayList<>();
+        String porQue = null;
+        for (Ruta c : candidatas) {
+            Ruta r = c;
+            for (String req : posteriores) {
+                String k = req.contains(":") ? req.substring(0, req.indexOf(':')).trim().toLowerCase() : req.toLowerCase();
+                String v = req.contains(":") ? req.substring(req.indexOf(':') + 1).trim() : "";
+                if (k.equals("sacrificio")) {
+                    int vm = Integer.parseInt(v);
+                    r = sacrificio(r, vm);
+                    if (r == null) { porQue = "necesitas una criatura de " + vm + " para sacrificar"; break; }
+                } else if (k.equals("pagar-con-food-chain")) {
+                    pagarConFoodChain(r, v);
+                } else if (!l.notas.contains("Requisito que no entiendo: " + req)) {
+                    l.notas.add("Requisito que no entiendo: " + req);
+                }
             }
+            if (r != null) listas.add(r.paso(d.extra, null));
         }
-        r = r.paso(d.extra, null);
+        if (listas.isEmpty()) { cerrar(l, porQue, pasos); return; }
+        listas.sort(POR_COSTE);
+        Ruta r = listas.get(0);
         if (listo != null) for (int i = 0; i < pasos.size(); i++) pasos.set(i, pasos.get(i).replace("{listo}", corto(listo)));
         terminar(l, r, pasos);
+        if (l.abierta) otras(l, r, listas);
         l.notas.addAll(d.notas);
+    }
+
+    /** Hasta tres formas más de llegar a la misma línea, con otras cartas, que también se pueden pagar. */
+    private void otras(Linea l, Ruta mejor, List<Ruta> listas) {
+        List<Set<String>> vistas = new ArrayList<>();
+        vistas.add(mejor.usa);
+        for (Ruta r : listas) {
+            if (l.otras.size() >= 3) break;
+            if (r == mejor || Math.max(0, r.coste) > e.manaTotal() || vistas.contains(r.usa) || r.pasos.isEmpty()) continue;
+            vistas.add(r.usa);
+            l.otras.add("Pide " + Math.max(0, r.coste) + ": " + String.join(" → ", r.pasos));
+        }
     }
 
     private static String o(String[] cartas) {

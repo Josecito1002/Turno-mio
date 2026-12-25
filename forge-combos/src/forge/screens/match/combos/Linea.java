@@ -14,6 +14,7 @@ public class Linea {
     public String falta = "";        // por qué no está abierta
     public final List<String> pasos = new ArrayList<>();
     public final List<String> notas = new ArrayList<>();
+    public final List<String> otras = new ArrayList<>(); // otras formas de armarla, en una línea cada una
 
     public Linea(String id, String titulo, String resumen) {
         this.id = id;
@@ -33,6 +34,10 @@ public class Linea {
         }
         int i = 1;
         for (String p : pasos) sb.append(i++).append(". ").append(p).append("\n");
+        if (!otras.isEmpty()) {
+            sb.append("\nOtras formas de armarla:\n");
+            for (String o : otras) sb.append("• ").append(o).append("\n");
+        }
         if (!notas.isEmpty()) {
             sb.append("\n");
             for (String n : notas) sb.append("• ").append(n).append("\n");
