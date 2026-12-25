@@ -180,6 +180,14 @@ public class BotonCombos extends FDisplayObject {
             g.drawText("¡Combo!", fuente, Color.BLACK, 0, 0, w, h, false, Align.center, true);
             return;
         }
+        int p = activo ? EntrenadorCombos.proximas() : 0;
+        if (n == 0 && p > 0) {
+            // nada ahora, pero sí en tu próximo turno
+            g.fillRoundRect(AMARILLO, 0, 0, w, h, h / 2);
+            g.drawRoundRect(1f, BORDE, 0, 0, w, h, h / 2);
+            g.drawText(p == 1 ? "1 próx. turno" : p + " próx. turno", fuente, Color.BLACK, 0, 0, w, h, false, Align.center, true);
+            return;
+        }
         String texto = !activo ? "Sin guía" : n == 1 ? "1 línea" : n + " líneas";
         g.drawText(texto, fuente, color, 0, 0, w, h, false, Align.center, true);
     }
@@ -225,10 +233,18 @@ public class BotonCombos extends FDisplayObject {
             ops.add(new Opcion(l, l.titulo + "  (" + l.coste + " de maná)", null));
             abiertas++;
         }
+        int proximas = 0;
+        for (Linea l : EntrenadorCombos.lineas()) {
+            if (!l.proximoTurno) continue;
+            ops.add(new Opcion(l, "Próximo turno: " + l.titulo + "  (" + l.costeProximo + " de maná)", null));
+            proximas++;
+        }
         if (EntrenadorCombos.activo()) ops.add(new Opcion(null, "Ver todas las líneas de la guía", BotonCombos::abrirTodas));
         ops.add(new Opcion(null, "Guía: cargar, ver o quitar", BotonCombos::menuGuia));
         String titulo;
         if (!EntrenadorCombos.activo()) titulo = "No hay guía para tu comandante";
+        else if (abiertas == 0 && proximas > 0) titulo = "Nada ahora (maná ~" + EntrenadorCombos.mana() + "), pero " + proximas
+                + (proximas == 1 ? " se abre" : " se abren") + " en tu próximo turno";
         else if (abiertas == 0) titulo = "Ninguna línea abierta ahora (maná ~" + EntrenadorCombos.mana() + ")";
         else titulo = abiertas + (abiertas == 1 ? " abierta" : " abiertas") + " con ~" + EntrenadorCombos.mana() + " de maná";
         GuiChoose.oneOrNone(titulo, ops, BotonCombos::elegir);
@@ -243,7 +259,7 @@ public class BotonCombos extends FDisplayObject {
     private static void abrirTodas() {
         List<Opcion> ops = new ArrayList<>();
         for (Linea l : EntrenadorCombos.lineas()) {
-            ops.add(new Opcion(l, l.titulo + (l.abierta ? "  [abierta]" : "  [cerrada]"), null));
+            ops.add(new Opcion(l, l.titulo + (l.abierta ? "  [abierta]" : l.proximoTurno ? "  [próximo turno]" : "  [cerrada]"), null));
         }
         GuiChoose.oneOrNone("Líneas de la guía", ops, BotonCombos::elegir);
     }

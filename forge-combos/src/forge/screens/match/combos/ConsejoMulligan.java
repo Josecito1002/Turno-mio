@@ -15,6 +15,7 @@ public class ConsejoMulligan {
     public final List<String> lineas = new ArrayList<>();
     public final int[] manaPorTurno = new int[TURNOS + 1];
     public int tierras, fuentes, piezas;
+    public String usaNota;                  // si la línea solo sale usando Lion's Eye Diamond (o parecida): su nombre
     public String veredicto = "";
     public String corto = "";               // lo que dice el botón
 
@@ -75,7 +76,7 @@ public class ConsejoMulligan {
             for (Carta c : listas) agregar(unidades, c, valor(c, criaturas));
             manaPorTurno[t] = unidades.size();
             // ¿se abre algo con lo que hay, antes de gastar en fuentes?
-            if (probar(e, mano, campo, unidades, t)) break;
+            if (probar(e, mano, campo, unidades, t, false) || probar(e, mano, campo, unidades, t, true)) break;
             // baja fuentes de maná, de la más barata a la más cara (pagando sus colores)
             List<Carta> fs = new ArrayList<>();
             for (Carta c : mano) if (esFuente(c)) fs.add(c);
@@ -87,14 +88,14 @@ public class ConsejoMulligan {
                 campo.add(k);
                 if (!k.mareada) agregar(unidades, k, valor(k, criaturas + (k.criatura ? 1 : 0)));
             }
-            if (probar(e, mano, campo, unidades, t)) break;
+            if (probar(e, mano, campo, unidades, t, false) || probar(e, mano, campo, unidades, t, true)) break;
         }
         if (primerTurno > 0 && primerTurno <= 3) {
             veredicto = "Quédatela: con estas cartas ya se abre una línea en el turno " + primerTurno + ".";
-            corto = "Mano: T" + primerTurno;
+            corto = "Mano: T" + primerTurno + (usaNota != null ? " LED" : "");
         } else if (primerTurno == 4) {
             veredicto = "Buena: se abre una línea en el turno 4 si no te interrumpen.";
-            corto = "Mano: T4";
+            corto = "Mano: T4" + (usaNota != null ? " LED" : "");
         } else if (tierras + fuentes < 2) {
             veredicto = "Mulligan: muy poco maná (" + tierras + " tierras y " + fuentes + " fuentes).";
             corto = "Mulligan";
@@ -161,19 +162,34 @@ public class ConsejoMulligan {
         return k;
     }
 
-    private boolean probar(Estado base, List<Carta> mano, List<Carta> campo, List<String> unidadesCampo, int t) {
+    /**
+     * conNota: cuenta también el maná de las cartas con nota (Lion's Eye Diamond: 3 de cualquier color, gratis, pero te
+     * descarta la mano). Solo se prueba si sin ellas no sale nada.
+     */
+    private boolean probar(Estado base, List<Carta> mano, List<Carta> campo, List<String> unidadesCampo, int t, boolean conNota) {
+        String nota = null;
+        if (conNota) {
+            for (Carta c : mano) {
+                Guia.Mana m = datos(c);
+                if (m != null && m.nota != null && m.campo != null && valor(c, 0) > 0) { nota = c.nombre; break; }
+            }
+            if (nota == null) return false;
+        }
         Estado e = new Estado();
         e.miTurno = true;
         e.fasePrincipal = true;
         e.mano.addAll(mano);
         e.campo.addAll(campo);
+        List<String> u = new ArrayList<>(unidadesCampo);
+        Carta led = null;
+        for (Carta c : mano) if (c.nombre.equals(nota)) led = c;
+        if (led != null) e.mano.remove(led);
         e.biblioteca.addAll(base.biblioteca);
         e.mando.addAll(base.mando);
         e.cementerio.addAll(base.cementerio);
         e.coloresEnCampo = 3;
         // maná rápido de la mano: los rituales se pagan con su color (Rite of Flame pide R) y dan su valor + lo que suman;
         // las guías espirituales, Lotus Petal y parecidos dan lo suyo gratis
-        List<String> u = new ArrayList<>(unidadesCampo);
         List<Carta> rapidas = new ArrayList<>();
         for (Carta c : mano) {
             Guia.Mana m = datos(c);
@@ -192,6 +208,8 @@ public class ConsejoMulligan {
             for (int i = 0; i < r; i++) u.add(col);
             e.rapidasMano.add(c.nombre);
         }
+        // el maná del LED llega al final: lo que haya en la mano ya se lanzó o se descarta, así que no paga rituales
+        if (led != null) for (int i = valor(led, 0); i > 0; i--) u.add("WUBRG");
         e.unidades.addAll(u);
         e.manaCampo = u.size();
         e.manaMano = 0;
@@ -200,6 +218,7 @@ public class ConsejoMulligan {
         for (Linea l : new MotorCombos(e, g).analizar()) if (l.abierta) abiertas.add(l);
         if (abiertas.isEmpty()) return false;
         primerTurno = t;
+        usaNota = nota;
         for (Linea l : abiertas) lineas.add(l.titulo);
         return true;
     }
@@ -222,10 +241,12 @@ public class ConsejoMulligan {
         if (primerTurno > 0) {
             sb.append("\nLíneas que se abren en el turno ").append(primerTurno).append(":\n");
             for (String l : lineas) sb.append("• ").append(l).append("\n");
+            if (usaNota != null) sb.append("\nSolo sale usando ").append(usaNota).append(": rómpelo con la línea ya en marcha"
+                    + " (con Food Chain o el disparo de Pia en la pila, manteniendo prioridad), porque te descarta la mano.\n");
             sb.append("\nTurno ").append(primerTurno).append(" quiere decir que, jugando bien la tierra y el maná de cada turno,"
                     + " ganas en tu fase principal de ese turno. El paso a paso lo ves en esas líneas cuando llegue.");
         }
-        sb.append("\n\nCuenta solo las 7 cartas de la mano: cada robo la mejora. Lion's Eye Diamond no cuenta (descarta la mano)."
+        sb.append("\n\nCuenta solo las 7 cartas de la mano: cada robo la mejora. Lion's Eye Diamond cuenta solo si sin él no sale nada."
                 + " No mira lo que haga la mesa.");
         return sb.toString().trim();
     }

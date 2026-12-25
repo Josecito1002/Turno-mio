@@ -96,6 +96,29 @@ public final class EntrenadorCombos {
         return sb.toString();
     }
 
+    /** Las líneas cerradas ahora que se abren en tu próximo turno (al enderezar y con la tierra del turno). */
+    private static void marcarProximoTurno(final Game game, final Player p, final Guia g, final List<Linea> ls) {
+        boolean hayCerradas = false;
+        for (Linea l : ls) if (!l.abierta) hayCerradas = true;
+        if (!hayCerradas) return;
+        List<Linea> luego = new MotorCombos(foto(game, p, g, true), g).analizar();
+        for (Linea l : ls) {
+            if (l.abierta) continue;
+            for (Linea x : luego) {
+                if (!x.id.equals(l.id) || !x.abierta) continue;
+                l.proximoTurno = true;
+                l.costeProximo = x.coste;
+            }
+        }
+    }
+
+    /** Líneas que no puedes hacer ahora pero sí en tu próximo turno. */
+    public static int proximas() {
+        int n = 0;
+        for (Linea l : lineas) if (l.proximoTurno) n++;
+        return n;
+    }
+
     public static int abiertas() {
         int n = 0;
         for (Linea l : lineas) if (l.abierta) n++;
@@ -229,6 +252,7 @@ public final class EntrenadorCombos {
             if (f.equals(firma)) return;
             final Estado e = foto(game, yo, g);
             lineas = new MotorCombos(e, g).analizar();
+            marcarProximoTurno(game, yo, g, lineas);
             GameStage etapa = game.getAge();
             consejo = etapa == GameStage.Mulligan || etapa == GameStage.BeforeMulligan ? ConsejoMulligan.evaluar(e, g) : null;
             ultimaFoto = e;
@@ -332,11 +356,17 @@ public final class EntrenadorCombos {
         }
     }
 
-    static Estado foto(final Game game, final Player p, final Guia g) {
+    static Estado foto(final Game game, final Player p, final Guia g) { return foto(game, p, g, false); }
+
+    /**
+     * proximo: cómo estarías en la fase principal de tu próximo turno con las mismas cartas: todo enderezado, sin
+     * mareo, la reserva vacía y con la tierra del turno.
+     */
+    static Estado foto(final Game game, final Player p, final Guia g, final boolean proximo) {
         Estado e = new Estado();
         PhaseHandler ph = game.getPhaseHandler();
-        e.miTurno = ph.isPlayerTurn(p);
-        e.fasePrincipal = ph.getPhase() != null && ph.getPhase().isMain();
+        e.miTurno = proximo || ph.isPlayerTurn(p);
+        e.fasePrincipal = proximo || (ph.getPhase() != null && ph.getPhase().isMain());
         e.vida = p.getLife();
 
         int criaturas = 0;
@@ -359,13 +389,14 @@ public final class EntrenadorCombos {
         int manoRival = 0;
         for (Player o : p.getOpponents()) manoRival = Math.max(manoRival, o.getCardsIn(ZoneType.Hand).size());
 
-        int manaCampo = p.getManaPool().totalMana();
+        int manaCampo = proximo ? 0 : p.getManaPool().totalMana();
         agregar(e.unidades, "WUBRG", manaCampo); // la reserva: no se sabe de qué color, se cuenta como cualquiera
         for (Card c : p.getCardsIn(ZoneType.Battlefield)) {
             Carta k = carta(c);
+            if (proximo) { k.girada = false; k.mareada = false; }
             Guia.Mana m = g.mana.get(c.getName());
             boolean sinGirar = m != null && m.sinGirar;
-            if (!c.getManaAbilities().isEmpty() && !c.isTapped() && (!c.isSick() || sinGirar)) {
+            if (!c.getManaAbilities().isEmpty() && (proximo || (!c.isTapped() && (!c.isSick() || sinGirar)))) {
                 k.mana = valor(m == null ? null : m.campo, criaturas, e.coloresEnCampo, manoRival, 1);
                 if (c.isCreature() && !sinGirar && k.mana > 0) k.mana += extraElfo;
                 manaCampo += k.mana;
@@ -400,7 +431,7 @@ public final class EntrenadorCombos {
                 e.rapidasMano.add(c.getName());
             }
         }
-        if (e.miTurno && e.fasePrincipal && tierraEnMano && p.getLandsPlayedThisTurn() < p.getMaxLandPlays()) {
+        if (e.miTurno && e.fasePrincipal && tierraEnMano && (proximo || p.getLandsPlayedThisTurn() < p.getMaxLandPlays())) {
             manaCampo += 1;
             StringBuilder t = new StringBuilder();
             for (Card c : p.getCardsIn(ZoneType.Hand)) {

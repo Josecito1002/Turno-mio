@@ -15,6 +15,8 @@ public class Linea {
     public final List<String> pasos = new ArrayList<>();
     public final List<String> notas = new ArrayList<>();
     public final List<String> otras = new ArrayList<>(); // otras formas de armarla, en una línea cada una
+    public boolean proximoTurno;     // cerrada ahora, pero se abre en tu próximo turno con las mismas cartas
+    public int costeProximo;
     public boolean armada;           // ya está armada: todas las piezas en el campo y no pide maná
     public final List<String> ganar = new ArrayList<>(); // formas de ganar que te deja, cada una ya con sus pasos
 
@@ -44,6 +46,8 @@ public class Linea {
                 sb.append("\n\n");
             } else if (!falta.isEmpty()) {
                 sb.append("No está abierta: ").append(falta).append("\n\n");
+                if (proximoTurno) sb.append("En tu próximo turno sí: al enderezar todo y bajar la tierra del turno tendrás lo que pide (")
+                        .append(costeProximo).append(" de maná). Guarda las piezas.\n\n");
             }
             int i = 1;
             for (String p : pasos) sb.append(i++).append(". ").append(p).append("\n");
