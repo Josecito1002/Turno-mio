@@ -562,6 +562,7 @@ public class MotorCombos {
         } else if (l.coste > e.manaCampo && !e.rapidasMano.isEmpty()) {
             l.notas.add("Cuenta con el maná rápido de tu mano: " + String.join(", ", e.rapidasMano) + ".");
         }
+        if (l.abierta && l.coste > e.manaTotal() - e.manaConNota) l.notas.addAll(e.notasMana);
         if (!e.miTurno || !e.fasePrincipal) l.notas.add("Casi todo va a velocidad de conjuro: hazlo en tu fase principal.");
     }
 }

@@ -47,7 +47,7 @@ public class Guia {
     }
 
     public static class Mana {
-        public String campo, mano;
+        public String campo, mano, nota;
         public boolean sinGirar;
         public int extraPorElfo;
     }
@@ -207,6 +207,7 @@ public class Guia {
                 case "mano": m.mano = v.toLowerCase(); return true;
                 case "sin-girar": m.sinGirar = si(v); return true;
                 case "extra-por-elfo": m.extraPorElfo = entero(v, n); return true;
+                case "nota": m.nota = v; return true;
                 default: return false;
             }
         }

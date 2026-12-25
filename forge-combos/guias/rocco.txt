@@ -221,7 +221,9 @@ sin-girar: si
 [mana] Springleaf Drum
 campo: 0
 [mana] Lion's Eye Diamond
-campo: 0
+campo: 3
+sin-girar: si
+nota: La cuenta incluye 3 de Lion's Eye Diamond: al usarlo descartas la mano, así que lanza antes lo que necesites de ella (o úsalo en respuesta, con el hechizo ya en la pila).
 [mana] High Market
 campo: 0
 [mana] Elvish Spirit Guide

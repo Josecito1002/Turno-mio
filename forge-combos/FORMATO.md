@@ -70,6 +70,7 @@ campo: criaturas       # número | criaturas | colores (colores entre tus perman
 mano: 1                # maná de más que suma si la tienes en la mano (rituales, guías espirituales)
 sin-girar: si          # vale aunque esté mareada (se sacrifica en vez de girarse)
 extra-por-elfo: 1      # cada criatura que gira por maná da esto de más (Badgermole Cub)
+nota: texto            # aviso que sale en la línea cuando necesita ese maná (Lion's Eye Diamond)
 ```
 
 `mano: mano-rival-3` = cartas en la mano rival más grande menos 3 (Jeska's Will).

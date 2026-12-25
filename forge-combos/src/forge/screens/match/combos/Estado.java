@@ -16,6 +16,9 @@ public class Estado {
     /** Maná extra que dan las cartas rápidas de tu mano (guías, Lotus Petal, rituales...). */
     public int manaMano;
     public final List<String> rapidasMano = new ArrayList<>();
+    /** Maná del campo que tiene un precio (como Lion's Eye Diamond) y su aviso. */
+    public int manaConNota;
+    public final List<String> notasMana = new ArrayList<>();
     public int vida = 40;
     public int impuesto;     // impuesto de comandante actual de Rocco
     public boolean miTurno, fasePrincipal;

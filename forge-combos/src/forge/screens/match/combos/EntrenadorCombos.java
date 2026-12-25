@@ -266,6 +266,10 @@ public final class EntrenadorCombos {
                 k.mana = valor(m == null ? null : m.campo, criaturas, e.coloresEnCampo, manoRival, 1);
                 if (c.isCreature() && !sinGirar && k.mana > 0) k.mana += extraElfo;
                 manaCampo += k.mana;
+                if (m != null && m.nota != null && k.mana > 0) {
+                    e.manaConNota += k.mana;
+                    if (!e.notasMana.contains(m.nota)) e.notasMana.add(m.nota);
+                }
             }
             e.campo.add(k);
         }
