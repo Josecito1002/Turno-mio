@@ -157,6 +157,12 @@ public class MotorCombos {
      * Con Food Chain en el campo y el comandante también: exilia al comandante (vuelve a la zona de mando) y, si hace
      * falta, otras criaturas tuyas, y relánzalo con ese maná (solo sirve para criaturas, de cualquier color).
      */
+    /** Las Rectoras: valen más muriendo (buscan) que exiliadas con Food Chain. */
+    private boolean muereBusca(String n) {
+        Guia.Tutor t = g.tutor(n);
+        return t != null && t.fuente.equals("muere");
+    }
+
     private Ruta relanzarConFoodChain(String cmd, int coste) {
         String fuente = null;
         for (Carta x : e.campo) if (g.especial(x.nombre).exiliaPorMana) { fuente = x.nombre; break; }
@@ -168,11 +174,12 @@ public class MotorCombos {
         int pool = rc.vm + 1;
         List<String> exiliadas = new ArrayList<>();
         List<Carta> otras = new ArrayList<>();
-        Set<String> piezas = g.cartas();
+        // cualquier criatura que no sea pieza de esta línea; las de maná también, después de girarlas (Food Chain no pide
+        // que estén enderezadas), pero al final
         for (Carta x : e.campo) {
-            if (x.criatura && !x.tierra && !x.nombre.equals(cmd) && !x.daManaCriatura && !piezas.contains(x.nombre)) otras.add(x);
+            if (x.criatura && !x.tierra && !x.nombre.equals(cmd) && !piezasLinea.contains(x.nombre) && !muereBusca(x.nombre)) otras.add(x);
         }
-        otras.sort(Comparator.comparingInt((Carta x) -> -x.vm));
+        otras.sort(Comparator.comparingInt((Carta x) -> x.daManaCriatura ? 1 : 0).thenComparingInt(x -> -x.vm));
         for (Carta x : otras) {
             if (pool >= pide) break;
             pool += x.vm + 1;
@@ -202,6 +209,8 @@ public class MotorCombos {
         Set<String> piezas = g.cartas();
         Set<String> utiles = new HashSet<>(); // mejor no descartar lo que mata Rectoras
         for (Guia.Matar m : g.matar) utiles.add(m.carta);
+        utiles.addAll(e.rapidasMano); // ni el maná que ya se contó (Grim Monolith, rituales)
+        for (Carta c : e.mano) if (g.mana.containsKey(c.nombre)) utiles.add(c.nombre);
         for (int pasada = 0; pasada < 3; pasada++) {
             for (Carta c : e.mano) {
                 if (c.nombre.equals(tutor) || veto.contains(c.nombre) || piezas.contains(c.nombre)) continue;

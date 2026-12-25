@@ -152,6 +152,11 @@ public class PruebaMotor {
         caso("Metamorphosis + Academy Rector, Rocco en el campo, 5 de maná", mt, "Food Chain + Squee");
         detalle(mt, "Food Chain + Squee");
 
+        // Nature's Rhythm por Pia, Food Chain, y Rocco + Faeburrow exiliados pagan Rocco X=3 por Squee (8 con Grim Monolith)
+        Estado nr = estado(8, new String[] {"Nature's Rhythm", "Grim Monolith", "Voice of Victory"}, new String[] {"Rocco, Cabaretti Caterer", "Birds of Paradise", "Faeburrow Elder", "City of Brass", "Mana Confluence"}, nada);
+        nr.impuesto = 2;
+        caso("Nature's Rhythm, Rocco, Birds y Faeburrow en el campo, 8 de maná", nr, "Food Chain + Squee");
+
         // consejo de mulligan
         Estado m1 = estado(0, new String[] {"Forest", "Temple Garden", "Plains", "Birds of Paradise", "Pia, Aether Ascetic", "Squee, the Immortal", "Sol Ring"}, nada, nada);
         ConsejoMulligan k1 = ConsejoMulligan.evaluar(m1, guia);
