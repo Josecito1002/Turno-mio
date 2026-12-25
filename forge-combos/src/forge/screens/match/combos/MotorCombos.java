@@ -514,6 +514,38 @@ public class MotorCombos {
         terminar(l, r, pasos);
         if (l.abierta) otras(l, r, listas);
         l.notas.addAll(d.notas);
+        if (l.abierta) {
+            boolean todas = !d.piezas.isEmpty();
+            for (String p : d.piezas) if (e.enCampo(p) == null) todas = false;
+            l.armada = todas && l.coste <= 0;
+            formasDeGanar(l, d);
+        }
+    }
+
+    /** Formas de ganar de la guía que te deja esta línea, con las cartas que todavía tienes a tu alcance. */
+    private void formasDeGanar(Linea l, Guia.LineaDef d) {
+        for (Guia.GanarDef w : g.formasGanar) {
+            if (!d.da.containsAll(w.necesita)) continue;
+            boolean hay = true;
+            for (String c : w.cartas) {
+                if (e.enCampo(c) == null && e.enMano(c) == null && e.enBiblioteca(c) == null && e.enMando(c) == null) hay = false;
+            }
+            for (String c : w.enJuego) if (e.enCampo(c) == null && e.enMano(c) == null) hay = false;
+            for (String c : w.enCampo) if (e.enCampo(c) == null) hay = false;
+            if (!hay) continue;
+            StringBuilder sb = new StringBuilder("▸ ").append(w.titulo);
+            if (!w.resumen.isEmpty()) sb.append(": ").append(w.resumen);
+            int i = 1;
+            for (String p : w.pasos) sb.append("\n   ").append(i++).append(") ").append(p);
+            for (String n : w.notas) sb.append("\n   • ").append(n);
+            l.ganar.add(sb.toString());
+        }
+        if (l.ganar.isEmpty() && !g.formasGanar.isEmpty()) {
+            // ninguna forma de ganar de la guía sirve con lo que deja esta línea: el paso de ganar no apunta a nada
+            for (int i = 0; i < l.pasos.size(); i++) {
+                if (l.pasos.get(i).equals(g.ganar)) l.pasos.set(i, "Con lo que te deja el combo, busca la pieza que falta para ganar (por ejemplo Kiki-Jiki y Felidar Guardian).");
+            }
+        }
     }
 
     /** Hasta tres formas más de llegar a la misma línea, con otras cartas, que también se pueden pagar. */

@@ -117,6 +117,20 @@ public class PruebaMotor {
         caso("Pia + Squee, dos fuentes que dan G", c2, "Food Chain + Squee");
         detalle(c1, "Food Chain + Squee");
 
+        // combo armado y formas de ganar
+        Estado w1 = estado(0, nada, new String[] {"Kiki-Jiki, Mirror Breaker", "Felidar Guardian"}, nada);
+        Linea kf = null;
+        for (Linea l : new MotorCombos(w1, guia).analizar()) if (l.id.equals("Kiki-Jiki + Felidar Guardian")) kf = l;
+        System.out.println("=== Kiki + Felidar en el campo\n" + kf.texto(0));
+        if (kf == null || !kf.armada || kf.ganar.isEmpty() || !kf.ganar.get(0).contains("Combate")) { System.out.println("  FALLO: debería estar armada y con Combate"); fallos++; }
+        Estado w2 = estado(0, nada, new String[] {"Food Chain", "Squee, the Immortal", "Minsc & Boo, Timeless Heroes"}, nada);
+        Linea fc = null;
+        for (Linea l : new MotorCombos(w2, guia).analizar()) if (l.id.equals("Food Chain + Squee")) fc = l;
+        boolean minsc = false;
+        for (String s : fc.ganar) minsc |= s.contains("Minsc & Boo con Food Chain");
+        System.out.println("=== Food Chain + Squee + Minsc en el campo: armada " + fc.armada + ", Minsc " + minsc);
+        if (!fc.armada || !minsc) { System.out.println("  FALLO: Food Chain armada debería ofrecer Minsc con Food Chain"); fallos++; }
+
         // consejo de mulligan
         Estado m1 = estado(0, new String[] {"Forest", "Plains", "Birds of Paradise", "Pia, Aether Ascetic", "Squee, the Immortal", "Infernal Plunge", "Sol Ring"}, nada, nada);
         ConsejoMulligan k1 = ConsejoMulligan.evaluar(m1, guia);

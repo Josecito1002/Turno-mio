@@ -105,3 +105,23 @@ Condiciones de `requiere`:
 | `elfo-listo` | una criatura de maná sin mareo |
 | `elfo` | una criatura de maná, aunque esté mareada |
 | `pagar-con-food-chain:A` | la primera vez A se paga exiliando otra criatura con Food Chain |
+
+## Formas de ganar
+
+Cada `[linea]` puede decir qué deja cuando está armada, con `da:` (separado por comas):
+`fichas-prisa`, `mana-infinito`, `mana-criaturas` (como Food Chain), `mana-incoloro`, `robar-criaturas`. Puedes
+inventar otras palabras: solo tienen que coincidir con las de `necesita:`.
+
+```
+[ganar] Minsc & Boo (sin combate)
+resumen: 3 de daño por vuelta sacrificando a Rocco.
+necesita: mana-infinito                 # todo lo que pide tiene que estar en el "da:" de la línea
+en-mano-o-campo: Minsc & Boo, Timeless Heroes   # tiene que estar en tu mano o en el campo
+en-campo: ...                           # tiene que estar ya en el campo
+cartas: Felidar Guardian                # a tu alcance: mano, campo, biblioteca o zona de mando
+paso: ...
+nota: ...
+```
+
+Cuando una línea abierta tiene todas sus piezas en el campo y no pide maná, el botón se pone dorado ("¡Combo!") y al
+tocarlo ves primero las formas de ganar que te quedan.

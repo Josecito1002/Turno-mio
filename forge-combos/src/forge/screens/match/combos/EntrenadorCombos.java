@@ -50,6 +50,12 @@ public final class EntrenadorCombos {
     public static Guia guia() { return activa; }
     public static List<Linea> lineas() { return lineas; }
     public static int mana() { return mana; }
+    /** Líneas ya armadas: todo en el campo, lista para ganar. */
+    public static int armadas() {
+        int n = 0;
+        for (Linea l : lineas) if (l.armada) n++;
+        return n;
+    }
     /** Consejo para la mano actual, solo mientras se decide el mulligan (null si no). */
     public static ConsejoMulligan consejo() { return consejosVisibles() ? consejo : null; }
 

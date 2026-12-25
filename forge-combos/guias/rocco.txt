@@ -4,7 +4,7 @@
 
 guia: Rocco cEDH (Chain-Linked Cafeteria, con Pia y Phyrexian Dreadnought)
 comandante: Rocco, Cabaretti Caterer
-ganar: Gana: con fichas con prisa infinitas, pasa a combate y ataca con todas.
+ganar: Gana: mira abajo las formas de ganar con esto (combate, Minsc & Boo, Shaman...).
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Tutores. fuente: comandante (se lanza desde la zona de mando o la mano), mano (hechizo), campo (habilidad de un
@@ -261,6 +261,7 @@ extra-por-elfo: 1
 
 [linea] Kiki-Jiki + Village Bell-Ringer
 resumen: Fichas con prisa infinitas y maná infinito con tus elfos.
+da: fichas-prisa, mana-infinito
 piezas: Kiki-Jiki, Mirror Breaker; Village Bell-Ringer
 paso: Si Bell-Ringer aún no está, lánzalo con destello y, con su habilidad en la pila, gira tus elfos de maná.
 paso: Gira a Kiki-Jiki: copia de Village Bell-Ringer con prisa.
@@ -270,6 +271,7 @@ paso: {ganar}
 
 [linea] Kiki-Jiki + Felidar Guardian
 resumen: Fichas 1/4 con prisa infinitas.
+da: fichas-prisa
 piezas: Kiki-Jiki, Mirror Breaker; Felidar Guardian
 paso: Gira a Kiki-Jiki: copia de Felidar Guardian con prisa.
 paso: La copia entra: parpadea a Kiki-Jiki, que vuelve enderezado (tiene prisa).
@@ -278,6 +280,7 @@ paso: {ganar}
 
 [linea] Kiki-Jiki + Coercive Recruiter
 resumen: Fichas 4/3 con prisa infinitas, robas todas las criaturas y maná infinito.
+da: fichas-prisa, mana-infinito, robar-criaturas
 piezas: Kiki-Jiki, Mirror Breaker; Coercive Recruiter
 paso: Gira a Kiki-Jiki: copia de Coercive Recruiter con prisa.
 paso: Cada Recruiter dispara: con un disparo endereza a Kiki-Jiki; con los demás endereza elfos de maná o roba criaturas rivales.
@@ -286,6 +289,7 @@ paso: {ganar}
 
 [linea] Jolly Balloon Man + Village Bell-Ringer
 resumen: Globos 1/1 voladores con prisa infinitos y maná infinito.
+da: fichas-prisa, mana-infinito
 piezas: The Jolly Balloon Man; Village Bell-Ringer
 extra: 1
 requiere: elfo-listo
@@ -296,6 +300,7 @@ paso: {ganar}
 
 [linea] Jolly Balloon Man + Coercive Recruiter
 resumen: Globos 4/3 con prisa infinitos y robas todas las criaturas.
+da: fichas-prisa, robar-criaturas
 piezas: The Jolly Balloon Man; Coercive Recruiter
 extra: 1
 requiere: elfo
@@ -306,6 +311,7 @@ paso: {ganar}
 
 [linea] Food Chain + Squee
 resumen: Maná infinito para lanzar criaturas y entradas/salidas infinitas.
+da: mana-criaturas, fichas-prisa
 piezas: Food Chain; Squee, the Immortal
 requiere: pagar-con-food-chain:Squee, the Immortal
 paso: Exilia a Squee con Food Chain: RRRR solo para criaturas.
@@ -318,6 +324,7 @@ nota: Con Lion's Eye Diamond: lanza Food Chain y, con Food Chain en la pila, rom
 
 [linea] Felidar + Karmic Guide + Ashnod's Altar
 resumen: Maná incoloro infinito y entradas/salidas infinitas.
+da: mana-incoloro
 piezas: Karmic Guide; Ashnod's Altar; Felidar Guardian
 requiere: no-en-campo:Felidar Guardian
 paso: Lanza (o pon) a Felidar Guardian con Karmic Guide en el campo; su habilidad apunta a Karmic Guide.
@@ -328,6 +335,7 @@ paso: {ganar}
 
 [linea] Kiki-Jiki + Karmic Guide + Ashnod's Altar
 resumen: Maná incoloro infinito y fichas Karmic con prisa.
+da: mana-incoloro, fichas-prisa
 piezas: Kiki-Jiki, Mirror Breaker; Karmic Guide; Ashnod's Altar
 paso: Gira a Kiki-Jiki apuntando a Karmic Guide y, con la habilidad en la pila, sacrifica a Kiki-Jiki con Ashnod's Altar.
 paso: La copia de Karmic entra con prisa y devuelve a Kiki-Jiki del cementerio (tiene prisa).
@@ -336,6 +344,7 @@ paso: Con maná infinito: Minsc & Boo (-2) sacrificando a Rocco y relanzándolo,
 
 [linea] Vivien on the Hunt (Arena Rector)
 resumen: La línea principal: Rocco busca a Arena Rector, muere, llega Vivien y encadena Felidar, Karmic y Kiki.
+da: fichas-prisa
 piezas: Vivien on the Hunt
 requiere: en-biblioteca:Felidar Guardian|Karmic Guide|Kiki-Jiki, Mirror Breaker; sacrificio:3
 paso: Vivien +2: sacrifica una criatura de 3 (Rocco sirve) y pon a Felidar Guardian; parpadea a Vivien.
@@ -347,6 +356,7 @@ paso: {ganar}
 
 [linea] Birthing Pod
 resumen: Pod + una criatura de 3 + 6 de maná: Felidar → Karmic → Kiki-Jiki.
+da: fichas-prisa
 piezas: Birthing Pod
 extra: 6
 requiere: en-biblioteca:Felidar Guardian|Karmic Guide|Kiki-Jiki, Mirror Breaker; sacrificio:3
@@ -360,6 +370,7 @@ nota: Cada activación de Pod puede pagar {G/P} con 2 de vida: 3 de maná y 6 de
 
 [linea] Líneas de Fallaji Wayfarer
 resumen: Rocco sin impuesto + Wirewood + Bloom Tender o Faeburrow Elder: Rocco busca varias veces seguidas.
+da: fichas-prisa, mana-infinito
 extra: 6
 requiere: en-campo:Wirewood Symbiote; listo:Bloom Tender|Faeburrow Elder; comandante-sin-impuesto; en-biblioteca:Fallaji Wayfarer|The Jolly Balloon Man|Village Bell-Ringer
 paso: Lanza a Rocco con X=3 (6) y busca a Fallaji Wayfarer: tus criaturas convocan hechizos multicolor y Wayfarer es de todos los colores.
@@ -374,6 +385,7 @@ nota: Si Jolly ya no está en la biblioteca: con 1 de maná más, Rocco con X=5 
 
 [linea] Jolly Balloon Man copia tu Bloom Tender
 resumen: Jolly duplica a Bloom Tender/Faeburrow para pagar a Rocco, que busca a Village Bell-Ringer.
+da: fichas-prisa, mana-infinito
 extra: 4
 requiere: en-mano:The Jolly Balloon Man; listo:Bloom Tender|Faeburrow Elder; comandante; en-biblioteca:Village Bell-Ringer
 paso: Lanza a Jolly Balloon Man (3) sin usar a {listo}.
@@ -386,6 +398,7 @@ nota: El maná que pide no cuenta lo que dan los dos elfos (pagan a Rocco).
 
 [linea] Imperial Recruiter → Kiki-Jiki
 resumen: Recruiter busca a Kiki-Jiki; Kiki copia a Recruiter y la copia busca la segunda pieza.
+da: fichas-prisa
 extra: 8
 requiere: entra:Imperial Recruiter; en-biblioteca:Kiki-Jiki, Mirror Breaker; alguna-en-biblioteca:Village Bell-Ringer|Felidar Guardian
 paso: Imperial Recruiter entra: busca a Kiki-Jiki.
@@ -394,3 +407,54 @@ paso: Gira a Kiki-Jiki copiando a Imperial Recruiter: la copia busca a Village B
 paso: Lanza a Bell-Ringer (3) o a Felidar (4).
 paso: Kiki-Jiki + la segunda pieza: fichas con prisa infinitas.
 paso: {ganar}
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Formas de ganar con el combo ya armado. necesita: lo que tiene que dar la línea (su "da:"), todo.
+# cartas: tienen que estar a tu alcance (mano, campo, biblioteca o zona de mando). en-mano-o-campo / en-campo: más estricto.
+# ---------------------------------------------------------------------------------------------------------------------
+
+[ganar] Combate
+resumen: el camino normal.
+necesita: fichas-prisa
+paso: En tu fase principal, antes de combate, haz todas las fichas con prisa que quieras (cientos).
+paso: Pasa a combate y ataca a todos los rivales con todas.
+nota: Si tienen bloqueadores voladores o efectos de niebla, primero quítales las criaturas (Coercive Recruiter las roba) o usa otra forma de ganar.
+
+[ganar] Robar sus criaturas y atacar
+resumen: nadie te bloquea.
+necesita: fichas-prisa, robar-criaturas
+paso: Con cada copia de Coercive Recruiter, gana el control de una criatura de un rival, enderézala y dale prisa.
+paso: Cuando les hayas quitado todas sus criaturas, ataca con todo: no les queda con qué bloquear.
+
+[ganar] Minsc & Boo (sin combate)
+resumen: 3 de daño por vuelta sacrificando a Rocco.
+necesita: mana-infinito
+en-mano-o-campo: Minsc & Boo, Timeless Heroes
+cartas: Felidar Guardian
+paso: Con el maná infinito, lanza a Minsc & Boo (si no está ya en el campo).
+paso: Minsc -2: sacrifica a Rocco apuntando a un rival: le haces 3 de daño (Rocco tiene fuerza 3).
+paso: Lanza a Felidar Guardian (o haz una copia con Kiki-Jiki o Jolly) y parpadea a Minsc & Boo: vuelve como nuevo y puede volver a activar.
+paso: Relanza a Rocco desde la zona de mando (el impuesto lo pagas con el maná infinito).
+paso: Repite: cada vuelta son 3 de daño. Para 40 de vida, unas 14 vueltas por rival.
+nota: Con Village Bell-Ringer o Coercive Recruiter, una copia endereza a Kiki-Jiki entre vuelta y vuelta.
+
+[ganar] Minsc & Boo con Food Chain
+resumen: el maná de Food Chain paga a Felidar y a Rocco, que son criaturas.
+necesita: mana-criaturas
+en-campo: Minsc & Boo, Timeless Heroes
+cartas: Felidar Guardian
+paso: Minsc -2: sacrifica a Rocco apuntando a un rival (3 de daño).
+paso: Con maná de Food Chain, lanza a Felidar Guardian parpadeando a Minsc & Boo.
+paso: Exilia a Felidar con Food Chain y relanza a Rocco con ese maná.
+paso: Repite: 3 de daño por vuelta.
+nota: Minsc tiene que estar ya en el campo: Food Chain no paga planeswalkers.
+
+[ganar] Shaman of Forgotten Ways
+resumen: la vida de cada jugador pasa a ser el número de criaturas que controla.
+necesita: mana-infinito, fichas-prisa
+cartas: Shaman of Forgotten Ways
+paso: Consigue a Shaman of Forgotten Ways (Rocco con X=2 la pone en el campo). Si está mareada, haz una copia con Kiki-Jiki o Jolly: la copia tiene prisa.
+paso: Ten criaturas con fuerza total 8 o más (tus fichas sobran).
+paso: Si los rivales tienen criaturas, róbalas con Coercive Recruiter o quítalas primero.
+paso: Activa la habilidad formidable de Shaman ({9}{G}{G}, girarla): cada jugador queda con tanta vida como criaturas controla. Los rivales sin criaturas quedan en 0.
+

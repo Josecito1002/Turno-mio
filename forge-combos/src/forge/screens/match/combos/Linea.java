@@ -15,6 +15,8 @@ public class Linea {
     public final List<String> pasos = new ArrayList<>();
     public final List<String> notas = new ArrayList<>();
     public final List<String> otras = new ArrayList<>(); // otras formas de armarla, en una línea cada una
+    public boolean armada;           // ya está armada: todas las piezas en el campo y no pide maná
+    public final List<String> ganar = new ArrayList<>(); // formas de ganar que te deja, cada una ya con sus pasos
 
     public Linea(String id, String titulo, String resumen) {
         this.id = id;
@@ -24,17 +26,33 @@ public class Linea {
 
     public String texto(int manaTotal) {
         StringBuilder sb = new StringBuilder();
-        sb.append(resumen).append("\n\n");
-        if (abierta) {
-            sb.append("Maná que pide: ").append(coste).append(" (tienes ~").append(manaTotal).append(")");
-            if (vida > 0) sb.append(", y ").append(vida).append(" de vida");
-            sb.append("\n\n");
-        } else if (!falta.isEmpty()) {
-            sb.append("No está abierta: ").append(falta).append("\n\n");
+        if (armada) {
+            // ya está todo: lo primero es cómo ganar
+            sb.append("¡COMBO ARMADO! Ya tienes todo en el campo.\n").append(resumen).append("\n");
+            if (!ganar.isEmpty()) {
+                sb.append("\nFormas de ganar con esto:\n");
+                for (String o : ganar) sb.append(o).append("\n");
+            }
+            sb.append("\nEl bucle:\n");
+            int i = 1;
+            for (String p : pasos) sb.append(i++).append(". ").append(p).append("\n");
+        } else {
+            sb.append(resumen).append("\n\n");
+            if (abierta) {
+                sb.append("Maná que pide: ").append(coste).append(" (tienes ~").append(manaTotal).append(")");
+                if (vida > 0) sb.append(", y ").append(vida).append(" de vida");
+                sb.append("\n\n");
+            } else if (!falta.isEmpty()) {
+                sb.append("No está abierta: ").append(falta).append("\n\n");
+            }
+            int i = 1;
+            for (String p : pasos) sb.append(i++).append(". ").append(p).append("\n");
+            if (!ganar.isEmpty()) {
+                sb.append("\nFormas de ganar con esto:\n");
+                for (String o : ganar) sb.append(o).append("\n");
+            }
         }
-        int i = 1;
-        for (String p : pasos) sb.append(i++).append(". ").append(p).append("\n");
-        if (!otras.isEmpty()) {
+        if (!otras.isEmpty() && !armada) {
             sb.append("\nOtras formas de armarla:\n");
             for (String o : otras) sb.append("• ").append(o).append("\n");
         }

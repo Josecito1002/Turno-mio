@@ -31,6 +31,7 @@ public class BotonCombos extends FDisplayObject {
     private static final Color VERDE = new Color(0.16f, 0.55f, 0.28f, 0.95f);
     private static final Color AMARILLO = new Color(1f, 0.82f, 0.35f, 1f);
     private static final Color BORDE = new Color(0.45f, 0.52f, 0.62f, 0.9f);
+    private static final Color DORADO = new Color(0.85f, 0.66f, 0.18f, 0.97f);
     private static final Color ROJO = new Color(0.62f, 0.18f, 0.16f, 0.95f);
     private static final Color GRIS = new Color(0.7f, 0.72f, 0.75f, 1f);
 
@@ -173,6 +174,12 @@ public class BotonCombos extends FDisplayObject {
             g.drawText(cm.corto, fuente, Color.WHITE, 0, 0, w, h, false, Align.center, true);
             return;
         }
+        if (activo && EntrenadorCombos.armadas() > 0) {
+            g.fillRoundRect(DORADO, 0, 0, w, h, h / 2);
+            g.drawRoundRect(Utils.scale(2), AMARILLO, 0, 0, w, h, h / 2);
+            g.drawText("¡Combo!", fuente, Color.BLACK, 0, 0, w, h, false, Align.center, true);
+            return;
+        }
         String texto = !activo ? "Sin guía" : n == 1 ? "1 línea" : n + " líneas";
         g.drawText(texto, fuente, color, 0, 0, w, h, false, Align.center, true);
     }
@@ -209,7 +216,12 @@ public class BotonCombos extends FDisplayObject {
         List<Opcion> ops = new ArrayList<>();
         int abiertas = 0;
         for (Linea l : EntrenadorCombos.lineas()) {
-            if (!l.abierta) continue;
+            if (!l.armada) continue;
+            ops.add(new Opcion(l, "¡ARMADO! " + l.titulo + ": ver formas de ganar", null));
+            abiertas++;
+        }
+        for (Linea l : EntrenadorCombos.lineas()) {
+            if (!l.abierta || l.armada) continue;
             ops.add(new Opcion(l, l.titulo + "  (" + l.coste + " de maná)", null));
             abiertas++;
         }

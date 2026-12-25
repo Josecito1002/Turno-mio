@@ -21,6 +21,7 @@ public class Guia {
     public final Map<String, Especial> especiales = new HashMap<>();
     public final Map<String, Mana> mana = new HashMap<>();
     public final List<LineaDef> lineas = new ArrayList<>();
+    public final List<GanarDef> formasGanar = new ArrayList<>();
     /** Problemas encontrados al leer (claves desconocidas, números mal escritos...). */
     public final List<String> avisos = new ArrayList<>();
 
@@ -57,6 +58,18 @@ public class Guia {
         public final List<String> piezas = new ArrayList<>();
         public int extra;
         public final List<String> requiere = new ArrayList<>();
+        public final List<String> pasos = new ArrayList<>();
+        public final List<String> notas = new ArrayList<>();
+        public final List<String> da = new ArrayList<>(); // lo que deja el combo armado: fichas-prisa, mana-infinito...
+    }
+
+    /** Una forma de ganar cuando el combo ya está armado. */
+    public static class GanarDef {
+        public String titulo, resumen = "";
+        public final List<String> necesita = new ArrayList<>(); // cosas que tiene que dar la línea (todas)
+        public final List<String> cartas = new ArrayList<>();   // cartas que tienen que estar a tu alcance (todas)
+        public final List<String> enJuego = new ArrayList<>();  // en tu mano o en el campo (no sirven en la biblioteca)
+        public final List<String> enCampo = new ArrayList<>();  // ya en el campo
         public final List<String> pasos = new ArrayList<>();
         public final List<String> notas = new ArrayList<>();
     }
@@ -118,6 +131,7 @@ public class Guia {
                     case "carta": { Especial e = g.especiales.computeIfAbsent(nombre, k -> new Especial()); actual = e; break; }
                     case "mana": { Mana m = g.mana.computeIfAbsent(nombre, k -> new Mana()); actual = m; break; }
                     case "linea": case "línea": { LineaDef d = new LineaDef(); d.titulo = nombre; g.lineas.add(d); actual = d; tipo = "linea"; break; }
+                    case "ganar": { GanarDef d = new GanarDef(); d.titulo = nombre; g.formasGanar.add(d); actual = d; break; }
                     default: g.avisos.add("línea " + n + ": tipo de bloque desconocido [" + tipo + "]"); actual = null;
                 }
                 continue;
@@ -221,6 +235,20 @@ public class Guia {
                 case "requiere": d.requiere.addAll(lista(v, ";")); return true;
                 case "paso": d.pasos.add(v); return true;
                 case "nota": d.notas.add(v); return true;
+                case "da": d.da.addAll(lista(v.toLowerCase(), "[;,]")); return true;
+                default: return false;
+            }
+        }
+        if (o instanceof GanarDef) {
+            GanarDef d = (GanarDef) o;
+            switch (clave) {
+                case "resumen": d.resumen = v; return true;
+                case "necesita": d.necesita.addAll(lista(v.toLowerCase(), "[;,]")); return true;
+                case "cartas": d.cartas.addAll(lista(v, ";")); return true;
+                case "en-mano-o-campo": d.enJuego.addAll(lista(v, ";")); return true;
+                case "en-campo": d.enCampo.addAll(lista(v, ";")); return true;
+                case "paso": d.pasos.add(v); return true;
+                case "nota": d.notas.add(v); return true;
                 default: return false;
             }
         }
@@ -238,6 +266,7 @@ public class Guia {
         m.put("líneas", lineas.size());
         m.put("tutores", tutores.size());
         m.put("formas de matar", matar.size());
+        m.put("formas de ganar", formasGanar.size());
         StringBuilder sb = new StringBuilder(nombre.isEmpty() ? "(sin nombre)" : nombre);
         if (!comandante.isEmpty()) sb.append("\nComandante: ").append(comandante);
         sb.append("\n");
