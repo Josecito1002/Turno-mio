@@ -37,6 +37,34 @@ public class Estado {
     public Carta enExilio(String n) { return buscar(exilio, n); }
     public Carta enMando(String n) { return buscar(mando, n); }
 
+    /** Lo que ve el entrenador, en texto, para revisar por qué marca o no una línea. */
+    public String informe() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Maná: ~").append(manaTotal()).append(" (campo ").append(manaCampo).append(", mano ").append(manaMano)
+                .append(") · colores ").append(coloresEnCampo).append(" · impuesto ").append(impuesto)
+                .append(miTurno ? " · tu turno" : " · turno rival").append(fasePrincipal ? ", fase principal" : "").append('\n');
+        sb.append("Mano: ").append(nombres(mano, false)).append('\n');
+        sb.append("Campo: ").append(nombres(campo, true)).append('\n');
+        sb.append("Cementerio: ").append(nombres(cementerio, false)).append('\n');
+        sb.append("Exilio: ").append(nombres(exilio, false)).append('\n');
+        sb.append("Mando: ").append(nombres(mando, false)).append('\n');
+        return sb.toString();
+    }
+
+    private static String nombres(List<Carta> l, boolean detalle) {
+        if (l.isEmpty()) return "-";
+        StringBuilder sb = new StringBuilder();
+        for (Carta c : l) {
+            if (sb.length() > 0) sb.append("; ");
+            sb.append(c.nombre);
+            if (detalle) {
+                String d = (c.girada ? " girada" : "") + (c.mareada ? " mareada" : "") + (c.mana > 0 ? " maná " + c.mana : "");
+                if (!d.isEmpty()) sb.append(" (").append(d.trim()).append(')');
+            }
+        }
+        return sb.toString();
+    }
+
     /** Busca la carta en cualquier zona, para saber su valor de maná o fuerza. */
     public Carta datos(String n) {
         Carta c = enBiblioteca(n);

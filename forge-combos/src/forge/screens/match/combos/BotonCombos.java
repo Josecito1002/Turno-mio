@@ -117,6 +117,11 @@ public class BotonCombos extends FDisplayObject {
             ops.add(new Opcion(null, "Ver la guía activa", () -> FOptionPane.showMessageDialog(
                     g.resumen() + "\n\nDe: " + EntrenadorCombos.origen(g), "Guía activa")));
         }
+        ops.add(new Opcion(null, "Copiar lo que ve el entrenador", () -> {
+            String t = EntrenadorCombos.informe();
+            Forge.getClipboard().setContents(t);
+            FOptionPane.showMessageDialog("Copiado al portapapeles. Pégalo en el chat para revisarlo.\n\n" + t, "Lo que ve el entrenador");
+        }));
         ops.add(new Opcion(null, "Quitar las guías cargadas", () ->
                 FOptionPane.showMessageDialog(EntrenadorCombos.borrarGuardadas(), "Guías")));
         GuiChoose.oneOrNone("Guía de combos", ops, BotonCombos::elegir);

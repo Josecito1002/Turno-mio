@@ -28,6 +28,7 @@ public final class EntrenadorCombos {
     private static final long CADA_MS = 400;
 
     private static long ultimo;
+    private static Estado ultimaFoto;
     private static String firma = "";
     private static Guia activa;
     private static boolean commander;
@@ -44,6 +45,17 @@ public final class EntrenadorCombos {
     public static Guia guia() { return activa; }
     public static List<Linea> lineas() { return lineas; }
     public static int mana() { return mana; }
+
+    /** Lo que ve el entrenador ahora y qué líneas marca, para mandarlo cuando algo sale mal. */
+    public static String informe() {
+        Estado e = ultimaFoto;
+        if (e == null || activa == null) return "El entrenador todavía no leyó la partida.";
+        StringBuilder sb = new StringBuilder("Entrenador de combos: ").append(activa.nombre).append('\n').append(e.informe());
+        for (Linea l : lineas) {
+            sb.append(l.abierta ? "ABIERTA " : "cerrada ").append(l.titulo).append(l.abierta ? " (" + l.coste + ")" : ": " + l.falta).append('\n');
+        }
+        return sb.toString();
+    }
 
     public static int abiertas() {
         int n = 0;
@@ -178,6 +190,7 @@ public final class EntrenadorCombos {
             if (f.equals(firma)) return;
             final Estado e = foto(game, yo, g);
             lineas = new MotorCombos(e, g).analizar();
+            ultimaFoto = e;
             mana = e.manaTotal();
             firma = f;
         } catch (RuntimeException ex) {
