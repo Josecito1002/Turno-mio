@@ -377,7 +377,8 @@ public class MotorRocco {
         if (hm != null && !hm.girada) out.add(new Ruta(0, "Gira High Market sacrificando a " + r, MARKET));
         if (e.enMano(PLUNGE) != null) out.add(new Ruta(-2, "Lanza Infernal Plunge (1) sacrificando a " + r + " (te da RRR)", PLUNGE));
         if (e.enMano(METAMORPHOSIS) != null) {
-            out.add(new Ruta(1, "Lanza Metamorphosis (1) sacrificando a " + r + " (te da 5, solo para criaturas)", METAMORPHOSIS));
+            out.add(new Ruta(1, "Lanza Metamorphosis (1) sacrificando a " + r + " (te da 5 de un color, solo para criaturas:"
+                    + " sirve para Squee o para relanzar a Rocco)", METAMORPHOSIS));
         }
         if (e.enMano(EVOLUTION) != null) out.add(new Ruta(3, "Lanza Eldritch Evolution (3) sacrificando a " + r
                 + " (además buscas una criatura de 6 o menos)", EVOLUTION));
@@ -474,8 +475,10 @@ public class MotorRocco {
                 Arrays.asList(FOOD, SQUEE), 0, "food-squee", Arrays.asList(
                         "Exilia a Squee con Food Chain: RRRR solo para criaturas.",
                         "Lanza a Squee desde el exilio con 3 de eso: sobra 1. Repite para maná infinito (cambia de color cuando quieras).",
-                        "Exilia a Rocco con Food Chain (mándalo a la zona de mando) y relánzalo con X enorme: busca a Kiki-Jiki.",
-                        "Repite con Rocco para buscar a Village Bell-Ringer o Felidar Guardian y arma fichas con prisa infinitas.",
+                        "Exilia a Rocco con Food Chain (mándalo a la zona de mando) y relánzalo: primero busca protección"
+                                + " (Voice of Victory, Jennifer Walters o Ranger-Captain of Eos) para que no te respondan.",
+                        "Exilia y relanza a Rocco con X=5: busca a Kiki-Jiki.",
+                        "Una vez más: busca a Village Bell-Ringer o Felidar Guardian y arma fichas con prisa infinitas.",
                         GANAR_TOKENS)));
         out.add(combo("felidar-karmic-altar", "Felidar + Karmic Guide + Ashnod's Altar", "Maná incoloro infinito y entradas/salidas infinitas.",
                 Arrays.asList(KARMIC, ALTAR, FELIDAR), 0, "felidar-entra", Arrays.asList(
