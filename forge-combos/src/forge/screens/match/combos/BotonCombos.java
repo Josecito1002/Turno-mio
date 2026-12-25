@@ -70,8 +70,12 @@ public class BotonCombos extends FDisplayObject {
         mover();
     }
 
+    /** Lo que queda a la vista cuando lo escondes contra un borde. */
+    private static final float PESTANA = Utils.scale(22);
+
     private void mover() {
-        float x = Math.max(0, Math.min(anchoPantalla - ANCHO, baseX + dx));
+        // se puede sacar casi todo por los lados: queda una pestaña con el número
+        float x = Math.max(PESTANA - ANCHO, Math.min(anchoPantalla - PESTANA, baseX + dx));
         float y = Math.max(0, Math.min(altoPantalla - ALTO, baseY + dy));
         dx = x - baseX;
         dy = y - baseY;
@@ -88,8 +92,26 @@ public class BotonCombos extends FDisplayObject {
 
     @Override
     public boolean panStop(float x, float y) {
+        // si quedó a medias contra un borde, lo esconde del todo (pestaña) o lo saca entero
+        float izq = getLeft(), der = anchoPantalla - getRight();
+        if (izq < 0) dx += izq < -ANCHO / 2 ? -(ANCHO - PESTANA) - izq : -izq;
+        else if (der < 0) dx += der < -ANCHO / 2 ? (ANCHO - PESTANA) + der : der;
+        mover();
         guardarPosicion();
         return true;
+    }
+
+    /** Está escondido contra un borde: solo se ve la pestaña. */
+    private boolean escondido() {
+        return getLeft() < -1 || getRight() > anchoPantalla + 1;
+    }
+
+    /** Lo saca del borde para que se vea entero. */
+    private void mostrarEntero() {
+        if (getLeft() < 0) dx -= getLeft();
+        else if (getRight() > anchoPantalla) dx -= getRight() - anchoPantalla;
+        mover();
+        guardarPosicion();
     }
 
     /** Mantener presionado lo devuelve a su sitio. */
@@ -133,12 +155,24 @@ public class BotonCombos extends FDisplayObject {
         boolean brilla = System.currentTimeMillis() < brillaHasta;
         g.fillRoundRect(n > 0 ? VERDE : FONDO, 0, 0, w, h, h / 2);
         g.drawRoundRect(brilla ? Utils.scale(2) : 1f, brilla ? AMARILLO : BORDE, 0, 0, w, h, h / 2);
+        Color color = brilla ? AMARILLO : activo ? Color.WHITE : GRIS;
+        if (escondido()) {
+            // solo la pestaña: el número de líneas, del lado que se ve
+            String corto = !activo ? "-" : String.valueOf(n);
+            float px = getLeft() < 0 ? w - PESTANA : 0;
+            g.drawText(corto, fuente, color, px, 0, PESTANA, h, false, Align.center, true);
+            return;
+        }
         String texto = !activo ? "Sin guía" : n == 1 ? "1 línea" : n + " líneas";
-        g.drawText(texto, fuente, brilla ? AMARILLO : activo ? Color.WHITE : GRIS, 0, 0, w, h, false, Align.center, true);
+        g.drawText(texto, fuente, color, 0, 0, w, h, false, Align.center, true);
     }
 
     @Override
     public boolean tap(float x, float y, int count) {
+        if (escondido()) {
+            mostrarEntero();
+            return true;
+        }
         abrirLista();
         return true;
     }
