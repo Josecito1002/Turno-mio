@@ -1,0 +1,47 @@
+package forge.screens.match.combos;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Foto de la partida desde el punto de vista del jugador humano. */
+public class Estado {
+    public final List<Carta> mano = new ArrayList<>();
+    public final List<Carta> campo = new ArrayList<>();
+    public final List<Carta> cementerio = new ArrayList<>();
+    public final List<Carta> exilio = new ArrayList<>();
+    public final List<Carta> biblioteca = new ArrayList<>();
+    public final List<Carta> mando = new ArrayList<>();
+    /** Maná que puedes sacar ahora de tus permanentes, la reserva y la tierra que aún puedes jugar. */
+    public int manaCampo;
+    /** Maná extra que dan las cartas rápidas de tu mano (guías, Lotus Petal, rituales...). */
+    public int manaMano;
+    public final List<String> rapidasMano = new ArrayList<>();
+    public int vida = 40;
+    public int impuesto;     // impuesto de comandante actual de Rocco
+    public boolean miTurno, fasePrincipal;
+    public int coloresEnCampo;
+
+    public int manaTotal() { return manaCampo + manaMano; }
+
+    static Carta buscar(List<Carta> l, String n) {
+        for (Carta c : l) if (c.nombre.equals(n)) return c;
+        return null;
+    }
+    public Carta enCampo(String n) { return buscar(campo, n); }
+    public Carta enMano(String n) { return buscar(mano, n); }
+    public Carta enBiblioteca(String n) { return buscar(biblioteca, n); }
+    public Carta enCementerio(String n) { return buscar(cementerio, n); }
+    public Carta enExilio(String n) { return buscar(exilio, n); }
+    public Carta enMando(String n) { return buscar(mando, n); }
+
+    /** Busca la carta en cualquier zona, para saber su valor de maná o fuerza. */
+    public Carta datos(String n) {
+        Carta c = enBiblioteca(n);
+        if (c == null) c = enMano(n);
+        if (c == null) c = enCampo(n);
+        if (c == null) c = enCementerio(n);
+        if (c == null) c = enExilio(n);
+        if (c == null) c = enMando(n);
+        return c;
+    }
+}
