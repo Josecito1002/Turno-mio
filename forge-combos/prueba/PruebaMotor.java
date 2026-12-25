@@ -93,7 +93,10 @@ public class PruebaMotor {
         caso("Kiki en campo, Felidar en mano, 4 de maná", d2, "Kiki-Jiki + Felidar Guardian");
 
         Estado f = estado(7, new String[] {"Birthing Pod", "Forest"}, new String[] {"Imperial Recruiter"}, nada);
-        caso("Pod en mano + criatura de 3, 7 de maná", f, "!Birthing Pod");
+        caso("Pod en mano + criatura de 3, 7 de maná (con 8 de vida en vez de 4 de maná)", f, "Birthing Pod");
+        Estado f3 = estado(7, new String[] {"Birthing Pod", "Forest"}, new String[] {"Imperial Recruiter"}, nada);
+        f3.vida = 8;
+        caso("Pod en mano + criatura de 3, 7 de maná y solo 8 de vida", f3, "!Birthing Pod");
         Estado f2 = estado(10, new String[] {"Birthing Pod", "Forest"}, new String[] {"Imperial Recruiter"}, nada);
         caso("Pod en mano + criatura de 3, 10 de maná", f2, "Birthing Pod");
         detalle(f2, "Birthing Pod");
