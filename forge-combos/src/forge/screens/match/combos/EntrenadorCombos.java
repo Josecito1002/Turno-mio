@@ -11,6 +11,7 @@ import forge.card.ColorSet;
 import forge.card.mana.ManaCostShard;
 import forge.game.spellability.SpellAbility;
 import forge.game.Game;
+import forge.game.GameStage;
 import forge.game.card.Card;
 import forge.game.phase.PhaseHandler;
 import forge.game.player.Player;
@@ -36,6 +37,8 @@ public final class EntrenadorCombos {
     private static boolean commander;
     private static List<Linea> lineas = Collections.emptyList();
     private static int mana;
+    private static ConsejoMulligan consejo;
+    private static Boolean consejosVisibles;
     private static List<Guia> guias;
     private static final List<String> origenes = new ArrayList<>();
 
@@ -47,6 +50,34 @@ public final class EntrenadorCombos {
     public static Guia guia() { return activa; }
     public static List<Linea> lineas() { return lineas; }
     public static int mana() { return mana; }
+    /** Consejo para la mano actual, solo mientras se decide el mulligan (null si no). */
+    public static ConsejoMulligan consejo() { return consejosVisibles() ? consejo : null; }
+
+    private static File archivoConsejos() {
+        return new File(ForgeConstants.USER_DIR, "combos" + File.separator + "mulligan.txt");
+    }
+
+    public static synchronized boolean consejosVisibles() {
+        if (consejosVisibles == null) {
+            try {
+                consejosVisibles = !new String(Files.readAllBytes(archivoConsejos().toPath()), StandardCharsets.UTF_8).trim().equals("no");
+            } catch (Exception ex) {
+                consejosVisibles = true;
+            }
+        }
+        return consejosVisibles;
+    }
+
+    public static synchronized void cambiarConsejos(boolean ver) {
+        consejosVisibles = ver;
+        try {
+            File f = archivoConsejos();
+            f.getParentFile().mkdirs();
+            Files.write(f.toPath(), (ver ? "si" : "no").getBytes(StandardCharsets.UTF_8));
+        } catch (Exception ex) {
+            // solo no se recuerda
+        }
+    }
 
     /** Lo que ve el entrenador ahora y qué líneas marca, para mandarlo cuando algo sale mal. */
     public static String informe() {
@@ -192,6 +223,8 @@ public final class EntrenadorCombos {
             if (f.equals(firma)) return;
             final Estado e = foto(game, yo, g);
             lineas = new MotorCombos(e, g).analizar();
+            GameStage etapa = game.getAge();
+            consejo = etapa == GameStage.Mulligan || etapa == GameStage.BeforeMulligan ? ConsejoMulligan.evaluar(e, g) : null;
             ultimaFoto = e;
             mana = e.manaTotal();
             firma = f;
@@ -204,7 +237,7 @@ public final class EntrenadorCombos {
     private static String firma(final Game game, final Player p) {
         StringBuilder sb = new StringBuilder();
         PhaseHandler ph = game.getPhaseHandler();
-        sb.append(ph.getPhase()).append(ph.isPlayerTurn(p)).append('|').append(p.getManaPool().totalMana()).append('|')
+        sb.append(game.getAge()).append(ph.getPhase()).append(ph.isPlayerTurn(p)).append('|').append(p.getManaPool().totalMana()).append('|')
                 .append(p.getLandsPlayedThisTurn()).append('|').append(p.getLife());
         for (ZoneType z : new ZoneType[] {ZoneType.Hand, ZoneType.Battlefield, ZoneType.Graveyard, ZoneType.Exile, ZoneType.Command}) {
             sb.append('|');
@@ -233,7 +266,8 @@ public final class EntrenadorCombos {
         k.legendaria = c.getType().isLegendary();
         k.girada = c.isTapped();
         k.mareada = c.isSick();
-        k.daManaCriatura = c.isCreature() && !c.getManaAbilities().isEmpty();
+        k.daMana = !c.getManaAbilities().isEmpty();
+        k.daManaCriatura = c.isCreature() && k.daMana;
         k.pips = pips(c);
         return k;
     }

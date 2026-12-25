@@ -68,4 +68,13 @@ cambiar("""    protected void drawOverlay(Graphics g) {
         }
 """)
 p.write_text(s, encoding="utf-8")
+
+# Commander: el primer mulligan es gratis también en 1 contra 1 (Forge solo lo da con más de 2 jugadores o en Brawl)
+m = forge / "forge-game/src/main/java/forge/game/mulligan/MulliganService.java"
+t = m.read_text(encoding="utf-8")
+viejo = "boolean firstMullFree = game.getPlayers().size() > 2 || game.getRules().hasAppliedVariant(GameType.Brawl);"
+if t.count(viejo) != 1:
+    sys.exit("MulliganService.java: no encuentro la regla del mulligan gratis")
+m.write_text(t.replace(viejo, "boolean firstMullFree = game.getPlayers().size() > 2 || game.getRules().hasAppliedVariant(GameType.Brawl)"
+                       " || game.getRules().hasCommander();"), encoding="utf-8")
 print("Entrenador de combos aplicado en", destino)

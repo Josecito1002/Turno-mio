@@ -117,6 +117,16 @@ public class PruebaMotor {
         caso("Pia + Squee, dos fuentes que dan G", c2, "Food Chain + Squee");
         detalle(c1, "Food Chain + Squee");
 
+        // consejo de mulligan
+        Estado m1 = estado(0, new String[] {"Forest", "Plains", "Birds of Paradise", "Pia, Aether Ascetic", "Squee, the Immortal", "Infernal Plunge", "Sol Ring"}, nada, nada);
+        ConsejoMulligan k1 = ConsejoMulligan.evaluar(m1, guia);
+        System.out.println("=== Mulligan, mano con Pia + Squee: " + k1.corto + "\n" + k1.texto());
+        if (k1.primerTurno < 1 || k1.primerTurno > 3) { System.out.println("  FALLO: debería abrir línea en T1-T3"); fallos++; }
+        Estado m2 = estado(0, new String[] {"Forest", "Pyrokinesis", "Defense Grid", "Squee, the Immortal", "Infernal Plunge", "Ashnod's Altar", "Fury"}, nada, nada);
+        ConsejoMulligan k2 = ConsejoMulligan.evaluar(m2, guia);
+        System.out.println("=== Mulligan, una tierra y nada de maná: " + k2.corto);
+        if (!k2.corto.equals("Mulligan")) { System.out.println("  FALLO: debería pedir mulligan"); fallos++; }
+
         System.out.println(fallos == 0 ? "\nTODO BIEN" : "\nFALLOS: " + fallos);
         if (fallos > 0) System.exit(1);
     }

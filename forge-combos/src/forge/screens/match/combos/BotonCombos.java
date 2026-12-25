@@ -31,6 +31,7 @@ public class BotonCombos extends FDisplayObject {
     private static final Color VERDE = new Color(0.16f, 0.55f, 0.28f, 0.95f);
     private static final Color AMARILLO = new Color(1f, 0.82f, 0.35f, 1f);
     private static final Color BORDE = new Color(0.45f, 0.52f, 0.62f, 0.9f);
+    private static final Color ROJO = new Color(0.62f, 0.18f, 0.16f, 0.95f);
     private static final Color GRIS = new Color(0.7f, 0.72f, 0.75f, 1f);
 
     private final FSkinFont fuente = FSkinFont.get(12);
@@ -163,6 +164,15 @@ public class BotonCombos extends FDisplayObject {
             g.drawText(corto, fuente, color, px, 0, PESTANA, h, false, Align.center, true);
             return;
         }
+        ConsejoMulligan cm = activo ? EntrenadorCombos.consejo() : null;
+        if (cm != null) {
+            // durante el mulligan: el consejo para la mano
+            Color fondo = cm.primerTurno > 0 ? VERDE : cm.corto.equals("Mulligan") ? ROJO : FONDO;
+            g.fillRoundRect(fondo, 0, 0, w, h, h / 2);
+            g.drawRoundRect(1f, BORDE, 0, 0, w, h, h / 2);
+            g.drawText(cm.corto, fuente, Color.WHITE, 0, 0, w, h, false, Align.center, true);
+            return;
+        }
         String texto = !activo ? "Sin guía" : n == 1 ? "1 línea" : n + " líneas";
         g.drawText(texto, fuente, color, 0, 0, w, h, false, Align.center, true);
     }
@@ -171,6 +181,15 @@ public class BotonCombos extends FDisplayObject {
     public boolean tap(float x, float y, int count) {
         if (escondido()) {
             mostrarEntero();
+            return true;
+        }
+        ConsejoMulligan cm = EntrenadorCombos.activo() ? EntrenadorCombos.consejo() : null;
+        if (cm != null) {
+            List<Opcion> ops = new ArrayList<>();
+            ops.add(new Opcion(null, "Ver el consejo para esta mano", () -> FOptionPane.showMessageDialog(cm.texto(), "Consejo de mulligan")));
+            ops.add(new Opcion(null, "Esconder los consejos de mulligan", () -> EntrenadorCombos.cambiarConsejos(false)));
+            ops.add(new Opcion(null, "Guía: cargar, ver o quitar", BotonCombos::menuGuia));
+            GuiChoose.oneOrNone(cm.veredicto, ops, BotonCombos::elegir);
             return true;
         }
         abrirLista();
@@ -231,6 +250,9 @@ public class BotonCombos extends FDisplayObject {
             Forge.getClipboard().setContents(t);
             FOptionPane.showMessageDialog("Copiado al portapapeles. Pégalo en el chat para revisarlo.\n\n" + t, "Lo que ve el entrenador");
         }));
+        boolean ver = EntrenadorCombos.consejosVisibles();
+        ops.add(new Opcion(null, ver ? "Esconder los consejos de mulligan" : "Mostrar los consejos de mulligan",
+                () -> EntrenadorCombos.cambiarConsejos(!ver)));
         ops.add(new Opcion(null, "Quitar las guías cargadas", () ->
                 FOptionPane.showMessageDialog(EntrenadorCombos.borrarGuardadas(), "Guías")));
         GuiChoose.oneOrNone("Guía de combos", ops, BotonCombos::elegir);

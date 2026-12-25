@@ -31,7 +31,7 @@ jobs:
         working-directory: repo/forge-combos
         run: |
           mkdir -p /tmp/cls
-          javac -encoding UTF-8 -d /tmp/cls src/forge/screens/match/combos/{Carta,Estado,Linea,Guia,MotorCombos}.java prueba/*.java
+          javac -encoding UTF-8 -d /tmp/cls src/forge/screens/match/combos/{Carta,Estado,Linea,Guia,MotorCombos,ConsejoMulligan}.java prueba/*.java
           java -cp /tmp/cls forge.screens.match.combos.PruebaMotor guias/rocco.txt
 
       - name: Checkout Forge

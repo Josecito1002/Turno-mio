@@ -8,6 +8,7 @@ public class Carta {
     public boolean criatura, artefacto, encantamiento, tierra, planeswalker, verde, roja, legendaria;
     public boolean girada, mareada, prisa;
     public int mana;        // maná que da girándola ahora (0 si no da o no puede)
+    public boolean daMana;         // tiene alguna habilidad de maná (tierras, artefactos, criaturas)
     public boolean daManaCriatura; // criatura con habilidad de maná (cuenta como "elfo de maná")
     public String pips = "";       // símbolos de color de su coste, como "RGW" para Rocco (sin genéricos, híbridos ni pirexianos)
 
