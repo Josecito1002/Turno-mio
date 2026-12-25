@@ -1,0 +1,105 @@
+# Formato de las guías de combos
+
+Una guía es un archivo de texto (UTF-8). La que trae la app es `guias/rocco.txt`; úsala de ejemplo.
+
+**Cómo cargar una guía en Forge:** copia todo el texto del archivo, abre una partida de Commander, toca el indicador
+de la derecha → "Guía: cargar, ver o quitar" → "Cargar guía desde el portapapeles". La app la revisa, te dice si
+encontró algo raro y la guarda. También lee los `.txt` de la carpeta `Download/forge-combos` del teléfono, si Forge
+tiene permiso para leerla. Si dos guías son del mismo comandante, gana la última cargada.
+
+## Reglas generales
+
+- `#` al principio de la línea: comentario.
+- Un bloque empieza con `[tipo] Nombre` y sigue con líneas `clave: valor`.
+- Los nombres de carta van en inglés, exactamente como los muestra Forge (con comas y apóstrofos).
+- Las listas de cartas se separan con `;` (piezas, requiere) y las alternativas con `|`.
+
+## Cabecera
+
+```
+guia: Nombre de la guía
+comandante: Rocco, Cabaretti Caterer      # la guía se usa cuando este es tu comandante
+ganar: Texto que reemplaza {ganar} en los pasos
+```
+
+## [tutor]
+
+```
+[tutor] Eldritch Evolution
+fuente: mano            # comandante | mano (hechizo) | campo (habilidad) | entra (al entrar) | muere (al morir)
+busca: criatura         # criatura | encantamiento | planeswalker | artefacto | carta, y filtros: verde, fuerza<=2, vm<=1
+a: campo                # campo | mano (si es mano, el motor suma lo que cuesta lanzar la carta)
+coste: 3                # número o X+n (X = valor de maná de lo que busca)
+sacrifica: vm>=X-2      # opcional: vm>=X-n o vm=X-n
+descarta: si            # opcional: pide descartar otra carta
+reinicio: Wirewood Symbiote | texto del paso   # solo comandante: carta que lo devuelve a la mano para relanzarlo
+paso: Texto, con {carta} {x} {coste} {sac} {desc}
+nota: Aviso que se muestra si se usa
+```
+
+`fuente: muere` (las Rectoras) usa los bloques `[matar]` para matarla.
+
+## [matar]
+
+Formas de matar una criatura propia (para disparar habilidades al morir).
+
+```
+[matar] Phyrexian Dreadnought
+fuente: mano            # mano | campo
+coste: 1                # negativo si te devuelve maná (Ashnod's Altar: -2)
+requiere: otra-roja     # opcional: otra-roja | en-campo:Mountain|Sacred Foundry
+paso: Texto con {victima}
+```
+
+## [carta]
+
+```
+[carta] Squee, the Immortal
+lanzable-desde: cementerio, exilio
+descartar-primero: si          # es la primera opción al descartar para un tutor
+sacrificio-desde-mano: si      # se puede lanzar para usarla de sacrificio (Phyrexian Dreadnought)
+```
+
+## [mana]
+
+Por defecto, cada permanente que da maná, enderezado y sin mareo, cuenta 1.
+
+```
+[mana] Gaea's Cradle
+campo: criaturas       # número | criaturas | colores (colores entre tus permanentes)
+mano: 1                # maná de más que suma si la tienes en la mano (rituales, guías espirituales)
+sin-girar: si          # vale aunque esté mareada (se sacrifica en vez de girarse)
+extra-por-elfo: 1      # cada criatura que gira por maná da esto de más (Badgermole Cub)
+```
+
+`mano: mano-rival-3` = cartas en la mano rival más grande menos 3 (Jeska's Will).
+
+## [linea]
+
+```
+[linea] Kiki-Jiki + Felidar Guardian
+resumen: Qué consigue
+piezas: Kiki-Jiki, Mirror Breaker; Felidar Guardian   # tienen que acabar en el campo; el motor busca cómo
+extra: 0                # maná que pide además de juntar las piezas
+requiere: ...           # condiciones, separadas por ;
+paso: Un paso (se repite la clave por cada paso). Puede usar {ganar} y {listo}.
+nota: Aviso al final
+```
+
+Condiciones de `requiere`:
+
+| Condición | Significa |
+| --- | --- |
+| `en-campo:A\|B` | todas esas cartas en el campo |
+| `listo:A\|B` | una de ellas en el campo, enderezada y sin mareo (se puede nombrar en los pasos con `{listo}`) |
+| `en-mano:A` | en la mano |
+| `en-biblioteca:A\|B` | todas siguen en la biblioteca (para cadenas de búsqueda) |
+| `alguna-en-biblioteca:A\|B` | al menos una sigue en la biblioteca |
+| `no-en-campo:A` | no está en el campo (tiene que entrar de nuevo) |
+| `entra:A` | la carta tiene que entrar ahora (por su habilidad al entrar); el motor busca cómo |
+| `sacrificio:3` | una criatura de valor 3 para sacrificar (el comandante sirve si quedó en el campo) |
+| `comandante` | el comandante está en la mano o en la zona de mando |
+| `comandante-sin-impuesto` | en la mano, o en la zona de mando sin impuesto |
+| `elfo-listo` | una criatura de maná sin mareo |
+| `elfo` | una criatura de maná, aunque esté mareada |
+| `pagar-con-food-chain:A` | la primera vez A se paga exiliando otra criatura con Food Chain |

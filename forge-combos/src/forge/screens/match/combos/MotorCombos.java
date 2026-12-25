@@ -1,0 +1,567 @@
+package forge.screens.match.combos;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Busca, para cada línea de una {@link Guia}, la ruta más barata con lo que tienes en mano, en el campo, en el cementerio
+ * y en la zona de mando, y la compara con el maná que puedes sacar. Los tutores se encadenan (por ejemplo el comandante
+ * busca a Pia y Pia busca Food Chain), cada carta se usa una sola vez y no se cuentan los colores del maná: es una ayuda
+ * para ver la línea, no un juez de reglas. Java puro: se prueba sin Forge.
+ */
+public class MotorCombos {
+    private final Estado e;
+    private final Guia g;
+
+    public MotorCombos(Estado e, Guia g) {
+        this.e = e;
+        this.g = g;
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------
+    // Rutas
+    // ------------------------------------------------------------------------------------------------------------------
+
+    /** Una forma de conseguir algo: cuánto maná pide, qué cartas gasta y los pasos. */
+    static class Ruta {
+        int coste;
+        final Set<String> usa = new HashSet<>();
+        final List<String> pasos = new ArrayList<>();
+        final List<String> notas = new ArrayList<>();
+        boolean dejaComandante; // el comandante queda en el campo (sirve de criatura para sacrificar)
+
+        Ruta() {}
+        Ruta(int coste, String paso, String... usa) {
+            this.coste = coste;
+            if (paso != null && !paso.isEmpty()) pasos.add(paso);
+            this.usa.addAll(Arrays.asList(usa));
+        }
+
+        boolean choca(Ruta o) {
+            for (String s : o.usa) if (usa.contains(s)) return true;
+            return false;
+        }
+
+        /** Esta ruta y luego la otra, o null si gastan la misma carta. */
+        Ruta mas(Ruta o) {
+            if (o == null || choca(o)) return null;
+            Ruta r = new Ruta();
+            r.coste = coste + o.coste;
+            r.usa.addAll(usa); r.usa.addAll(o.usa);
+            r.pasos.addAll(pasos); r.pasos.addAll(o.pasos);
+            for (String n : notas) if (!r.notas.contains(n)) r.notas.add(n);
+            for (String n : o.notas) if (!r.notas.contains(n)) r.notas.add(n);
+            r.dejaComandante = dejaComandante || o.dejaComandante;
+            return r;
+        }
+
+        Ruta paso(int extra, String texto) {
+            return mas(new Ruta(extra, texto));
+        }
+
+        Ruta nota(String n) {
+            if (n != null && !n.isEmpty() && !notas.contains(n)) notas.add(n);
+            return this;
+        }
+    }
+
+    static final Comparator<Ruta> POR_COSTE = Comparator.comparingInt((Ruta r) -> r.coste).thenComparingInt(r -> r.usa.size());
+
+    private static List<Ruta> mejores(List<Ruta> l, int n) {
+        l.removeIf(r -> r == null);
+        l.sort(POR_COSTE);
+        return l.size() > n ? new ArrayList<>(l.subList(0, n)) : l;
+    }
+
+    private static boolean libre(Ruta r, Set<String> veto) {
+        for (String s : r.usa) if (veto.contains(s)) return false;
+        return true;
+    }
+
+    static String corto(String n) {
+        int i = n.indexOf(',');
+        return i > 0 ? n.substring(0, i) : n;
+    }
+
+    /** Cambia {clave} por su valor; deja tal cual lo que no conoce, como {1} o {G}. */
+    static String texto(String plantilla, String... pares) {
+        String s = plantilla;
+        for (int i = 0; i + 1 < pares.length; i += 2) s = s.replace("{" + pares[i] + "}", pares[i + 1]);
+        return s;
+    }
+
+    private String ganar(String s) {
+        return s.replace("{ganar}", g.ganar);
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------
+    // Comandante, descartes y sacrificios
+    // ------------------------------------------------------------------------------------------------------------------
+
+    private boolean esComandante(String n) {
+        return n.equals(g.comandante);
+    }
+
+    /** Rutas para lanzar al comandante con un coste dado (sin contar el impuesto): desde la zona de mando, la mano o reiniciándolo. */
+    private List<Ruta> lanzarComandante(Guia.Tutor t, int coste) {
+        List<Ruta> out = new ArrayList<>();
+        String c = t.carta;
+        Ruta r = null;
+        if (e.enMando(c) != null) {
+            r = new Ruta(coste + e.impuesto, null, c);
+            if (e.impuesto > 0) r.nota("Incluye " + e.impuesto + " de impuesto de comandante.");
+        } else if (e.enMano(c) != null) {
+            r = new Ruta(coste, null, c);
+        } else if (e.enCampo(c) != null && t.reinicioCarta != null && e.enCampo(t.reinicioCarta) != null) {
+            r = new Ruta(coste, t.reinicioPaso, c, t.reinicioCarta);
+        }
+        if (r != null) {
+            r.dejaComandante = true;
+            out.add(r);
+        }
+        return out;
+    }
+
+    /** Carta de la mano para descartar a un tutor que pide descarte. Las marcadas "descartar-primero" van antes. */
+    private String descarte(String tutor, Set<String> veto) {
+        for (Carta c : e.mano) {
+            if (g.especial(c.nombre).descartarPrimero && !veto.contains("desc:" + c.nombre)) return c.nombre;
+        }
+        Set<String> piezas = g.cartas();
+        for (int pasada = 0; pasada < 2; pasada++) {
+            for (Carta c : e.mano) {
+                if (c.nombre.equals(tutor) || veto.contains(c.nombre) || piezas.contains(c.nombre)) continue;
+                if (pasada == 1 || c.tierra) return c.nombre;
+            }
+        }
+        return null;
+    }
+
+    private String claveDescarte(String carta) {
+        return g.especial(carta).descartarPrimero ? "desc:" + carta : carta;
+    }
+
+    /** Criatura para sacrificar con valor de maná exacto (o mínimo): una del campo, o una de la mano marcada para eso. */
+    private List<Ruta> forraje(int valor, boolean exacto, Set<String> veto) {
+        List<Ruta> out = new ArrayList<>();
+        List<Carta> cand = new ArrayList<>(e.campo);
+        cand.sort(Comparator.comparingInt((Carta c) -> c.daManaCriatura ? 1 : 0).thenComparingInt(c -> c.vm));
+        int vistos = 0;
+        for (Carta c : cand) {
+            if (!c.criatura || veto.contains(c.nombre)) continue;
+            if (exacto ? c.vm != valor : c.vm < valor) continue;
+            out.add(new Ruta(0, null, c.nombre));
+            if (++vistos >= 3) break;
+        }
+        for (Carta c : e.mano) {
+            if (!c.criatura || veto.contains(c.nombre) || !g.especial(c.nombre).sacrificioDesdeMano) continue;
+            if (exacto ? c.vm != valor : c.vm < valor) continue;
+            out.add(new Ruta(c.vm, "Lanza " + corto(c.nombre) + " (" + c.vm + "); con su habilidad de entrar en la pila, úsalo de sacrificio", c.nombre));
+        }
+        return out;
+    }
+
+    private static String nombreSacrificio(Ruta f) {
+        return corto(f.usa.iterator().next());
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------
+    // Poner una carta en el campo
+    // ------------------------------------------------------------------------------------------------------------------
+
+    private boolean busca(Guia.Tutor t, Carta c) {
+        switch (t.busca) {
+            case "criatura": if (!c.criatura) return false; break;
+            case "encantamiento": if (!c.encantamiento) return false; break;
+            case "planeswalker": if (!c.planeswalker) return false; break;
+            case "artefacto": if (!c.artefacto) return false; break;
+            case "carta": break;
+            default: return false;
+        }
+        return (!t.verde || c.verde) && c.fuerza <= t.fuerzaMax && c.vm <= t.vmMax;
+    }
+
+    /**
+     * Rutas para tener la carta en el campo. Con nuevo=true tiene que entrar ahora (para usar su habilidad al entrar).
+     * prof limita cuántos tutores se encadenan.
+     */
+    List<Ruta> alCampo(String n, int prof, boolean nuevo, Set<String> veto) {
+        List<Ruta> out = new ArrayList<>();
+        Carta c = e.datos(n);
+        if (c == null || veto.contains(n)) return out;
+        if (!nuevo && e.enCampo(n) != null) {
+            out.add(new Ruta(0, null, n));
+            return out;
+        }
+        if (e.enMano(n) != null) out.add(new Ruta(c.vm, "Lanza " + corto(n) + " (" + c.vm + ")", n));
+        Guia.Especial es = g.especial(n);
+        if (es.lanzableDesde.contains("cementerio") && e.enCementerio(n) != null) {
+            out.add(new Ruta(c.vm, "Lanza " + corto(n) + " desde el cementerio (" + c.vm + ")", n));
+        }
+        if (es.lanzableDesde.contains("exilio") && e.enExilio(n) != null) {
+            out.add(new Ruta(c.vm, "Lanza " + corto(n) + " desde el exilio (" + c.vm + ")", n));
+        }
+        if (e.enBiblioteca(n) != null && prof > 0) out.addAll(tutores(n, c, prof, veto));
+        out.removeIf(r -> r == null || !libre(r, veto));
+        for (Ruta r : out) r.usa.add(n);
+        return mejores(out, 12);
+    }
+
+    private List<Ruta> tutores(String n, Carta c, int prof, Set<String> veto) {
+        List<Ruta> out = new ArrayList<>();
+        int m = c.vm;
+        Set<String> veto2 = new HashSet<>(veto);
+        veto2.add(n);
+        for (Guia.Tutor t : g.tutores) {
+            if (t.carta.equals(n) || veto2.contains(t.carta) || !busca(t, c)) continue;
+            int coste = t.costeBase + (t.costeConX ? m : 0);
+            String paso = texto(t.paso, "carta", corto(n), "x", String.valueOf(m), "coste", String.valueOf(coste));
+            int lanzar = t.a.equals("mano") ? m : 0; // si lo deja en la mano, luego hay que lanzarlo
+            String pasoLanzar = t.a.equals("mano") ? "Lanza " + corto(n) + " (" + m + ")" : null;
+
+            List<Ruta> bases = new ArrayList<>();
+            switch (t.fuente) {
+                case "comandante":
+                    if (!esComandante(t.carta)) break;
+                    bases.addAll(lanzarComandante(t, coste));
+                    break;
+                case "mano":
+                    if (e.enMano(t.carta) != null) bases.add(new Ruta(coste, null, t.carta));
+                    break;
+                case "campo": {
+                    Carta tc = e.enCampo(t.carta);
+                    Carta tm = e.enMano(t.carta);
+                    if (tc != null && !(tc.girada && !tc.planeswalker)) bases.add(new Ruta(coste, null, t.carta));
+                    else if (tm != null) bases.add(new Ruta(tm.vm + coste, "Lanza " + corto(t.carta) + " (" + tm.vm + ")", t.carta));
+                    break;
+                }
+                case "entra":
+                    if (prof > 1) {
+                        for (Ruta r : alCampo(t.carta, prof - 1, true, veto2)) bases.add(r.paso(coste, null));
+                    }
+                    break;
+                case "muere":
+                    if (prof > 1) bases.addAll(muere(t.carta, prof, veto2));
+                    break;
+                default:
+                    break;
+            }
+            for (Ruta b : bases) {
+                Ruta r = b;
+                if (t.sacrificaOp != null) {
+                    int v = m + t.sacrificaDesplaz;
+                    Set<String> v2 = new HashSet<>(veto2);
+                    v2.addAll(r.usa);
+                    for (Ruta f : forraje(Math.max(0, v), t.sacrificaOp.equals("="), v2)) {
+                        Ruta rf = r.mas(f);
+                        if (rf != null) {
+                            rf = rf.paso(0, texto(paso, "sac", nombreSacrificio(f)));
+                            if (pasoLanzar != null) rf = rf.paso(lanzar, pasoLanzar);
+                            out.add(rf.nota(t.nota));
+                        }
+                    }
+                    continue;
+                }
+                if (t.descarta) {
+                    String d = descarte(t.carta, r.usa);
+                    if (d == null) continue;
+                    r = r.mas(new Ruta(0, texto(paso, "desc", corto(d)), claveDescarte(d)));
+                    if (r == null) continue;
+                } else {
+                    r = r.paso(0, paso);
+                }
+                if (pasoLanzar != null) r = r.paso(lanzar, pasoLanzar);
+                out.add(r.nota(t.nota));
+            }
+        }
+        return out;
+    }
+
+    /** Tener (o poner) una criatura con habilidad al morir en el campo y matarla. */
+    private List<Ruta> muere(String carta, int prof, Set<String> veto) {
+        List<Ruta> out = new ArrayList<>();
+        for (Ruta l : alCampo(carta, prof - 1, false, veto)) {
+            Set<String> v = new HashSet<>(veto);
+            v.addAll(l.usa);
+            for (Ruta k : matar(carta, v)) {
+                Ruta r = l.mas(k);
+                if (r != null) out.add(r);
+            }
+        }
+        return mejores(out, 6);
+    }
+
+    private boolean otraRoja(String sin, Set<String> veto) {
+        for (Carta c : e.mano) if (c.roja && !c.nombre.equals(sin) && !veto.contains(c.nombre)) return true;
+        return false;
+    }
+
+    private boolean cumple(String req, String carta, Set<String> veto) {
+        if (req.equals("otra-roja")) return otraRoja(carta, veto);
+        if (req.startsWith("en-campo:")) {
+            for (String s : req.substring(9).split("\\|")) if (e.enCampo(s.trim()) != null) return true;
+            return false;
+        }
+        return true;
+    }
+
+    /** Formas de matar a una criatura propia que está en el campo. */
+    private List<Ruta> matar(String victima, Set<String> veto) {
+        List<Ruta> out = new ArrayList<>();
+        for (Guia.Matar m : g.matar) {
+            if (veto.contains(m.carta) || m.carta.equals(victima)) continue;
+            boolean ok;
+            if (m.fuente.equals("campo")) {
+                Carta c = e.enCampo(m.carta);
+                ok = c != null && !(c.tierra && c.girada);
+            } else ok = e.enMano(m.carta) != null;
+            if (!ok) continue;
+            boolean req = true;
+            for (String r : m.requiere) req &= cumple(r, m.carta, veto);
+            if (!req) continue;
+            out.add(new Ruta(m.coste, texto(m.paso, "victima", corto(victima)), m.carta));
+        }
+        return mejores(out, 4);
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------
+    // Juntar piezas
+    // ------------------------------------------------------------------------------------------------------------------
+
+    private Ruta juntar(List<String> piezas, Ruta base, List<String> faltan) {
+        List<List<Ruta>> ops = new ArrayList<>();
+        for (String p : piezas) {
+            Set<String> veto = new HashSet<>(piezas);
+            veto.remove(p);
+            veto.addAll(base.usa);
+            List<Ruta> l = alCampo(p, 3, false, veto);
+            if (l.isEmpty()) faltan.add(corto(p));
+            ops.add(l);
+        }
+        if (!faltan.isEmpty()) return null;
+        Ruta[] mejor = new Ruta[1];
+        buscar(ops, 0, base, mejor);
+        return mejor[0];
+    }
+
+    private void buscar(List<List<Ruta>> ops, int i, Ruta acc, Ruta[] mejor) {
+        if (mejor[0] != null && acc.coste >= mejor[0].coste + 6) return;
+        if (i == ops.size()) {
+            if (mejor[0] == null || POR_COSTE.compare(acc, mejor[0]) < 0) mejor[0] = acc;
+            return;
+        }
+        for (Ruta r : ops.get(i)) {
+            Ruta n = acc.mas(r);
+            if (n != null) buscar(ops, i + 1, n, mejor);
+        }
+    }
+
+    private boolean dork(boolean listo, Set<String> sin) {
+        for (Carta c : e.campo) {
+            if (c.criatura && c.daManaCriatura && !sin.contains(c.nombre) && (!listo || c.lista())) return true;
+        }
+        return false;
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------
+    // Líneas
+    // ------------------------------------------------------------------------------------------------------------------
+
+    public List<Linea> analizar() {
+        List<Linea> out = new ArrayList<>();
+        for (Guia.LineaDef d : g.lineas) {
+            Linea l = new Linea(d.titulo, d.titulo, d.resumen);
+            try {
+                evaluar(d, l);
+            } catch (RuntimeException ex) {
+                l.abierta = false;
+                l.falta = "error al evaluar la línea: " + ex;
+            }
+            out.add(l);
+        }
+        return out;
+    }
+
+    private void evaluar(Guia.LineaDef d, Linea l) {
+        List<String> pasos = new ArrayList<>();
+        for (String p : d.pasos) pasos.add(ganar(p));
+        for (String p : d.piezas) {
+            if (e.datos(p) == null) { cerrar(l, "no tienes " + corto(p) + " en el mazo", pasos); return; }
+        }
+        Ruta base = new Ruta();
+        String listo = null;
+        List<String> posteriores = new ArrayList<>();
+        // condiciones que no dependen de la ruta
+        for (String req : d.requiere) {
+            String r = req.trim();
+            String k = r.contains(":") ? r.substring(0, r.indexOf(':')).trim().toLowerCase() : r.toLowerCase();
+            String v = r.contains(":") ? r.substring(r.indexOf(':') + 1).trim() : "";
+            String[] cartas = v.isEmpty() ? new String[0] : v.split("\\|");
+            for (int i = 0; i < cartas.length; i++) cartas[i] = cartas[i].trim();
+            switch (k) {
+                case "en-campo":
+                    for (String c : cartas) if (e.enCampo(c) == null) { cerrar(l, "necesitas a " + corto(c) + " en el campo", pasos); return; }
+                    base.usa.addAll(Arrays.asList(cartas));
+                    break;
+                case "listo": {
+                    for (String c : cartas) { Carta x = e.enCampo(c); if (x != null && x.lista()) { listo = c; break; } }
+                    if (listo == null) { cerrar(l, "necesitas en el campo, sin mareo y enderezada, a " + o(cartas), pasos); return; }
+                    base.usa.add(listo);
+                    break;
+                }
+                case "en-mano":
+                    for (String c : cartas) if (e.enMano(c) == null) { cerrar(l, "necesitas a " + corto(c) + " en la mano", pasos); return; }
+                    base.usa.addAll(Arrays.asList(cartas));
+                    break;
+                case "en-biblioteca": {
+                    List<String> f = new ArrayList<>();
+                    for (String c : cartas) if (e.enBiblioteca(c) == null) f.add(corto(c));
+                    if (!f.isEmpty()) { cerrar(l, "ya no están en la biblioteca: " + String.join(", ", f), pasos); return; }
+                    base.usa.addAll(Arrays.asList(cartas));
+                    break;
+                }
+                case "alguna-en-biblioteca": {
+                    boolean alguna = false;
+                    for (String c : cartas) if (e.enBiblioteca(c) != null) { alguna = true; base.usa.add(c); }
+                    if (!alguna) { cerrar(l, "ya no queda en la biblioteca ninguna de: " + o(cartas), pasos); return; }
+                    break;
+                }
+                case "no-en-campo":
+                    for (String c : cartas) if (e.enCampo(c) != null) { cerrar(l, corto(c) + " ya está en el campo; tiene que entrar de nuevo", pasos); return; }
+                    break;
+                case "comandante-sin-impuesto":
+                    if (e.enMano(g.comandante) == null && !(e.enMando(g.comandante) != null && e.impuesto == 0)) {
+                        cerrar(l, "el comandante tiene que estar en tu mano o en la zona de mando sin impuesto", pasos); return;
+                    }
+                    base.usa.add(g.comandante);
+                    break;
+                case "comandante":
+                    if (e.enMano(g.comandante) == null && e.enMando(g.comandante) == null) { cerrar(l, "el comandante no está disponible para lanzar", pasos); return; }
+                    base.usa.add(g.comandante);
+                    break;
+                case "elfo-listo":
+                    if (!dork(true, new HashSet<>(d.piezas))) { cerrar(l, "necesitas una criatura de maná sin mareo", pasos); return; }
+                    break;
+                case "elfo":
+                    if (!dork(false, new HashSet<>(d.piezas))) { cerrar(l, "necesitas una criatura que gire por maná", pasos); return; }
+                    break;
+                default:
+                    posteriores.add(r);
+            }
+        }
+        // entrar ahora (por su habilidad al entrar)
+        for (String r : new ArrayList<>(posteriores)) {
+            if (!r.toLowerCase().startsWith("entra:")) continue;
+            posteriores.remove(r);
+            String c = r.substring(6).trim();
+            Set<String> veto = new HashSet<>(base.usa);
+            List<Ruta> llegar = alCampo(c, 3, true, veto);
+            if (llegar.isEmpty()) { cerrar(l, "no tienes cómo poner a " + corto(c) + " en el campo", pasos); return; }
+            base = base.mas(llegar.get(0));
+            if (base == null) { cerrar(l, "no tienes cómo poner a " + corto(c) + " en el campo", pasos); return; }
+        }
+        List<String> faltan = new ArrayList<>();
+        Ruta r = d.piezas.isEmpty() ? base : juntar(d.piezas, base, faltan);
+        if (r == null) {
+            cerrar(l, faltan.isEmpty() ? "no hay forma de juntar las piezas sin repetir cartas" : "no tienes cómo conseguir " + String.join(" ni ", faltan), pasos);
+            return;
+        }
+        for (String req : posteriores) {
+            String k = req.contains(":") ? req.substring(0, req.indexOf(':')).trim().toLowerCase() : req.toLowerCase();
+            String v = req.contains(":") ? req.substring(req.indexOf(':') + 1).trim() : "";
+            if (k.equals("sacrificio")) {
+                int vm = Integer.parseInt(v);
+                Ruta s = sacrificio(r, vm);
+                if (s == null) { cerrar(l, "necesitas una criatura de " + vm + " para sacrificar", pasos); return; }
+                r = s;
+            } else if (k.equals("pagar-con-food-chain")) {
+                pagarConFoodChain(r, v);
+            } else {
+                l.notas.add("Requisito que no entiendo: " + req);
+            }
+        }
+        r = r.paso(d.extra, null);
+        if (listo != null) for (int i = 0; i < pasos.size(); i++) pasos.set(i, pasos.get(i).replace("{listo}", corto(listo)));
+        terminar(l, r, pasos);
+        l.notas.addAll(d.notas);
+    }
+
+    private static String o(String[] cartas) {
+        List<String> c = new ArrayList<>();
+        for (String s : cartas) c.add(corto(s));
+        return String.join(" o ", c);
+    }
+
+    /** Una criatura del valor pedido para sacrificar después: el comandante si queda en el campo, otra del campo, o lanzar al comandante con X=0. */
+    private Ruta sacrificio(Ruta r, int vm) {
+        Carta cmd = e.datos(g.comandante);
+        if (cmd != null && cmd.vm == vm && (r.dejaComandante || e.enCampo(g.comandante) != null && !r.usa.contains(g.comandante))) return r;
+        Set<String> v = new HashSet<>(r.usa);
+        List<Ruta> fs = forraje(vm, true, v);
+        if (!fs.isEmpty()) return r.mas(fs.get(0));
+        Guia.Tutor t = g.tutor(g.comandante);
+        if (cmd != null && cmd.vm == vm && t != null && !r.usa.contains(g.comandante)) {
+            for (Ruta rc : lanzarComandante(t, t.costeBase)) {
+                Ruta x = r.mas(rc);
+                if (x != null) return x.paso(0, "Lanza a " + corto(g.comandante) + " con X=0 solo para tener una criatura de " + vm);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Con Food Chain en el campo, la carta (Squee) se paga la primera vez exiliando otra criatura de 2 o más que la ruta
+     * dejó en el campo (el tutor que entró o el comandante) o una que ya estaba.
+     */
+    private void pagarConFoodChain(Ruta r, String carta) {
+        if (e.enCampo(carta) != null) return;
+        String exilio = null;
+        for (String n : r.usa) {
+            Carta c = e.datos(n);
+            if (c == null || !c.criatura || c.vm < 2 || n.equals(carta) || e.enMano(n) != null && !r.usa.contains(n)) continue;
+            Guia.Tutor t = g.tutor(n);
+            boolean entra = t != null && (t.fuente.equals("entra") || t.fuente.equals("comandante") && r.dejaComandante);
+            if (entra || e.enCampo(n) != null) { exilio = n; break; }
+        }
+        if (exilio == null) for (Carta c : e.campo) if (c.criatura && c.vm >= 2 && !r.usa.contains(c.nombre)) { exilio = c.nombre; break; }
+        String cc = corto(carta);
+        boolean descartada = r.usa.contains("desc:" + carta);
+        for (int i = 0; i < r.pasos.size(); i++) {
+            String p = r.pasos.get(i);
+            if (!p.startsWith("Lanza " + cc)) continue;
+            String desde = descartada || e.enCementerio(carta) != null ? " desde el cementerio" : e.enExilio(carta) != null ? " desde el exilio" : "";
+            if (exilio != null) {
+                int mana = e.datos(exilio).vm + 1;
+                r.pasos.set(i, "Exilia a " + corto(exilio) + " con Food Chain (" + mana + " de maná para criaturas) y lanza a " + cc + desde + " con eso");
+                r.coste -= e.datos(carta).vm;
+            } else {
+                r.pasos.set(i, "Lanza a " + cc + desde + " (" + e.datos(carta).vm + ")");
+            }
+            break;
+        }
+    }
+
+    private void cerrar(Linea l, String porque, List<String> pasos) {
+        l.abierta = false;
+        l.falta = porque;
+        l.pasos.addAll(pasos);
+    }
+
+    private void terminar(Linea l, Ruta r, List<String> bucle) {
+        l.coste = Math.max(0, r.coste);
+        l.pasos.addAll(r.pasos);
+        l.pasos.addAll(bucle);
+        l.notas.addAll(r.notas);
+        l.abierta = l.coste <= e.manaTotal();
+        if (!l.abierta) {
+            l.falta = "te faltan " + (l.coste - e.manaTotal()) + " de maná (pide " + l.coste + ", tienes ~" + e.manaTotal() + ")";
+        } else if (l.coste > e.manaCampo && !e.rapidasMano.isEmpty()) {
+            l.notas.add("Cuenta con el maná rápido de tu mano: " + String.join(", ", e.rapidasMano) + ".");
+        }
+        if (!e.miTurno || !e.fasePrincipal) l.notas.add("Casi todo va a velocidad de conjuro: hazlo en tu fase principal.");
+    }
+}

@@ -1,10 +1,11 @@
 package forge.screens.match.combos;
 
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import forge.card.ColorSet;
 import forge.game.Game;
@@ -12,23 +13,35 @@ import forge.game.card.Card;
 import forge.game.phase.PhaseHandler;
 import forge.game.player.Player;
 import forge.game.zone.ZoneType;
+import forge.gui.GuiBase;
+import forge.localinstance.properties.ForgeConstants;
 
 /**
- * Lee la partida de Forge, la copia en un {@link Estado} y le pide al motor las líneas abiertas. Solo se activa en
- * partidas de Commander cuyo jugador humano usa el mazo de Rocco. No cambia nada del juego: solo mira.
+ * Lee la partida de Forge, la copia en un {@link Estado} y le pide al motor las líneas abiertas de la guía de tu
+ * comandante. Solo mira la partida: no cambia nada.
+ *
+ * <p>Las guías son archivos de texto. Se usan, en este orden (la última con el mismo comandante gana): las que trae el
+ * APK, las de la carpeta Download/forge-combos del teléfono y las cargadas desde el portapapeles, que se guardan en la
+ * carpeta de usuario de Forge (combos/).
  */
 public final class EntrenadorCombos {
     private static final long CADA_MS = 400;
 
     private static long ultimo;
     private static String firma = "";
-    private static boolean activo;
+    private static Guia activa;
+    private static boolean commander;
     private static List<Linea> lineas = Collections.emptyList();
     private static int mana;
+    private static List<Guia> guias;
+    private static final List<String> origenes = new ArrayList<>();
 
     private EntrenadorCombos() {}
 
-    public static boolean activo() { return activo; }
+    public static boolean activo() { return activa != null; }
+    /** Partida de Commander con un jugador humano: el indicador se muestra aunque no haya guía, para poder cargarla. */
+    public static boolean visible() { return commander; }
+    public static Guia guia() { return activa; }
     public static List<Linea> lineas() { return lineas; }
     public static int mana() { return mana; }
 
@@ -38,6 +51,106 @@ public final class EntrenadorCombos {
         return n;
     }
 
+    // ------------------------------------------------------------------------------------------------------------------
+    // Guías
+    // ------------------------------------------------------------------------------------------------------------------
+
+    static File carpetaGuardadas() {
+        return new File(ForgeConstants.USER_DIR, "combos");
+    }
+
+    private static File carpetaDescargas() {
+        try {
+            String d = GuiBase.getDownloadsDir();
+            return d == null ? null : new File(d, "forge-combos");
+        } catch (RuntimeException ex) {
+            return null;
+        }
+    }
+
+    private static void leerCarpeta(File dir, List<Guia> out) {
+        if (dir == null || !dir.isDirectory()) return;
+        File[] fs = dir.listFiles((d, n) -> n.toLowerCase().endsWith(".txt"));
+        if (fs == null) return;
+        java.util.Arrays.sort(fs);
+        for (File f : fs) {
+            try {
+                Guia g = Guia.leer(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+                if (!g.lineas.isEmpty()) {
+                    out.add(g);
+                    origenes.add(f.getPath());
+                }
+            } catch (Exception ex) {
+                // archivo ilegible: se ignora
+            }
+        }
+    }
+
+    public static synchronized List<Guia> guias() {
+        if (guias == null) {
+            List<Guia> l = new ArrayList<>();
+            origenes.clear();
+            for (String t : GuiaIncluida.TEXTOS) {
+                l.add(Guia.leer(t));
+                origenes.add("incluida en la app");
+            }
+            leerCarpeta(carpetaDescargas(), l);
+            leerCarpeta(carpetaGuardadas(), l);
+            guias = l;
+        }
+        return guias;
+    }
+
+    /** Lee una guía pegada, la guarda en la carpeta de Forge y devuelve un resumen (o el error). */
+    public static synchronized String guardar(String texto) {
+        if (texto == null || texto.trim().isEmpty()) return "El portapapeles está vacío. Copia primero el texto de la guía.";
+        Guia g = Guia.leer(texto);
+        if (g.lineas.isEmpty()) return "Eso no parece una guía: no encontré ninguna [linea].\n\n" + g.resumen();
+        if (g.comandante.isEmpty()) return "A la guía le falta la línea \"comandante: ...\" para saber cuándo usarla.";
+        File dir = carpetaGuardadas();
+        if (!dir.isDirectory() && !dir.mkdirs()) return "No pude crear la carpeta " + dir.getPath();
+        String nombre = g.comandante.replaceAll("[^A-Za-z0-9]+", "-").toLowerCase() + ".txt";
+        File f = new File(dir, nombre);
+        try {
+            Files.write(f.toPath(), texto.getBytes(StandardCharsets.UTF_8));
+        } catch (Exception ex) {
+            return "No pude guardar la guía: " + ex.getMessage();
+        }
+        guias = null;
+        firma = "";
+        ultimo = 0;
+        return "Guía guardada y activa.\n\n" + g.resumen();
+    }
+
+    /** Borra las guías cargadas desde el portapapeles y vuelve a la que trae la app. */
+    public static synchronized String borrarGuardadas() {
+        File[] fs = carpetaGuardadas().listFiles((d, n) -> n.toLowerCase().endsWith(".txt"));
+        int n = 0;
+        if (fs != null) for (File f : fs) if (f.delete()) n++;
+        guias = null;
+        firma = "";
+        ultimo = 0;
+        return n == 0 ? "No había guías cargadas." : "Borré " + n + " guía(s) cargada(s). Se usa la que trae la app.";
+    }
+
+    public static synchronized String origen(Guia g) {
+        List<Guia> l = guias();
+        int i = l.indexOf(g);
+        return i >= 0 && i < origenes.size() ? origenes.get(i) : "";
+    }
+
+    private static Guia guiaPara(Player p) {
+        Guia elegida = null;
+        for (Guia g : guias()) {
+            for (Card c : p.getCommanders()) if (c.getName().equals(g.comandante)) elegida = g;
+        }
+        return elegida;
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------
+    // Partida
+    // ------------------------------------------------------------------------------------------------------------------
+
     /** Se llama desde el dibujo de la pantalla; recalcula como mucho cada 400 ms y solo si algo cambió. */
     public static void refrescar(final Game game) {
         final long ahora = System.currentTimeMillis();
@@ -45,39 +158,32 @@ public final class EntrenadorCombos {
         ultimo = ahora;
         try {
             if (game == null || game.isGameOver() || !game.getRules().hasCommander()) {
-                activo = false;
+                activa = null;
+                commander = false;
                 return;
             }
             Player yo = null;
             for (Player p : game.getPlayers()) {
                 if (!p.isAI()) { yo = p; break; }
             }
-            if (yo == null || !usaElMazo(yo)) {
-                activo = false;
+            commander = yo != null;
+            Guia g = yo == null ? null : guiaPara(yo);
+            if (g == null) {
+                activa = null;
+                lineas = Collections.emptyList();
                 return;
             }
-            activo = true;
-            final String f = firma(game, yo);
+            final String f = firma(game, yo) + System.identityHashCode(g);
+            activa = g;
             if (f.equals(firma)) return;
-            final Estado e = foto(game, yo);
-            lineas = new MotorRocco(e).analizar();
+            final Estado e = foto(game, yo, g);
+            lineas = new MotorCombos(e, g).analizar();
             mana = e.manaTotal();
             firma = f;
         } catch (RuntimeException ex) {
             // la partida cambió mientras la leíamos: se vuelve a intentar en la próxima vuelta
             firma = "";
         }
-    }
-
-    private static boolean usaElMazo(final Player p) {
-        Set<String> nombres = new HashSet<>();
-        for (ZoneType z : new ZoneType[] {ZoneType.Library, ZoneType.Hand, ZoneType.Battlefield, ZoneType.Graveyard,
-                ZoneType.Exile, ZoneType.Command}) {
-            for (Card c : p.getCardsIn(z)) nombres.add(c.getName());
-        }
-        int n = 0;
-        for (String s : MotorRocco.PIEZAS) if (nombres.contains(s)) n++;
-        return n >= 8;
     }
 
     private static String firma(final Game game, final Player p) {
@@ -116,27 +222,22 @@ public final class EntrenadorCombos {
         return k;
     }
 
-    /** Cartas cuya habilidad de maná no gira la carta (se sacrifican), así que valen aunque estén mareadas. */
-    private static final Set<String> SIN_GIRAR = new HashSet<>(java.util.Arrays.asList("Tinder Wall", "Wild Cantor", "Lotus Petal"));
-
-    private static int manaDe(final Card c, final int criaturas, final int colores) {
-        switch (c.getName()) {
-            case "Sol Ring": case "Ancient Tomb": case "Tinder Wall": case "Shaman of Forgotten Ways": case "Orcish Lumberjack":
-                return 2;
-            case "Mana Vault": case "Grim Monolith":
-                return 3;
-            case "Gaea's Cradle":
-                return criaturas;
-            case "Bloom Tender": case "Faeburrow Elder":
-                return Math.max(1, colores);
-            case "Springleaf Drum": case "Lion's Eye Diamond": case "High Market":
-                return 0;
+    private static int valor(String v, int criaturas, int colores, int manoRival, int defecto) {
+        if (v == null) return defecto;
+        switch (v) {
+            case "criaturas": return criaturas;
+            case "colores": return Math.max(1, colores);
+            case "mano-rival-3": return Math.max(0, manoRival - 3);
             default:
-                return 1;
+                try {
+                    return Integer.parseInt(v.trim());
+                } catch (NumberFormatException ex) {
+                    return defecto;
+                }
         }
     }
 
-    static Estado foto(final Game game, final Player p) {
+    static Estado foto(final Game game, final Player p, final Guia g) {
         Estado e = new Estado();
         PhaseHandler ph = game.getPhaseHandler();
         e.miTurno = ph.isPlayerTurn(p);
@@ -145,76 +246,55 @@ public final class EntrenadorCombos {
 
         int criaturas = 0;
         int mascara = 0;
-        boolean badgermole = false;
+        int extraElfo = 0;
         for (Card c : p.getCardsIn(ZoneType.Battlefield)) {
             if (c.isCreature()) criaturas++;
             if (!c.isLand()) mascara |= c.getColor().getColor();
-            if (c.getName().equals("Badgermole Cub")) badgermole = true;
+            Guia.Mana m = g.mana.get(c.getName());
+            if (m != null) extraElfo += m.extraPorElfo;
         }
         e.coloresEnCampo = ColorSet.fromMask(mascara).countColors();
+        int manoRival = 0;
+        for (Player o : p.getOpponents()) manoRival = Math.max(manoRival, o.getCardsIn(ZoneType.Hand).size());
 
         int manaCampo = p.getManaPool().totalMana();
         for (Card c : p.getCardsIn(ZoneType.Battlefield)) {
             Carta k = carta(c);
-            if (!c.getManaAbilities().isEmpty() && !c.isTapped() && (!c.isSick() || SIN_GIRAR.contains(c.getName()))) {
-                k.mana = manaDe(c, criaturas, e.coloresEnCampo);
-                if (badgermole && c.isCreature() && !SIN_GIRAR.contains(c.getName())) k.mana++;
+            Guia.Mana m = g.mana.get(c.getName());
+            boolean sinGirar = m != null && m.sinGirar;
+            if (!c.getManaAbilities().isEmpty() && !c.isTapped() && (!c.isSick() || sinGirar)) {
+                k.mana = valor(m == null ? null : m.campo, criaturas, e.coloresEnCampo, manoRival, 1);
+                if (c.isCreature() && !sinGirar && k.mana > 0) k.mana += extraElfo;
                 manaCampo += k.mana;
             }
             e.campo.add(k);
         }
         boolean tierraEnMano = false;
+        int extra = 0;
         for (Card c : p.getCardsIn(ZoneType.Hand)) {
-            e.mano.add(carta(c));
+            Carta k = carta(c);
+            e.mano.add(k);
             if (c.isLand() && !c.getManaAbilities().isEmpty()) tierraEnMano = true;
+            Guia.Mana m = g.mana.get(c.getName());
+            int r = m == null ? 0 : valor(m.mano, criaturas, e.coloresEnCampo, manoRival, 0);
+            if (r > 0) {
+                extra += r;
+                e.rapidasMano.add(c.getName());
+            }
         }
         if (e.miTurno && e.fasePrincipal && tierraEnMano && p.getLandsPlayedThisTurn() < p.getMaxLandPlays()) {
             manaCampo += 1;
         }
         e.manaCampo = manaCampo;
-        e.manaMano = manaRapida(e, p);
+        e.manaMano = extra;
 
         for (Card c : p.getCardsIn(ZoneType.Graveyard)) e.cementerio.add(carta(c));
         for (Card c : p.getCardsIn(ZoneType.Exile)) e.exilio.add(carta(c));
         for (Card c : p.getCardsIn(ZoneType.Library)) e.biblioteca.add(carta(c));
-        for (Card c : p.getCardsIn(ZoneType.Command)) {
-            e.mando.add(carta(c));
-        }
+        for (Card c : p.getCardsIn(ZoneType.Command)) e.mando.add(carta(c));
         for (Card c : p.getCommanders()) {
-            if (c.getName().equals(MotorRocco.ROCCO)) e.impuesto = 2 * p.getCommanderCast(c);
+            if (c.getName().equals(g.comandante)) e.impuesto = 2 * p.getCommanderCast(c);
         }
         return e;
-    }
-
-    /** Maná extra de las cartas rápidas de la mano (lo que suman de más, ya descontado lo que cuestan). */
-    private static int manaRapida(final Estado e, final Player p) {
-        int extra = 0;
-        int noTierras = 0;
-        for (Carta c : e.mano) if (!c.tierra && !c.artefacto) noTierras++;
-        int manoRival = 0;
-        for (Player o : p.getOpponents()) manoRival = Math.max(manoRival, o.getCardsIn(ZoneType.Hand).size());
-        List<String> usadas = new ArrayList<>();
-        for (Carta c : e.mano) {
-            int m;
-            switch (c.nombre) {
-                case "Elvish Spirit Guide": case "Simian Spirit Guide": case "Lotus Petal": case "Rite of Flame":
-                case "Sol Ring": case "Grim Monolith": case "Tinder Wall":
-                    m = 1; break;
-                case "Seething Song": case "Mana Vault": case "_____ Goblin":
-                    m = 2; break;
-                case "Chrome Mox":
-                    m = noTierras > 0 ? 1 : 0; break;
-                case "Jeska's Will":
-                    m = Math.max(0, manoRival - 3); break;
-                default:
-                    m = 0;
-            }
-            if (m > 0) {
-                extra += m;
-                usadas.add(c.nombre);
-            }
-        }
-        e.rapidasMano.addAll(usadas);
-        return extra;
     }
 }

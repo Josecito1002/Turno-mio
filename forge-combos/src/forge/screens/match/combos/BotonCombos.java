@@ -6,6 +6,7 @@ import java.util.List;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.utils.Align;
 
+import forge.Forge;
 import forge.Graphics;
 import forge.assets.FSkinFont;
 import forge.screens.match.MatchController;
@@ -16,7 +17,8 @@ import forge.util.Utils;
 
 /**
  * Indicador pequeño en la pantalla de partida: cuántas líneas de combo tienes abiertas. Al tocarlo muestra cuáles son y
- * el paso a paso de la que elijas. Parpadea un momento cuando se abre una línea nueva.
+ * el paso a paso de la que elijas, y deja cargar una guía nueva desde el portapapeles. Parpadea un momento cuando se
+ * abre una línea nueva.
  */
 public class BotonCombos extends FDisplayObject {
     public static final float ANCHO = Utils.scale(92);
@@ -25,6 +27,7 @@ public class BotonCombos extends FDisplayObject {
     private static final Color VERDE = new Color(0.16f, 0.55f, 0.28f, 0.95f);
     private static final Color AMARILLO = new Color(1f, 0.82f, 0.35f, 1f);
     private static final Color BORDE = new Color(0.45f, 0.52f, 0.62f, 0.9f);
+    private static final Color GRIS = new Color(0.7f, 0.72f, 0.75f, 1f);
 
     private final FSkinFont fuente = FSkinFont.get(12);
     private int antes;
@@ -41,7 +44,7 @@ public class BotonCombos extends FDisplayObject {
         } catch (RuntimeException ex) {
             return;
         }
-        setVisible(EntrenadorCombos.activo());
+        setVisible(EntrenadorCombos.visible());
         int n = EntrenadorCombos.abiertas();
         if (n > antes) brillaHasta = System.currentTimeMillis() + 2500;
         antes = n;
@@ -50,12 +53,13 @@ public class BotonCombos extends FDisplayObject {
     @Override
     public void draw(Graphics g) {
         float w = getWidth(), h = getHeight();
+        boolean activo = EntrenadorCombos.activo();
         int n = EntrenadorCombos.abiertas();
         boolean brilla = System.currentTimeMillis() < brillaHasta;
         g.fillRoundRect(n > 0 ? VERDE : FONDO, 0, 0, w, h, h / 2);
         g.drawRoundRect(brilla ? Utils.scale(2) : 1f, brilla ? AMARILLO : BORDE, 0, 0, w, h, h / 2);
-        String texto = n == 1 ? "1 línea" : n + " líneas";
-        g.drawText(texto, fuente, brilla ? AMARILLO : Color.WHITE, 0, 0, w, h, false, Align.center, true);
+        String texto = !activo ? "Sin guía" : n == 1 ? "1 línea" : n + " líneas";
+        g.drawText(texto, fuente, brilla ? AMARILLO : activo ? Color.WHITE : GRIS, 0, 0, w, h, false, Align.center, true);
     }
 
     @Override
@@ -68,33 +72,54 @@ public class BotonCombos extends FDisplayObject {
     private static class Opcion {
         final Linea linea;
         final String texto;
-        Opcion(Linea l, String t) { linea = l; texto = t; }
+        final Runnable accion;
+        Opcion(Linea l, String t, Runnable a) { linea = l; texto = t; accion = a; }
         @Override public String toString() { return texto; }
     }
 
     private static void abrirLista() {
-        List<Linea> todas = EntrenadorCombos.lineas();
         List<Opcion> ops = new ArrayList<>();
-        for (Linea l : todas) if (l.abierta) ops.add(new Opcion(l, l.titulo + "  (" + l.coste + " de maná)"));
-        ops.add(new Opcion(null, "Ver todas las líneas del mazo"));
-        String titulo = ops.size() == 1
-                ? "Ninguna línea abierta ahora (maná ~" + EntrenadorCombos.mana() + ")"
-                : (ops.size() - 1) + " abiertas con ~" + EntrenadorCombos.mana() + " de maná";
-        GuiChoose.oneOrNone(titulo, ops, o -> {
-            if (o == null) return;
-            if (o.linea == null) abrirTodas();
-            else mostrar(o.linea);
-        });
+        int abiertas = 0;
+        for (Linea l : EntrenadorCombos.lineas()) {
+            if (!l.abierta) continue;
+            ops.add(new Opcion(l, l.titulo + "  (" + l.coste + " de maná)", null));
+            abiertas++;
+        }
+        if (EntrenadorCombos.activo()) ops.add(new Opcion(null, "Ver todas las líneas de la guía", BotonCombos::abrirTodas));
+        ops.add(new Opcion(null, "Guía: cargar, ver o quitar", BotonCombos::menuGuia));
+        String titulo;
+        if (!EntrenadorCombos.activo()) titulo = "No hay guía para tu comandante";
+        else if (abiertas == 0) titulo = "Ninguna línea abierta ahora (maná ~" + EntrenadorCombos.mana() + ")";
+        else titulo = abiertas + (abiertas == 1 ? " abierta" : " abiertas") + " con ~" + EntrenadorCombos.mana() + " de maná";
+        GuiChoose.oneOrNone(titulo, ops, BotonCombos::elegir);
+    }
+
+    private static void elegir(Opcion o) {
+        if (o == null) return;
+        if (o.accion != null) o.accion.run();
+        else if (o.linea != null) mostrar(o.linea);
     }
 
     private static void abrirTodas() {
         List<Opcion> ops = new ArrayList<>();
         for (Linea l : EntrenadorCombos.lineas()) {
-            ops.add(new Opcion(l, l.titulo + (l.abierta ? "  [abierta]" : "  [cerrada]")));
+            ops.add(new Opcion(l, l.titulo + (l.abierta ? "  [abierta]" : "  [cerrada]"), null));
         }
-        GuiChoose.oneOrNone("Líneas del mazo", ops, o -> {
-            if (o != null) mostrar(o.linea);
-        });
+        GuiChoose.oneOrNone("Líneas de la guía", ops, BotonCombos::elegir);
+    }
+
+    private static void menuGuia() {
+        List<Opcion> ops = new ArrayList<>();
+        ops.add(new Opcion(null, "Cargar guía desde el portapapeles", () ->
+                FOptionPane.showMessageDialog(EntrenadorCombos.guardar(Forge.getClipboard().getContents()), "Cargar guía")));
+        Guia g = EntrenadorCombos.guia();
+        if (g != null) {
+            ops.add(new Opcion(null, "Ver la guía activa", () -> FOptionPane.showMessageDialog(
+                    g.resumen() + "\n\nDe: " + EntrenadorCombos.origen(g), "Guía activa")));
+        }
+        ops.add(new Opcion(null, "Quitar las guías cargadas", () ->
+                FOptionPane.showMessageDialog(EntrenadorCombos.borrarGuardadas(), "Guías")));
+        GuiChoose.oneOrNone("Guía de combos", ops, BotonCombos::elegir);
     }
 
     private static void mostrar(Linea l) {

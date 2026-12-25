@@ -14,6 +14,22 @@ destino.mkdir(parents=True, exist_ok=True)
 for f in (aqui / "src/forge/screens/match/combos").glob("*.java"):
     shutil.copy(f, destino / f.name)
 
+
+def literal(texto):
+    t = texto.replace("\\", "\\\\").replace('"', '\\"').replace("\r", "")
+    return '"' + t.replace("\n", '\\n"\n            + "') + '"'
+
+
+# las guías de guias/ van dentro del APK, para que funcione sin cargar nada
+textos = [literal(f.read_text(encoding="utf-8")) for f in sorted((aqui / "guias").glob("*.txt"))]
+(destino / "GuiaIncluida.java").write_text(
+    "package forge.screens.match.combos;\n\n"
+    "/** Guías que trae la app (generado por forge-combos/aplicar.py a partir de forge-combos/guias/). */\n"
+    "final class GuiaIncluida {\n"
+    "    private GuiaIncluida() {}\n\n"
+    "    static final String[] TEXTOS = {\n            " + ",\n            ".join(textos) + "\n    };\n}\n",
+    encoding="utf-8")
+
 p = forge / "forge-gui-mobile/src/forge/screens/match/MatchScreen.java"
 s = p.read_text(encoding="utf-8")
 

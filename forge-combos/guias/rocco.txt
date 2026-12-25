@@ -1,0 +1,382 @@
+# Guía de combos para el entrenador de Forge.
+# Las líneas que empiezan con # son comentarios. Los bloques empiezan con [tipo] Nombre.
+# Los nombres de carta van en inglés, tal como los muestra Forge. Lee FORMATO.md para todos los campos.
+
+guia: Rocco cEDH (Chain-Linked Cafeteria, con Pia y Phyrexian Dreadnought)
+comandante: Rocco, Cabaretti Caterer
+ganar: Gana: con fichas con prisa infinitas, pasa a combate y ataca con todas.
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Tutores. fuente: comandante (se lanza desde la zona de mando o la mano), mano (hechizo), campo (habilidad de un
+# permanente), entra (habilidad al entrar de una criatura), muere (habilidad al morir: hay que matarla).
+# ---------------------------------------------------------------------------------------------------------------------
+
+[tutor] Rocco, Cabaretti Caterer
+fuente: comandante
+busca: criatura
+a: campo
+coste: X+3
+reinicio: Wirewood Symbiote | Activa Wirewood Symbiote: devuelve a Rocco (es elfo) a tu mano y endereza un elfo de maná
+paso: Lanza a Rocco con X={x} ({coste} de maná) y pon a {carta} en el campo
+
+[tutor] Finale of Devastation
+fuente: mano
+busca: criatura
+a: campo
+coste: X+2
+paso: Lanza Finale of Devastation con X={x} ({coste}) y pon a {carta} en el campo
+
+[tutor] Nature's Rhythm
+fuente: mano
+busca: criatura
+a: campo
+coste: X+2
+paso: Lanza Nature's Rhythm con X={x} ({coste}) y pon a {carta} en el campo
+
+[tutor] Eldritch Evolution
+fuente: mano
+busca: criatura
+a: campo
+coste: 3
+sacrifica: vm>=X-2
+paso: Lanza Eldritch Evolution (3) sacrificando a {sac} y pon a {carta} en el campo
+
+[tutor] Birthing Pod
+fuente: campo
+busca: criatura
+a: campo
+coste: 2
+sacrifica: vm=X-1
+paso: Activa Birthing Pod (2) sacrificando a {sac} y pon a {carta} en el campo
+
+[tutor] Vivien on the Hunt
+fuente: campo
+busca: criatura
+a: campo
+coste: 0
+sacrifica: vm=X-1
+paso: Vivien +2: sacrifica a {sac} y pon a {carta} en el campo
+
+[tutor] Summoner's Pact
+fuente: mano
+busca: criatura verde
+a: mano
+coste: 0
+paso: Lanza Summoner's Pact (0) buscando a {carta}
+nota: Summoner's Pact: paga {2}{G}{G} en tu próximo mantenimiento o pierdes.
+
+[tutor] Imperial Recruiter
+fuente: entra
+busca: criatura fuerza<=2
+a: mano
+paso: Imperial Recruiter entra: busca a {carta}
+
+[tutor] Formidable Speaker
+fuente: entra
+busca: criatura
+a: mano
+descarta: si
+paso: Formidable Speaker entra: descarta {desc} y busca a {carta}
+
+[tutor] Ranger-Captain of Eos
+fuente: entra
+busca: criatura vm<=1
+a: mano
+paso: Ranger-Captain of Eos entra: busca a {carta}
+
+[tutor] Pia, Aether Ascetic
+fuente: entra
+busca: encantamiento
+a: mano
+descarta: si
+paso: Pia entra: descarta {desc} y busca {carta}
+
+[tutor] Academy Rector
+fuente: muere
+busca: encantamiento
+a: campo
+paso: Academy Rector muere: exíliala y pon {carta} en el campo
+
+[tutor] Arena Rector
+fuente: muere
+busca: planeswalker
+a: campo
+paso: Arena Rector muere: exíliala y pon {carta} en el campo
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Formas de matar a una criatura propia (para las Rectoras). coste negativo = te devuelve maná.
+# ---------------------------------------------------------------------------------------------------------------------
+
+[matar] Phyrexian Dreadnought
+fuente: mano
+coste: 1
+paso: Lanza Phyrexian Dreadnought (1): al entrar, sacrifica a Dreadnought junto con {victima} (suman más de 12 de fuerza)
+
+[matar] Fury
+fuente: mano
+coste: 0
+requiere: otra-roja
+paso: Evoca a Fury exiliando otra carta roja de tu mano y hazle daño a {victima}
+
+[matar] Pyrokinesis
+fuente: mano
+coste: 0
+requiere: otra-roja
+paso: Lanza Pyrokinesis gratis (exilia una carta roja) y hazle daño a {victima}
+
+[matar] Thunderclap
+fuente: mano
+coste: 0
+requiere: en-campo:Mountain|Sacred Foundry|Stomping Ground
+paso: Lanza Thunderclap sacrificando una Montaña y hazle 3 de daño a {victima}
+
+[matar] Ashnod's Altar
+fuente: campo
+coste: -2
+paso: Sacrifica a {victima} con Ashnod's Altar (te da 2)
+
+[matar] Lazotep Quarry
+fuente: campo
+coste: -1
+paso: Gira Lazotep Quarry sacrificando a {victima} (te da 1)
+
+[matar] High Market
+fuente: campo
+coste: 0
+paso: Gira High Market sacrificando a {victima}
+
+[matar] Infernal Plunge
+fuente: mano
+coste: -2
+paso: Lanza Infernal Plunge (1) sacrificando a {victima} (te da RRR)
+
+[matar] Metamorphosis
+fuente: mano
+coste: 1
+paso: Lanza Metamorphosis (1) sacrificando a {victima} (te da 5 de un color solo para criaturas: sirve para Squee o para relanzar a Rocco)
+
+[matar] Minsc & Boo, Timeless Heroes
+fuente: campo
+coste: 0
+paso: Minsc & Boo -2: sacrifica a {victima}
+
+[matar] Vivien on the Hunt
+fuente: campo
+coste: 0
+paso: Vivien +2: sacrifica a {victima}
+
+[matar] Birthing Pod
+fuente: campo
+coste: 2
+paso: Activa Birthing Pod (2) sacrificando a {victima} (además buscas una criatura de 5)
+
+[matar] Eldritch Evolution
+fuente: mano
+coste: 3
+paso: Lanza Eldritch Evolution (3) sacrificando a {victima} (además buscas una criatura de 6 o menos)
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Cartas con algo especial.
+# ---------------------------------------------------------------------------------------------------------------------
+
+[carta] Squee, the Immortal
+lanzable-desde: cementerio, exilio
+descartar-primero: si
+
+[carta] Phyrexian Dreadnought
+sacrificio-desde-mano: si
+
+# Maná. campo: lo que da girada (número, "criaturas" o "colores"); mano: lo que suma de más si la tienes en la mano.
+# Por defecto, un permanente con habilidad de maná da 1. sin-girar: vale aunque esté mareada.
+[mana] Sol Ring
+campo: 2
+mano: 1
+[mana] Mana Vault
+campo: 3
+mano: 2
+[mana] Grim Monolith
+campo: 3
+mano: 1
+[mana] Ancient Tomb
+campo: 2
+[mana] Gaea's Cradle
+campo: criaturas
+[mana] Bloom Tender
+campo: colores
+[mana] Faeburrow Elder
+campo: colores
+[mana] Shaman of Forgotten Ways
+campo: 2
+[mana] Orcish Lumberjack
+campo: 2
+[mana] Tinder Wall
+campo: 2
+mano: 1
+sin-girar: si
+[mana] Wild Cantor
+sin-girar: si
+[mana] Lotus Petal
+mano: 1
+sin-girar: si
+[mana] Springleaf Drum
+campo: 0
+[mana] Lion's Eye Diamond
+campo: 0
+[mana] High Market
+campo: 0
+[mana] Elvish Spirit Guide
+mano: 1
+[mana] Simian Spirit Guide
+mano: 1
+[mana] Rite of Flame
+mano: 1
+[mana] Seething Song
+mano: 2
+[mana] _____ Goblin
+mano: 2
+[mana] Chrome Mox
+mano: 1
+[mana] Jeska's Will
+mano: mano-rival-3
+[mana] Badgermole Cub
+extra-por-elfo: 1
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Líneas. piezas: lo que tiene que acabar en el campo (el motor busca la ruta más barata para juntarlas).
+# requiere: condiciones extra, separadas por punto y coma (lee FORMATO.md).
+# ---------------------------------------------------------------------------------------------------------------------
+
+[linea] Kiki-Jiki + Village Bell-Ringer
+resumen: Fichas con prisa infinitas y maná infinito con tus elfos.
+piezas: Kiki-Jiki, Mirror Breaker; Village Bell-Ringer
+paso: Si Bell-Ringer aún no está, lánzalo con destello y, con su habilidad en la pila, gira tus elfos de maná.
+paso: Gira a Kiki-Jiki: copia de Village Bell-Ringer con prisa.
+paso: La copia entra y endereza todas tus criaturas, Kiki-Jiki incluido (gira los elfos antes de que resuelva).
+paso: Repite: fichas 1/4 con prisa y maná infinitos.
+paso: {ganar}
+
+[linea] Kiki-Jiki + Felidar Guardian
+resumen: Fichas 1/4 con prisa infinitas.
+piezas: Kiki-Jiki, Mirror Breaker; Felidar Guardian
+paso: Gira a Kiki-Jiki: copia de Felidar Guardian con prisa.
+paso: La copia entra: parpadea a Kiki-Jiki, que vuelve enderezado (tiene prisa).
+paso: Repite cuantas veces quieras.
+paso: {ganar}
+
+[linea] Kiki-Jiki + Coercive Recruiter
+resumen: Fichas 4/3 con prisa infinitas, robas todas las criaturas y maná infinito.
+piezas: Kiki-Jiki, Mirror Breaker; Coercive Recruiter
+paso: Gira a Kiki-Jiki: copia de Coercive Recruiter con prisa.
+paso: Cada Recruiter dispara: con un disparo endereza a Kiki-Jiki; con los demás endereza elfos de maná o roba criaturas rivales.
+paso: Repite: fichas, maná y todas las criaturas de la mesa son tuyas hasta el final del turno.
+paso: {ganar}
+
+[linea] Jolly Balloon Man + Village Bell-Ringer
+resumen: Globos 1/1 voladores con prisa infinitos y maná infinito.
+piezas: The Jolly Balloon Man; Village Bell-Ringer
+extra: 1
+requiere: elfo-listo
+paso: En tu fase principal: paga {1} y gira a Jolly Balloon Man para copiar a Village Bell-Ringer.
+paso: La copia endereza todas tus criaturas: el elfo de maná vuelve a pagar el {1} y Jolly vuelve a estar listo.
+paso: Repite: globos con prisa infinitos (y maná si tienes dos o más elfos).
+paso: {ganar}
+
+[linea] Jolly Balloon Man + Coercive Recruiter
+resumen: Globos 4/3 con prisa infinitos y robas todas las criaturas.
+piezas: The Jolly Balloon Man; Coercive Recruiter
+extra: 1
+requiere: elfo
+paso: En tu fase principal: paga {1} (con un elfo) y gira a Jolly para copiar a Coercive Recruiter.
+paso: Con dos disparos de Recruiter endereza a Jolly y al elfo de maná (gana prisa); los demás, para robar criaturas.
+paso: Repite cuantas veces quieras.
+paso: {ganar}
+
+[linea] Food Chain + Squee
+resumen: Maná infinito para lanzar criaturas y entradas/salidas infinitas.
+piezas: Food Chain; Squee, the Immortal
+requiere: pagar-con-food-chain:Squee, the Immortal
+paso: Exilia a Squee con Food Chain: RRRR solo para criaturas.
+paso: Lanza a Squee desde el exilio con 3 de eso: sobra 1. Repite para maná infinito (cambia de color cuando quieras).
+paso: Exilia a Rocco con Food Chain (mándalo a la zona de mando) y relánzalo: primero busca protección (Voice of Victory, Jennifer Walters o Ranger-Captain of Eos) para que no te respondan.
+paso: Exilia y relanza a Rocco con X=5: busca a Kiki-Jiki.
+paso: Una vez más: busca a Village Bell-Ringer o Felidar Guardian y arma fichas con prisa infinitas.
+paso: {ganar}
+
+[linea] Felidar + Karmic Guide + Ashnod's Altar
+resumen: Maná incoloro infinito y entradas/salidas infinitas.
+piezas: Karmic Guide; Ashnod's Altar; Felidar Guardian
+requiere: no-en-campo:Felidar Guardian
+paso: Lanza (o pon) a Felidar Guardian con Karmic Guide en el campo; su habilidad apunta a Karmic Guide.
+paso: Con la habilidad en la pila, sacrifica a Felidar con Ashnod's Altar (2 de maná).
+paso: Karmic parpadea, vuelve y devuelve a Felidar del cementerio; Felidar parpadea a Karmic otra vez. Repite.
+paso: Usa el maná incoloro para Rocco con X enorme y busca a Kiki-Jiki y Bell-Ringer/Felidar.
+paso: {ganar}
+
+[linea] Kiki-Jiki + Karmic Guide + Ashnod's Altar
+resumen: Maná incoloro infinito y fichas Karmic con prisa.
+piezas: Kiki-Jiki, Mirror Breaker; Karmic Guide; Ashnod's Altar
+paso: Gira a Kiki-Jiki apuntando a Karmic Guide y, con la habilidad en la pila, sacrifica a Kiki-Jiki con Ashnod's Altar.
+paso: La copia de Karmic entra con prisa y devuelve a Kiki-Jiki del cementerio (tiene prisa).
+paso: Sacrifica la copia (2 de maná) y repite.
+paso: Con maná infinito: Minsc & Boo (-2) sacrificando a Rocco y relanzándolo, o los bucles de Felidar/Bell-Ringer para robar el mazo.
+
+[linea] Vivien on the Hunt (Arena Rector)
+resumen: La línea principal: Rocco busca a Arena Rector, muere, llega Vivien y encadena Felidar, Karmic y Kiki.
+piezas: Vivien on the Hunt
+requiere: en-biblioteca:Felidar Guardian|Karmic Guide|Kiki-Jiki, Mirror Breaker; sacrificio:3
+paso: Vivien +2: sacrifica una criatura de 3 (Rocco sirve) y pon a Felidar Guardian; parpadea a Vivien.
+paso: Vivien +2: sacrifica a Felidar y pon a Karmic Guide; devuelve a Felidar, que parpadea a Vivien.
+paso: Vivien +2: sacrifica a Felidar y pon a Kiki-Jiki.
+paso: Gira a Kiki-Jiki copiando a Karmic Guide: devuelve a Felidar, que parpadea a Kiki-Jiki.
+paso: Kiki-Jiki + Felidar: fichas 1/4 con prisa infinitas.
+paso: {ganar}
+
+[linea] Birthing Pod
+resumen: Pod + una criatura de 3 + 6 de maná: Felidar → Karmic → Kiki-Jiki.
+piezas: Birthing Pod
+extra: 6
+requiere: en-biblioteca:Felidar Guardian|Karmic Guide|Kiki-Jiki, Mirror Breaker; sacrificio:3
+paso: Birthing Pod (2): sacrifica una criatura de 3 y pon a Felidar Guardian; parpadea a Pod (vuelve enderezado).
+paso: Birthing Pod (2): sacrifica a Felidar y pon a Karmic Guide; devuelve a Felidar, que parpadea a Pod.
+paso: Birthing Pod (2): sacrifica a Felidar y pon a Kiki-Jiki.
+paso: Gira a Kiki-Jiki copiando a Karmic Guide: devuelve a Felidar, que parpadea a Kiki-Jiki.
+paso: Kiki-Jiki + Felidar: fichas 1/4 con prisa infinitas.
+paso: {ganar}
+nota: Cada activación de Pod puede pagar {G/P} con 2 de vida: 3 de maná y 6 de vida en vez de 6 de maná.
+
+[linea] Líneas de Fallaji Wayfarer
+resumen: Rocco sin impuesto + Wirewood + Bloom Tender o Faeburrow Elder: Rocco busca varias veces seguidas.
+extra: 6
+requiere: en-campo:Wirewood Symbiote; listo:Bloom Tender|Faeburrow Elder; comandante-sin-impuesto; en-biblioteca:Fallaji Wayfarer|The Jolly Balloon Man|Village Bell-Ringer
+paso: Lanza a Rocco con X=3 (6) y busca a Fallaji Wayfarer: tus criaturas convocan hechizos multicolor y Wayfarer es de todos los colores.
+paso: Wirewood Symbiote: devuelve a Rocco a tu mano y endereza a {listo}.
+paso: Gira a {listo} por WUBRG y convoca con Wirewood y Wayfarer: Rocco con X=3 busca a Jolly Balloon Man (te sobra una G).
+paso: Paga la G y gira a Jolly para copiar a Wirewood Symbiote.
+paso: La copia de Symbiote devuelve a Rocco y endereza a {listo} otra vez.
+paso: Gira a {listo} por WUBRG y convoca con la copia: Rocco con X=3 busca a Village Bell-Ringer.
+paso: Ahora tienes maná infinito, globos con prisa infinitos y búsquedas de Rocco infinitas.
+paso: {ganar}
+nota: Si Jolly ya no está en la biblioteca: con 1 de maná más, Rocco con X=5 busca a Kiki-Jiki, Kiki copia a Wirewood y luego Rocco busca a Bell-Ringer.
+
+[linea] Jolly Balloon Man copia tu Bloom Tender
+resumen: Jolly duplica a Bloom Tender/Faeburrow para pagar a Rocco, que busca a Village Bell-Ringer.
+extra: 4
+requiere: en-mano:The Jolly Balloon Man; listo:Bloom Tender|Faeburrow Elder; comandante; en-biblioteca:Village Bell-Ringer
+paso: Lanza a Jolly Balloon Man (3) sin usar a {listo}.
+paso: Paga {1} y gira a Jolly para copiar a {listo} (la copia tiene prisa).
+paso: Gira los dos: cada uno da un maná por color entre tus permanentes.
+paso: Lanza a Rocco con X=3 y busca a Village Bell-Ringer: endereza todo, incluido Jolly.
+paso: Jolly + Bell-Ringer: maná infinito y globos con prisa infinitos.
+paso: {ganar}
+nota: El maná que pide no cuenta lo que dan los dos elfos (pagan a Rocco).
+
+[linea] Imperial Recruiter → Kiki-Jiki
+resumen: Recruiter busca a Kiki-Jiki; Kiki copia a Recruiter y la copia busca la segunda pieza.
+extra: 8
+requiere: entra:Imperial Recruiter; en-biblioteca:Kiki-Jiki, Mirror Breaker; alguna-en-biblioteca:Village Bell-Ringer|Felidar Guardian
+paso: Imperial Recruiter entra: busca a Kiki-Jiki.
+paso: Lanza a Kiki-Jiki (5).
+paso: Gira a Kiki-Jiki copiando a Imperial Recruiter: la copia busca a Village Bell-Ringer (o a Felidar Guardian).
+paso: Lanza a Bell-Ringer (3) o a Felidar (4).
+paso: Kiki-Jiki + la segunda pieza: fichas con prisa infinitas.
+paso: {ganar}

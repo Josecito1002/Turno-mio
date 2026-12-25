@@ -6,7 +6,7 @@ name: Forge APK con entrenador de combos
 on:
   push:
     branches: [ 'claude/project-thread-lbl371' ]
-    paths: [ 'forge-combos/**', '.github/workflows/forge-combos-apk.yml' ]
+    paths: [ 'forge-combos/src/**', 'forge-combos/aplicar.py', 'forge-combos/prueba/**', '.github/workflows/forge-combos-apk.yml' ]
   workflow_dispatch:
 
 permissions:
@@ -31,8 +31,8 @@ jobs:
         working-directory: repo/forge-combos
         run: |
           mkdir -p /tmp/cls
-          javac -encoding UTF-8 -d /tmp/cls src/forge/screens/match/combos/{Carta,Estado,Linea,MotorRocco}.java prueba/*.java
-          java -cp /tmp/cls forge.screens.match.combos.PruebaMotor
+          javac -encoding UTF-8 -d /tmp/cls src/forge/screens/match/combos/{Carta,Estado,Linea,Guia,MotorCombos}.java prueba/*.java
+          java -cp /tmp/cls forge.screens.match.combos.PruebaMotor guias/rocco.txt
 
       - name: Checkout Forge
         uses: actions/checkout@v4
@@ -115,6 +115,6 @@ jobs:
           prerelease: true
           body: |
             Forge 2.0.16 (Star Trek) con el entrenador de combos del mazo de Rocco, Cabaretti Caterer. Compilado desde el código oficial y firmado con la misma llave de prueba que el Release forge-android-2.0.16, así que se instala encima de ese Forge y conserva tus mazos.
-            En partidas de Commander con el mazo de Rocco aparece a la derecha un indicador con las líneas abiertas; tócalo para ver cuáles son y su paso a paso.
+            En partidas de Commander aparece a la derecha un indicador con las líneas abiertas según la guía de tu comandante; tócalo para ver cuáles son y su paso a paso. Trae la guía de Rocco; otras guías (archivos de texto) se cargan desde el portapapeles con el mismo indicador.
           files: |
             upload/forge-android-2.0.16-combos.apk
