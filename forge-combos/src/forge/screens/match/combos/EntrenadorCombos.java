@@ -8,6 +8,8 @@ import java.util.Collections;
 import java.util.List;
 
 import forge.card.ColorSet;
+import forge.card.mana.ManaCostShard;
+import forge.game.spellability.SpellAbility;
 import forge.game.Game;
 import forge.game.card.Card;
 import forge.game.phase.PhaseHandler;
@@ -232,7 +234,46 @@ public final class EntrenadorCombos {
         k.girada = c.isTapped();
         k.mareada = c.isSick();
         k.daManaCriatura = c.isCreature() && !c.getManaAbilities().isEmpty();
+        k.pips = pips(c);
         return k;
+    }
+
+    /** Símbolos de color del coste: {X}{R}{G}{W} da "RGW". Los híbridos y pirexianos no cuentan. */
+    static String pips(final Card c) {
+        StringBuilder sb = new StringBuilder();
+        try {
+            for (ManaCostShard s : c.getManaCost()) {
+                if (!s.isMonoColor() || s.isPhyrexian() || s.isOr2Generic()) continue;
+                if (s.isWhite()) sb.append('W');
+                else if (s.isBlue()) sb.append('U');
+                else if (s.isBlack()) sb.append('B');
+                else if (s.isRed()) sb.append('R');
+                else if (s.isGreen()) sb.append('G');
+            }
+        } catch (RuntimeException ex) {
+            return "";
+        }
+        return sb.toString();
+    }
+
+    /** Colores que puede dar una carta con sus habilidades de maná: "G", "WG", "WUBRG", "C"... ("*" = según los colores en el campo) */
+    static String coloresQueDa(final Card c) {
+        StringBuilder sb = new StringBuilder();
+        for (SpellAbility sa : c.getManaAbilities()) {
+            if (sa.getManaPart() == null) continue;
+            String p = sa.getManaPart().getOrigProduced();
+            if (p == null) continue;
+            if (p.contains("EachColorAmong")) return "*";
+            if (p.contains("Any") || p.contains("Chosen")) return "WUBRG";
+            for (String t : p.replace("Combo", " ").trim().split("\\s+")) {
+                if (t.length() == 1 && "WUBRGC".contains(t) && sb.indexOf(t) < 0) sb.append(t);
+            }
+        }
+        return sb.length() == 0 ? "WUBRG" : sb.toString();
+    }
+
+    private static void agregar(List<String> l, String colores, int n) {
+        for (int i = 0; i < n; i++) l.add(colores);
     }
 
     private static int valor(String v, int criaturas, int colores, int manoRival, int defecto) {
@@ -266,11 +307,19 @@ public final class EntrenadorCombos {
             Guia.Mana m = g.mana.get(c.getName());
             if (m != null) extraElfo += m.extraPorElfo;
         }
-        e.coloresEnCampo = ColorSet.fromMask(mascara).countColors();
+        ColorSet enCampo = ColorSet.fromMask(mascara);
+        e.coloresEnCampo = enCampo.countColors();
+        StringBuilder cadaColor = new StringBuilder();
+        if (enCampo.hasWhite()) cadaColor.append('W');
+        if (enCampo.hasBlue()) cadaColor.append('U');
+        if (enCampo.hasBlack()) cadaColor.append('B');
+        if (enCampo.hasRed()) cadaColor.append('R');
+        if (enCampo.hasGreen()) cadaColor.append('G');
         int manoRival = 0;
         for (Player o : p.getOpponents()) manoRival = Math.max(manoRival, o.getCardsIn(ZoneType.Hand).size());
 
         int manaCampo = p.getManaPool().totalMana();
+        agregar(e.unidades, "WUBRG", manaCampo); // la reserva: no se sabe de qué color, se cuenta como cualquiera
         for (Card c : p.getCardsIn(ZoneType.Battlefield)) {
             Carta k = carta(c);
             Guia.Mana m = g.mana.get(c.getName());
@@ -279,6 +328,16 @@ public final class EntrenadorCombos {
                 k.mana = valor(m == null ? null : m.campo, criaturas, e.coloresEnCampo, manoRival, 1);
                 if (c.isCreature() && !sinGirar && k.mana > 0) k.mana += extraElfo;
                 manaCampo += k.mana;
+                String col = m != null && m.color != null ? m.color : coloresQueDa(c);
+                if (col.equals("*")) {
+                    // Bloom Tender / Faeburrow Elder: un maná de cada color entre tus permanentes
+                    // (lo que pase del número de colores es la G extra de Badgermole Cub)
+                    for (int i = 0; i < k.mana; i++) e.unidades.add(i < cadaColor.length() ? String.valueOf(cadaColor.charAt(i)) : "G");
+                } else {
+                    int extraG = c.isCreature() && !sinGirar && k.mana > 0 ? extraElfo : 0;
+                    agregar(e.unidades, col, k.mana - extraG);
+                    agregar(e.unidades, "G", extraG);
+                }
                 if (m != null && m.nota != null && k.mana > 0) {
                     e.manaConNota += k.mana;
                     if (!e.notasMana.contains(m.nota)) e.notasMana.add(m.nota);
@@ -296,11 +355,18 @@ public final class EntrenadorCombos {
             int r = m == null ? 0 : valor(m.mano, criaturas, e.coloresEnCampo, manoRival, 0);
             if (r > 0) {
                 extra += r;
+                agregar(e.unidades, m.color != null ? m.color : "WUBRG", r);
                 e.rapidasMano.add(c.getName());
             }
         }
         if (e.miTurno && e.fasePrincipal && tierraEnMano && p.getLandsPlayedThisTurn() < p.getMaxLandPlays()) {
             manaCampo += 1;
+            StringBuilder t = new StringBuilder();
+            for (Card c : p.getCardsIn(ZoneType.Hand)) {
+                if (!c.isLand()) continue;
+                for (char x : coloresQueDa(c).toCharArray()) if (t.indexOf(String.valueOf(x)) < 0) t.append(x);
+            }
+            e.unidades.add(t.length() == 0 ? "WUBRG" : t.toString());
         }
         e.manaCampo = manaCampo;
         e.manaMano = extra;

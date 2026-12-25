@@ -188,13 +188,17 @@ sacrificio-desde-mano: si
 
 # Maná. campo: lo que da girada (número, "criaturas" o "colores"); mano: lo que suma de más si la tienes en la mano.
 # Por defecto, un permanente con habilidad de maná da 1. sin-girar: vale aunque esté mareada.
+# color: de qué color es ese maná (W U B R G, C incoloro). Si falta, se lee de la carta en el campo; en la mano cuenta como cualquiera.
 [mana] Sol Ring
+color: C
 campo: 2
 mano: 1
 [mana] Mana Vault
+color: C
 campo: 3
 mano: 2
 [mana] Grim Monolith
+color: C
 campo: 3
 mano: 1
 [mana] Ancient Tomb
@@ -210,6 +214,7 @@ campo: 2
 [mana] Orcish Lumberjack
 campo: 2
 [mana] Tinder Wall
+color: R
 campo: 2
 mano: 1
 sin-girar: si
@@ -227,18 +232,24 @@ nota: La cuenta incluye 3 de Lion's Eye Diamond: al usarlo descartas la mano, as
 [mana] High Market
 campo: 0
 [mana] Elvish Spirit Guide
+color: G
 mano: 1
 [mana] Simian Spirit Guide
+color: R
 mano: 1
 [mana] Rite of Flame
+color: R
 mano: 1
 [mana] Seething Song
+color: R
 mano: 2
 [mana] _____ Goblin
+color: R
 mano: 2
 [mana] Chrome Mox
 mano: 1
 [mana] Jeska's Will
+color: R
 mano: mano-rival-3
 [mana] Badgermole Cub
 extra-por-elfo: 1

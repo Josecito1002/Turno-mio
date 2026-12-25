@@ -33,6 +33,7 @@ public class MotorCombos {
         final List<String> pasos = new ArrayList<>();
         final List<String> notas = new ArrayList<>();
         boolean dejaComandante; // el comandante queda en el campo (sirve de criatura para sacrificar)
+        String pips = "";       // símbolos de color que piden los hechizos que lanza
 
         Ruta() {}
         Ruta(int coste, String paso, String... usa) {
@@ -56,11 +57,17 @@ public class MotorCombos {
             for (String n : notas) if (!r.notas.contains(n)) r.notas.add(n);
             for (String n : o.notas) if (!r.notas.contains(n)) r.notas.add(n);
             r.dejaComandante = dejaComandante || o.dejaComandante;
+            r.pips = pips + o.pips;
             return r;
         }
 
         Ruta paso(int extra, String texto) {
             return mas(new Ruta(extra, texto));
+        }
+
+        Ruta conPips(String p) {
+            pips = pips + (p == null ? "" : p);
+            return this;
         }
 
         Ruta nota(String n) {
@@ -102,6 +109,11 @@ public class MotorCombos {
     // Comandante, descartes y sacrificios
     // ------------------------------------------------------------------------------------------------------------------
 
+    private String pips(String n) {
+        Carta c = e.datos(n);
+        return c == null ? "" : c.pips;
+    }
+
     private boolean esComandante(String n) {
         return n.equals(g.comandante);
     }
@@ -120,6 +132,7 @@ public class MotorCombos {
             r = new Ruta(coste, t.reinicioPaso, c, t.reinicioCarta);
         }
         if (r != null) {
+            r.conPips(pips(c));
             r.dejaComandante = true;
             out.add(r);
         }
@@ -160,7 +173,7 @@ public class MotorCombos {
         for (Carta c : e.mano) {
             if (!c.criatura || veto.contains(c.nombre) || !g.especial(c.nombre).sacrificioDesdeMano) continue;
             if (exacto ? c.vm != valor : c.vm < valor) continue;
-            out.add(new Ruta(c.vm, "Lanza " + corto(c.nombre) + " (" + c.vm + "); con su habilidad de entrar en la pila, úsalo de sacrificio", c.nombre));
+            out.add(new Ruta(c.vm, "Lanza " + corto(c.nombre) + " (" + c.vm + "); con su habilidad de entrar en la pila, úsalo de sacrificio", c.nombre).conPips(c.pips));
         }
         return out;
     }
@@ -197,13 +210,13 @@ public class MotorCombos {
             out.add(new Ruta(0, null, n));
             return out;
         }
-        if (e.enMano(n) != null) out.add(new Ruta(c.vm, "Lanza " + corto(n) + " (" + c.vm + ")", n));
+        if (e.enMano(n) != null) out.add(new Ruta(c.vm, "Lanza " + corto(n) + " (" + c.vm + ")", n).conPips(c.pips));
         Guia.Especial es = g.especial(n);
         if (es.lanzableDesde.contains("cementerio") && e.enCementerio(n) != null) {
-            out.add(new Ruta(c.vm, "Lanza " + corto(n) + " desde el cementerio (" + c.vm + ")", n));
+            out.add(new Ruta(c.vm, "Lanza " + corto(n) + " desde el cementerio (" + c.vm + ")", n).conPips(c.pips));
         }
         if (es.lanzableDesde.contains("exilio") && e.enExilio(n) != null) {
-            out.add(new Ruta(c.vm, "Lanza " + corto(n) + " desde el exilio (" + c.vm + ")", n));
+            out.add(new Ruta(c.vm, "Lanza " + corto(n) + " desde el exilio (" + c.vm + ")", n).conPips(c.pips));
         }
         if (e.enBiblioteca(n) != null && prof > 0) out.addAll(tutores(n, c, prof, veto));
         out.removeIf(r -> r == null || !libre(r, veto));
@@ -230,13 +243,13 @@ public class MotorCombos {
                     bases.addAll(lanzarComandante(t, coste));
                     break;
                 case "mano":
-                    if (e.enMano(t.carta) != null) bases.add(new Ruta(coste, null, t.carta));
+                    if (e.enMano(t.carta) != null) bases.add(new Ruta(coste, null, t.carta).conPips(pips(t.carta)));
                     break;
                 case "campo": {
                     Carta tc = e.enCampo(t.carta);
                     Carta tm = e.enMano(t.carta);
                     if (tc != null && !(tc.girada && !tc.planeswalker)) bases.add(new Ruta(coste, null, t.carta));
-                    else if (tm != null) bases.add(new Ruta(tm.vm + coste, "Lanza " + corto(t.carta) + " (" + tm.vm + ")", t.carta));
+                    else if (tm != null) bases.add(new Ruta(tm.vm + coste, "Lanza " + corto(t.carta) + " (" + tm.vm + ")", t.carta).conPips(tm.pips));
                     break;
                 }
                 case "entra":
@@ -260,7 +273,7 @@ public class MotorCombos {
                         Ruta rf = r.mas(f);
                         if (rf != null) {
                             rf = rf.paso(0, texto(paso, "sac", nombreSacrificio(f)));
-                            if (pasoLanzar != null) rf = rf.paso(lanzar, pasoLanzar);
+                            if (pasoLanzar != null) rf = rf.mas(new Ruta(lanzar, pasoLanzar).conPips(c.pips));
                             out.add(rf.nota(t.nota));
                         }
                     }
@@ -274,7 +287,7 @@ public class MotorCombos {
                 } else {
                     r = r.paso(0, paso);
                 }
-                if (pasoLanzar != null) r = r.paso(lanzar, pasoLanzar);
+                if (pasoLanzar != null) r = r.mas(new Ruta(lanzar, pasoLanzar).conPips(c.pips));
                 out.add(r.nota(t.nota));
             }
         }
@@ -323,7 +336,9 @@ public class MotorCombos {
             boolean req = true;
             for (String r : m.requiere) req &= cumple(r, m.carta, veto);
             if (!req) continue;
-            out.add(new Ruta(m.coste, texto(m.paso, "victima", corto(victima)), m.carta));
+            Ruta r = new Ruta(m.coste, texto(m.paso, "victima", corto(victima)), m.carta);
+            if (!m.fuente.equals("campo")) r.conPips(pips(m.carta));
+            out.add(r);
         }
         return mejores(out, 4);
     }
@@ -492,6 +507,9 @@ public class MotorCombos {
         if (listas.isEmpty()) { cerrar(l, porQue, pasos); return; }
         listas.sort(POR_COSTE);
         Ruta r = listas.get(0);
+        for (Ruta x : listas) {
+            if (Math.max(0, x.coste) <= e.manaTotal() && e.alcanzanColores(x.pips)) { r = x; break; }
+        }
         if (listo != null) for (int i = 0; i < pasos.size(); i++) pasos.set(i, pasos.get(i).replace("{listo}", corto(listo)));
         terminar(l, r, pasos);
         if (l.abierta) otras(l, r, listas);
@@ -504,7 +522,7 @@ public class MotorCombos {
         vistas.add(mejor.usa);
         for (Ruta r : listas) {
             if (l.otras.size() >= 3) break;
-            if (r == mejor || Math.max(0, r.coste) > e.manaTotal() || vistas.contains(r.usa) || r.pasos.isEmpty()) continue;
+            if (r == mejor || Math.max(0, r.coste) > e.manaTotal() || !e.alcanzanColores(r.pips) || vistas.contains(r.usa) || r.pasos.isEmpty()) continue;
             vistas.add(r.usa);
             l.otras.add("Pide " + Math.max(0, r.coste) + ": " + String.join(" → ", r.pasos));
         }
@@ -558,11 +576,20 @@ public class MotorCombos {
                 int mana = e.datos(exilio).vm + 1;
                 r.pasos.set(i, "Exilia a " + corto(exilio) + " con Food Chain (" + mana + " de maná para criaturas) y lanza a " + cc + desde + " con eso");
                 r.coste -= e.datos(carta).vm;
+                String sp = e.datos(carta).pips;
+                int k = r.pips.indexOf(sp);
+                if (!sp.isEmpty() && k >= 0) r.pips = r.pips.substring(0, k) + r.pips.substring(k + sp.length());
             } else {
                 r.pasos.set(i, "Lanza a " + cc + desde + " (" + e.datos(carta).vm + ")");
             }
             break;
         }
+    }
+
+    static String simbolos(String pips) {
+        StringBuilder sb = new StringBuilder();
+        for (char c : pips.toCharArray()) sb.append('{').append(c).append('}');
+        return sb.toString();
     }
 
     private void cerrar(Linea l, String porque, List<String> pasos) {
@@ -576,9 +603,11 @@ public class MotorCombos {
         l.pasos.addAll(r.pasos);
         l.pasos.addAll(bucle);
         l.notas.addAll(r.notas);
-        l.abierta = l.coste <= e.manaTotal();
-        if (!l.abierta) {
+        l.abierta = l.coste <= e.manaTotal() && e.alcanzanColores(r.pips);
+        if (l.coste > e.manaTotal()) {
             l.falta = "te faltan " + (l.coste - e.manaTotal()) + " de maná (pide " + l.coste + ", tienes ~" + e.manaTotal() + ")";
+        } else if (!l.abierta) {
+            l.falta = "no te dan los colores: la ruta pide " + simbolos(r.pips) + " y puedes sacar " + e.resumenColores();
         } else if (l.coste > e.manaCampo && !e.rapidasMano.isEmpty()) {
             l.notas.add("Cuenta con el maná rápido de tu mano: " + String.join(", ", e.rapidasMano) + ".");
         }

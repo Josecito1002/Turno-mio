@@ -23,6 +23,46 @@ public class Estado {
     public int impuesto;     // impuesto de comandante actual de Rocco
     public boolean miTurno, fasePrincipal;
     public int coloresEnCampo;
+    /**
+     * Cada maná que puedes sacar, con los colores que puede ser: "G", "WUBRG", "C"... Si está vacía (pruebas sin
+     * colores) no se comprueban los colores.
+     */
+    public final List<String> unidades = new ArrayList<>();
+
+    /** ¿Se pueden pagar estos símbolos de color con las unidades de maná? (emparejamiento, cada unidad una vez) */
+    public boolean alcanzanColores(String pips) {
+        if (unidades.isEmpty() || pips.isEmpty()) return true;
+        if (pips.length() > unidades.size()) return false;
+        int[] duenio = new int[unidades.size()];
+        java.util.Arrays.fill(duenio, -1);
+        for (int i = 0; i < pips.length(); i++) {
+            if (!aumentar(pips, i, duenio, new boolean[unidades.size()])) return false;
+        }
+        return true;
+    }
+
+    private boolean aumentar(String pips, int i, int[] duenio, boolean[] visto) {
+        char c = pips.charAt(i);
+        for (int u = 0; u < unidades.size(); u++) {
+            if (visto[u] || unidades.get(u).indexOf(c) < 0) continue;
+            visto[u] = true;
+            if (duenio[u] < 0 || aumentar(pips, duenio[u], duenio, visto)) { duenio[u] = i; return true; }
+        }
+        return false;
+    }
+
+    /** Cuántas unidades pueden dar cada color, para explicarlo: "W 1 · R 0 · G 5". */
+    public String resumenColores() {
+        StringBuilder sb = new StringBuilder();
+        for (char c : "WUBRG".toCharArray()) {
+            int n = 0;
+            for (String u : unidades) if (u.indexOf(c) >= 0) n++;
+            if (n == 0 && (c == 'U' || c == 'B')) continue;
+            if (sb.length() > 0) sb.append(" · ");
+            sb.append(c).append(' ').append(n);
+        }
+        return sb.toString();
+    }
 
     public int manaTotal() { return manaCampo + manaMano; }
 
@@ -43,6 +83,7 @@ public class Estado {
         sb.append("Maná: ~").append(manaTotal()).append(" (campo ").append(manaCampo).append(", mano ").append(manaMano)
                 .append(") · colores ").append(coloresEnCampo).append(" · impuesto ").append(impuesto)
                 .append(miTurno ? " · tu turno" : " · turno rival").append(fasePrincipal ? ", fase principal" : "").append('\n');
+        if (!unidades.isEmpty()) sb.append("Colores que puedes sacar: ").append(resumenColores()).append('\n');
         sb.append("Mano: ").append(nombres(mano, false)).append('\n');
         sb.append("Campo: ").append(nombres(campo, true)).append('\n');
         sb.append("Cementerio: ").append(nombres(cementerio, false)).append('\n');

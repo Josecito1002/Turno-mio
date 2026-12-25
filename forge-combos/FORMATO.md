@@ -71,6 +71,7 @@ mano: 1                # maná de más que suma si la tienes en la mano (rituale
 sin-girar: si          # vale aunque esté mareada (se sacrifica en vez de girarse)
 extra-por-elfo: 1      # cada criatura que gira por maná da esto de más (Badgermole Cub)
 nota: texto            # aviso que sale en la línea cuando necesita ese maná (Lion's Eye Diamond)
+color: R               # de qué color es ese maná (W U B R G, C = incoloro). Si falta, se lee de la carta en el campo y en la mano cuenta como cualquiera
 ```
 
 `mano: mano-rival-3` = cartas en la mano rival más grande menos 3 (Jeska's Will).

@@ -23,6 +23,14 @@ public class PruebaMotor {
         mover(e, campo, e.campo, true);
         mover(e, cementerio, e.cementerio, false);
         e.manaCampo = mana;
+        for (int i = 0; i < mana; i++) e.unidades.add("WUBRG");
+        return e;
+    }
+
+    /** El mismo estado pero con maná de colores concretos: "GGGGGG" = seis verdes. */
+    static Estado colores(Estado e, String... unidades) {
+        e.unidades.clear();
+        e.unidades.addAll(java.util.Arrays.asList(unidades));
         return e;
     }
 
@@ -101,6 +109,13 @@ public class PruebaMotor {
         Estado i = estado(11, new String[] {"Imperial Recruiter"}, new String[] {"Llanowar Elves"}, nada);
         caso("Imperial Recruiter en mano, 11 de maná", i, "Imperial Recruiter → Kiki-Jiki");
         detalle(i, "Imperial Recruiter → Kiki-Jiki");
+
+        // colores: Pia y Food Chain piden G cada una. Con una sola fuente verde no llega; con dos sí.
+        Estado c1 = colores(estado(6, new String[] {"Pia, Aether Ascetic", "Squee, the Immortal"}, nada, nada), "G", "R", "R", "R", "C", "C");
+        caso("Pia + Squee, una sola G", c1, "!Food Chain + Squee");
+        Estado c2 = colores(estado(6, new String[] {"Pia, Aether Ascetic", "Squee, the Immortal"}, nada, nada), "G", "WG", "R", "R", "C", "C");
+        caso("Pia + Squee, dos fuentes que dan G", c2, "Food Chain + Squee");
+        detalle(c1, "Food Chain + Squee");
 
         System.out.println(fallos == 0 ? "\nTODO BIEN" : "\nFALLOS: " + fallos);
         if (fallos > 0) System.exit(1);
