@@ -297,7 +297,7 @@ campo: 0
 campo: 3
 sin-girar: si
 un-color: si
-nota: La cuenta incluye 3 de Lion's Eye Diamond: al usarlo descartas la mano, así que lanza antes lo que necesites de ella (o úsalo en respuesta, con el hechizo ya en la pila).
+nota: La cuenta incluye 3 de Lion's Eye Diamond: se rompe solo como instantáneo (nunca mientras pagas un hechizo) y descarta la mano. Lanza antes lo que necesites de ella y rómpelo con el último en la pila: su maná solo paga lo que lances después.
 [mana] Village Bell-Ringer
 entra: enderezar
 [mana] Gemstone Caverns
@@ -441,7 +441,7 @@ paso: Exilia a Rocco con Food Chain (mándalo a la zona de mando) y relánzalo: 
 paso: Exilia y relanza a Rocco con X=5: busca a Kiki-Jiki.
 paso: Una vez más: busca a Village Bell-Ringer o Felidar Guardian y arma fichas con prisa infinitas.
 paso: {ganar}
-nota: Con Lion's Eye Diamond: rómpelo mientras pagas Food Chain (Food Chain ya está en la pila, así que no lo descartas). Da 3 de un solo color de golpe; lo que no uses para Food Chain te queda en la reserva para Rocco. Si Squee está en tu mano, se va al cementerio con el resto y lo lanzas desde ahí. No lo rompas antes del disparo de Pia: te quedas sin carta que descartar.
+nota: Con Lion's Eye Diamond: paga Food Chain con otro maná y, con Food Chain en la pila, mantén prioridad y rompe el LED (no se puede romper mientras pagas). Descartas el resto de la mano; los 3 de un color se quedan en tu reserva para Rocco. Si Squee está en tu mano, se va al cementerio y lo lanzas desde ahí. No lo rompas antes del disparo de Pia: te quedas sin carta que descartar.
 
 [linea] Felidar + Karmic Guide + Ashnod's Altar
 resumen: Maná incoloro infinito y entradas/salidas infinitas.

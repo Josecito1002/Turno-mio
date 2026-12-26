@@ -13,11 +13,11 @@ public final class Pago {
     private Pago() {}
 
     /** Rellena l.pago (uno por paso de la ruta) y l.antes. No hace nada si la foto no sabe el origen del maná. */
-    public static void planear(Estado e, Linea l) {
+    public static boolean planear(Estado e, Linea l) {
         l.pago.clear();
         l.antes.clear();
-        if (!l.abierta || e.unidades.isEmpty() || e.origen.size() != e.unidades.size()) return;
-        if (l.costePaso.isEmpty() || l.costePaso.size() > l.pasos.size()) return;
+        if (!l.abierta || e.unidades.isEmpty() || e.origen.size() != e.unidades.size()) return true;
+        if (l.costePaso.isEmpty() || l.costePaso.size() > l.pasos.size()) return true;
         List<String> u = new ArrayList<>();
         u.addAll(e.unidades); // "=aWUBRG": grupo de un solo color (Lion's Eye Diamond): al elegir uno, el resto del grupo es de ese color
         List<String> o = new ArrayList<>(e.origen);
@@ -41,14 +41,62 @@ public final class Pago {
             for (String c : l.usa) if (e.rapidasMano.contains(c) && a.startsWith("Lanza " + c + " ")) deUsada = true;
             if (!deUsada) l.antes.add(a);
         }
+        // Lion's Eye Diamond se activa solo como instantáneo: nunca mientras pagas un hechizo, y al romperlo descartas la mano.
+        // Su maná paga solo lo que lanzas después del último hechizo de la mano (lo rompes con ese en la pila).
+        int ultimoDeMano = -1;
+        for (int i = 0; i < l.pasos.size(); i++)
+            for (Carta c : e.mano) if (l.pasos.get(i).startsWith("Lanza " + MotorCombos.corto(c.nombre) + " ") && !e.rapidasMano.contains(c.nombre)) ultimoDeMano = i;
+        boolean hayLed = o.contains("Lion's Eye Diamond");
         List<String> salida = new ArrayList<>();
-        int[] presupuesto = {20000};
-        if (!resolver(l, costes, 0, u, o, false, salida, presupuesto)) {
+        limiteLed = hayLed ? ultimoDeMano : -2;
+        boolean ok = resolver(l, costes, 0, u, o, false, salida, new int[] {20000});
+        if (!ok && hayLed) {
+            List<String> sin = new ArrayList<>();
+            limiteLed = -2;
+            if (resolver(l, costes, 0, new ArrayList<>(u), new ArrayList<>(o), false, sin, new int[] {20000})) {
+                // solo se paga rompiendo el LED a mitad de un hechizo: no se puede
+                l.abierta = false;
+                l.falta = "solo se paga con el maná de Lion's Eye Diamond antes de tiempo: se rompe solo como instantáneo (no mientras pagas un hechizo) y descarta la mano, "
+                        + "así que su maná solo sirve para lo que lances después del último hechizo de la mano";
+                l.antes.clear();
+                return false;
+            }
+        }
+        if (!ok) {
             // no se encontró un reparto (o el orden real es otro): explica lo que el voraz sí pudo
             salida.clear();
+            limiteLed = -2;
             voraz(l, costes, u, o, salida);
         }
+        if (hayLed) notaLed(l, salida, ultimoDeMano);
         l.pago.addAll(salida);
+        return true;
+    }
+
+    private static int limiteLed = -2;
+
+    private static boolean ledVale(String origen, int paso) {
+        return !origen.startsWith("Lion's Eye Diamond") || paso > limiteLed;
+    }
+
+    /** Dice cuándo romper el LED: con el último hechizo de la mano en la pila, o antes del primer paso que usa su maná. */
+    private static void notaLed(Linea l, List<String> salida, int ultimoDeMano) {
+        int usa = -1;
+        String color = "";
+        for (int i = 0; i < salida.size(); i++) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:\\d+ )?([WUBRG]) de Lion's Eye Diamond").matcher(salida.get(i));
+            if (m.find()) { usa = i; color = m.group(1); break; }
+            if (salida.get(i).contains("de Lion's Eye Diamond")) { usa = i; break; }
+        }
+        if (usa < 0) return;
+        String rompe = "rompe Lion's Eye Diamond: da 3" + (color.isEmpty() ? " de un solo color" : " " + color) + " y descartas el resto de la mano. Ese maná se queda en tu reserva para lo que sigue";
+        if (ultimoDeMano >= 0 && ultimoDeMano < usa) {
+            String antes = salida.get(ultimoDeMano);
+            salida.set(ultimoDeMano, (antes.isEmpty() ? "" : antes + ". ") + "Con " + l.pasos.get(ultimoDeMano).replaceFirst("^Lanza ", "").replaceFirst(" \\(.*$", "")
+                    + " en la pila, mantén prioridad y " + rompe);
+        } else {
+            salida.set(usa, "Antes de lanzarlo, " + rompe + ". " + salida.get(usa));
+        }
     }
 
     /** Busca un reparto que pague todos los pasos: prueba qué fuente paga cada color (con vuelta atrás). */
@@ -78,7 +126,7 @@ public final class Pago {
             // candidatos: una unidad por cada (origen, unidad) distinta, de la menos útil a la más útil
             List<Integer> cand = new ArrayList<>();
             java.util.Set<String> vistos = new java.util.HashSet<>();
-            for (int k = 0; k < u.size(); k++) if (u.get(k).indexOf(c) >= 0 && vistos.add(o.get(k) + "|" + u.get(k))) cand.add(k);
+            for (int k = 0; k < u.size(); k++) if (u.get(k).indexOf(c) >= 0 && ledVale(o.get(k), i) && vistos.add(o.get(k) + "|" + u.get(k))) cand.add(k);
             cand.sort(java.util.Comparator.comparingInt(k -> peso(u.get(k), luego)));
             for (int k : cand) {
                 if (presupuesto[0] < 0) return false;
@@ -93,9 +141,9 @@ public final class Pago {
         Map<String, StringBuilder> us2 = copia(usado);
         int generico = Math.max(0, costes.get(i) - pips.length());
         for (int n = 0; n < generico; n++) {
-            if (u2.isEmpty()) return false;
-            int menos = 0;
-            for (int k = 1; k < u2.size(); k++) if (peso(u2.get(k), luego) < peso(u2.get(menos), luego)) menos = k;
+            int menos = -1;
+            for (int k = 0; k < u2.size(); k++) if (ledVale(o2.get(k), i) && (menos < 0 || peso(u2.get(k), luego) < peso(u2.get(menos), luego))) menos = k;
+            if (menos < 0) return false;
             String col = u2.get(menos);
             gastar(u2, o2, menos, col.length() == 1 ? col : "1", us2);
         }
@@ -153,14 +201,6 @@ public final class Pago {
             if (!primero) sb.append("; ");
             sb.append(juntar(x.getValue().toString())).append(x.getKey().startsWith("el ") ? " del " + x.getKey().substring(3) : " de " + x.getKey());
             primero = false;
-        }
-        for (String quien : usado.keySet()) {
-            if (!quien.startsWith("Lion's Eye Diamond") || ledRoto[0]) continue;
-            ledRoto[0] = true;
-            String col = usado.get(quien).toString().replaceAll("[^WUBRG]", "");
-            sb.append(". Rompe Lion's Eye Diamond mientras pagas este hechizo (ya está en la pila, así no lo descartas): da 3")
-                    .append(col.isEmpty() ? "" : " " + col.charAt(0))
-                    .append(" de golpe y descartas el resto de la mano. Lo que sobre queda en tu reserva para lo siguiente");
         }
         return sb.toString();
     }

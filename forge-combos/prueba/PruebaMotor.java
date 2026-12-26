@@ -277,7 +277,7 @@ public class PruebaMotor {
         }
 
         // Tablero de Jose (LED): Esper Sentinel en la mano se lanza primero y se exilia con Food Chain para Rocco; el LED se rompe al pagar
-        Estado lj = estado(8, new String[] {"Food Chain", "Felidar Guardian", "Silence", "Esper Sentinel"}, new String[] {"Mana Vault", "Sacred Foundry", "Lion's Eye Diamond"}, nada);
+        Estado lj = estado(8, new String[] {"Food Chain", "Felidar Guardian", "Silence"}, new String[] {"Mana Vault", "Sacred Foundry", "Lion's Eye Diamond", "Esper Sentinel"}, nada);
         lj.unidades.clear(); lj.origen.clear();
         for (int q = 0; q < 3; q++) { lj.unidades.add("C"); lj.origen("Mana Vault"); }
         lj.unidades.add("RW"); lj.origen("Sacred Foundry");
@@ -288,9 +288,9 @@ public class PruebaMotor {
             if (!l.titulo.equals("Food Chain + Squee")) continue;
             Pago.planear(lj, l);
             String tx = l.texto(lj.manaTotal());
-            System.out.println("=== Food Chain + Squee con Esper Sentinel en la mano y LED: " + (l.abierta ? "abierta" : "cerrada"));
-            if (!l.abierta || !tx.contains("Lanza Esper Sentinel") || !tx.contains("Rompe Lion's Eye Diamond") || l.pago.contains("")
-                    && l.pago.get(l.pasos.indexOf(l.pasos.stream().filter(x -> x.startsWith("Lanza a Rocco")).findFirst().orElse(""))).isEmpty()) {
+            System.out.println("=== Food Chain + Squee con LED: " + (l.abierta ? "abierta" : "cerrada")); if (System.getenv("VER") != null) System.out.println(tx);
+            // Food Chain se paga con Savannah y Vault; el LED se rompe con Food Chain en la pila y paga a Rocco
+            if (!l.abierta || !tx.contains("Food Chain en la pila, mantén prioridad y rompe Lion's Eye Diamond") || l.pago.get(0).contains("de Lion's Eye")) {
                 System.out.println("  FALLO:\n" + tx); fallos++;
             }
         }
