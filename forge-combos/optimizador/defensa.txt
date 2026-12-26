@@ -1,0 +1,17 @@
+# Tu interacción y protección, para el modo mesa del optimizador. Cada carta, con lo que hace contra la mesa:
+#   silencio: los rivales no lanzan hechizos en tu turno (Silence, Grand Abolisher...). Un contrahechizo puede pararlo.
+#   rejilla: Defense Grid (en el campo desde antes: lo que no es gratis no se puede pagar en tu turno)
+#   sincontra: tus hechizos no se pueden contrarrestar ese turno (Veil of Summer, Cavern of Souls...)
+#   escudo: tus permanentes no se pueden quitar ese turno (Heroic Intervention)
+#   desvia: para una respuesta cualquiera (Deflecting Swat, Redirect Lightning)
+#   desvia-azul: para una respuesta de un mazo azul (Red Elemental Blast, Pyroblast)
+#   quita-X: quita un freno del tipo X (c criatura, e encantamiento, a artefacto); también puede frenar a un rival que va a ganar
+silencio: Silence; Orim's Chant; Grand Abolisher; Jennifer Walters; Jennifer Walters // The Sensational She-Hulk; Voice of Victory; Kutzil, Malamet Exemplar; Ranger-Captain of Eos
+rejilla: Defense Grid
+sincontra: Veil of Summer; Autumn's Veil; Cavern of Souls; Allosaurus Shepherd; Destiny Spinner; Hexing Squelcher; Frenzied Baloth; Savage Summoning
+escudo: Heroic Intervention; Flare of Fortitude
+desvia: Deflecting Swat; Redirect Lightning; Aven Interrupter
+desvia-azul: Pyroblast; Red Elemental Blast
+quita-c: Pyrokinesis; Fury; Swords to Plowshares; Path to Exile; Thunderclap; Erode; Unwanted Remake; Rending Volley; Reckless Rage; Goblin Cratermaker; Abrade; Betrayer's Bargain
+quita-ea: Force of Vigor; Boseiju, Who Endures; Witch Enchanter; Witch Enchanter // Witch-Blessed Meadow; Reclamation Sage; Emerald Charm; Haywire Mite; Nature's Claim
+quita-cea: Beast Within; Soul Partition; Get Lost; Touch the Spirit Realm

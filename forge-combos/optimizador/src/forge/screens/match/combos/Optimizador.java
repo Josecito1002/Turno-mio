@@ -34,11 +34,13 @@ public class Optimizador {
 
     static class Lista implements Comparable<Lista> {
         final List<String> cartas;
-        double media, t3, t4;
+        double media, t3, t4, gana; // gana: % de partidas ganadas en la mesa (modo mesa)
         int n;
+        /** Lo que se minimiza: la media del turno, o en modo mesa las partidas que no ganas. */
+        double costo() { return mesa != null ? 100 - gana + media / 100 : media; }
         Lista(List<String> c) { cartas = new ArrayList<>(c); Collections.sort(cartas); }
         String clave() { return String.join(";", cartas); }
-        @Override public int compareTo(Lista o) { return Double.compare(media, o.media); }
+        @Override public int compareTo(Lista o) { return Double.compare(costo(), o.costo()); }
     }
 
     Optimizador(Guia g, Catalogo cat, int partidas) {
@@ -46,8 +48,18 @@ public class Optimizador {
         this.sol = new Solitario(g, cat);
     }
 
+    static Mesa mesa;          // modo mesa: contra tres mazos meta (rivales.txt y defensa.txt)
+    static int defensaMinima;  // cartas de interacción o protección que siempre se quedan
+
+    int defensa(List<String> l) {
+        int k = 0;
+        if (mesa != null) for (String n : l) if (mesa.esDefensa(n) && !cat.cartas.get(n).tierra()) k++;
+        return k;
+    }
+
     boolean relevante(String n) {
         String f = Catalogo.nombreForge(n);
+        if (mesa != null && mesa.esDefensa(n) && cat.cartas.containsKey(n)) return true;
         Catalogo.Info i = cat.cartas.get(n);
         if (i == null) return false;
         if (i.tierra() || g.cartas().contains(f) || g.tutor(f) != null || g.mana.containsKey(f) || g.turnoExtra.containsKey(f)) return true;
@@ -56,10 +68,17 @@ public class Optimizador {
     }
 
     void evaluar(Lista l, int n) {
-        int[] t = IntStream.range(0, n).parallel().map(i -> sol.partida(l.cartas, 1000003L * i + 17)).toArray();
+        int[] t = IntStream.range(0, n).parallel().map(i -> {
+            long sem = 1000003L * i + 17;
+            if (mesa == null) return sol.partida(l.cartas, sem);
+            Solitario.Partida p = sol.jugar(l.cartas, sem);
+            Mesa.Resultado r = mesa.jugar(p, sem);
+            return p.turno + (r.gana ? 1000 : 0);
+        }).toArray();
         double s = 0;
-        int a3 = 0, a4 = 0;
-        for (int x : t) { s += x; if (x <= 3) a3++; if (x <= 4) a4++; }
+        int a3 = 0, a4 = 0, g = 0;
+        for (int x : t) { if (x >= 1000) { g++; x -= 1000; } s += x; if (x <= 3) a3++; if (x <= 4) a4++; }
+        l.gana = 100.0 * g / n;
         l.n = n;
         l.media = s / n;
         l.t3 = 100.0 * a3 / n;
@@ -91,6 +110,15 @@ public class Optimizador {
         Files.createDirectories(dir);
         long fin = System.currentTimeMillis() + (long) (Double.parseDouble(a[5]) * 60000);
         int partidas = Integer.parseInt(a[6]);
+        Path tandas = Paths.get(a[2]).toAbsolutePath().getParent().resolve("tandas.txt");
+        if (Files.exists(tandas)) for (String l : Files.readAllLines(tandas, StandardCharsets.UTF_8)) {
+            if (l.matches("^modo:\\s*mesa.*")) {
+                Path d = tandas.getParent();
+                mesa = Mesa.leer(d.resolve("rivales.txt"), d.resolve("defensa.txt"));
+            }
+            if (l.matches("^defensa-minima:\\s*\\d+.*")) defensaMinima = Integer.parseInt(l.replaceAll("[^0-9]", ""));
+        }
+        if (mesa != null) System.out.println("Modo mesa: " + mesa.rivales.size() + " mazos rivales, " + defensaMinima + " de defensa como mínimo");
         Optimizador o = new Optimizador(g, cat, partidas);
 
         // cartas que se pueden meter: las de las listas de torneo que el motor sabe usar
@@ -105,11 +133,12 @@ public class Optimizador {
 
         Lista suya = new Lista(base);
         o.evaluar(suya, partidas * 4);
-        System.out.printf("Tu lista: media T%.2f, %.1f%% en T3, %.1f%% en T4 (%d partidas, %d cartas para cambiar, %d candidatas)%n",
-                suya.media, suya.t3, suya.t4, partidas, base.stream().filter(o::relevante).count(), pool.size());
+        System.out.printf("Tu lista: media T%.2f, %.1f%% en T3, %.1f%% en T4, gana %.1f%% (%d partidas, %d cartas para cambiar, %d candidatas)%n",
+                suya.media, suya.t3, suya.t4, suya.gana, partidas, base.stream().filter(o::relevante).count(), pool.size());
 
-        // retomar
+        // retomar (solo resultados del mismo modo)
         List<Lista> mejores = leer(dir.resolve("mejores.tsv"));
+        mejores.removeIf(l -> (mesa != null) != (l.gana >= 0));
         mejores.removeIf(l -> l.n < partidas || !l.cartas.stream().allMatch(cat.cartas::containsKey));
         Lista actual = mejores.isEmpty() ? suya : mejores.get(0);
         for (Lista l : mejores.subList(0, Math.min(3, mejores.size()))) o.evaluar(l, partidas * 4); // por si cambió la guía o el motor
@@ -146,18 +175,19 @@ public class Optimizador {
             }
             int tt = tierras(cat, nueva);
             if (!ok || tt < minT || tt > maxT) continue;
+            if (o.defensa(nueva) < Math.min(defensaMinima, Math.max(o.defensa(base), defensaMinima))) continue;
             Lista l = new Lista(nueva);
             if (!vistas.add(l.clave())) continue;
             o.evaluar(l, partidas);
             // si parece la mejor, se confirma con cuatro veces más partidas (con pocas, la suerte engaña)
-            if (l.media < mejores.get(0).media) o.evaluar(l, partidas * 4);
-            double d = l.media - actual.media;
+            if (l.costo() < mejores.get(0).costo()) o.evaluar(l, partidas * 4);
+            double d = (l.costo() - actual.costo()) * (mesa != null ? 0.02 : 1);
             if (d < 0 || rnd.nextDouble() < Math.exp(-d / temp)) { actual = l; aceptadas++; }
             guardarMejor(mejores, l);
             if (System.currentTimeMillis() - ultimoGuardado > 120000) {
                 guardar(dir, mejores, suya, iter, aceptadas, cat);
                 ultimoGuardado = System.currentTimeMillis();
-                System.out.printf("%d listas probadas, mejor media T%.2f%n", iter, mejores.get(0).media);
+                System.out.printf("%d listas probadas, mejor media T%.2f, gana %.1f%%%n", iter, mejores.get(0).media, mejores.get(0).gana);
             }
         }
         // confirmar las cinco mejores con diez veces más partidas
@@ -165,7 +195,7 @@ public class Optimizador {
         o.evaluar(suya, partidas * 10);
         Collections.sort(mejores);
         guardar(dir, mejores, suya, iter, aceptadas, cat);
-        System.out.printf("Fin: %d listas probadas. Mejor: media T%.2f (la tuya T%.2f)%n", iter, mejores.get(0).media, suya.media);
+        System.out.printf("Fin: %d listas probadas. Mejor: media T%.2f, gana %.1f%% (la tuya T%.2f, %.1f%%)%n", iter, mejores.get(0).media, mejores.get(0).gana, suya.media, suya.gana);
     }
 
     static void guardarMejor(List<Lista> mejores, Lista l) {
@@ -181,8 +211,9 @@ public class Optimizador {
         for (String s : Files.readAllLines(p, StandardCharsets.UTF_8)) {
             String[] c = s.split("\t");
             if (c.length < 5 || c[0].equals("media")) continue;
-            Lista l = new Lista(java.util.Arrays.asList(c[4].split(";")));
+            Lista l = new Lista(java.util.Arrays.asList(c[c.length - 1].split(";")));
             l.media = Double.parseDouble(c[0]); l.t3 = Double.parseDouble(c[1]); l.t4 = Double.parseDouble(c[2]); l.n = Integer.parseInt(c[3]);
+            l.gana = c.length >= 6 ? Double.parseDouble(c[4]) : -1;
             out.add(l);
         }
         Collections.sort(out);
@@ -190,11 +221,19 @@ public class Optimizador {
     }
 
     static void guardar(Path dir, List<Lista> mejores, Lista suya, int iter, int aceptadas, Catalogo cat) throws IOException {
-        StringBuilder t = new StringBuilder("media\tt3\tt4\tpartidas\tcartas\n");
-        for (Lista l : mejores) t.append(String.format("%.3f\t%.1f\t%.1f\t%d\t%s%n", l.media, l.t3, l.t4, l.n, l.clave()));
+        StringBuilder t = new StringBuilder(mesa != null ? "media\tt3\tt4\tpartidas\tgana\tcartas\n" : "media\tt3\tt4\tpartidas\tcartas\n");
+        for (Lista l : mejores) {
+            if (mesa != null) t.append(String.format("%.3f\t%.1f\t%.1f\t%d\t%.2f\t%s%n", l.media, l.t3, l.t4, l.n, l.gana, l.clave()));
+            else t.append(String.format("%.3f\t%.1f\t%.1f\t%d\t%s%n", l.media, l.t3, l.t4, l.n, l.clave()));
+        }
         Files.write(dir.resolve("mejores.tsv"), t.toString().getBytes(StandardCharsets.UTF_8));
-        StringBuilder md = new StringBuilder("# Mejores listas de Rocco (solitario, sin rival)\n\n");
-        md.append(String.format("Tu lista: media turno %.2f, %.1f%% de las partidas abre una línea en el turno 3 o antes, %.1f%% en el 4 o antes (%d partidas).%n%n",
+        StringBuilder md = new StringBuilder(mesa != null ? "# Mejores listas de Rocco (mesa de cuatro contra mazos meta)\n\n" : "# Mejores listas de Rocco (solitario, sin rival)\n\n");
+        if (mesa != null) {
+            md.append("Rivales (tres al azar en cada partida): ");
+            for (int i = 0; i < mesa.rivales.size(); i++) md.append(i > 0 ? ", " : "").append(mesa.rivales.get(i).nombre);
+            md.append(".\n\n");
+            md.append(String.format("Tu lista: gana el %.1f%% de las partidas en la mesa; en solitario abre línea de media en el turno %.2f (%d partidas).%n%n", suya.gana, suya.media, suya.n));
+        } else md.append(String.format("Tu lista: media turno %.2f, %.1f%% de las partidas abre una línea en el turno 3 o antes, %.1f%% en el 4 o antes (%d partidas).%n%n",
                 suya.media, suya.t3, suya.t4, suya.n));
         md.append(String.format("En esta tanda: %d listas probadas, %d aceptadas como punto de partida.%n%n", iter, aceptadas));
         int k = 1;
@@ -203,7 +242,8 @@ public class Optimizador {
             List<String> mas = new ArrayList<>(l.cartas), menos = new ArrayList<>(suya.cartas);
             for (String x : suya.cartas) mas.remove(x);
             for (String x : l.cartas) menos.remove(x);
-            md.append(String.format("## %d. Media turno %.2f · T3 %.1f%% · T4 %.1f%% (%d partidas)%n", k++, l.media, l.t3, l.t4, l.n));
+            if (mesa != null) md.append(String.format("## %d. Gana %.1f%% · media turno %.2f · T3 %.1f%% (%d partidas)%n", k++, l.gana, l.media, l.t3, l.n));
+            else md.append(String.format("## %d. Media turno %.2f · T3 %.1f%% · T4 %.1f%% (%d partidas)%n", k++, l.media, l.t3, l.t4, l.n));
             md.append("Entran: ").append(mas.isEmpty() ? "nada" : String.join(", ", new LinkedHashSet<>(mas))).append("\n\n");
             md.append("Salen: ").append(menos.isEmpty() ? "nada" : String.join(", ", new LinkedHashSet<>(menos))).append("\n\n");
         }

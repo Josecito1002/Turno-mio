@@ -18,8 +18,25 @@ class Solitario {
 
     Solitario(Guia g, Catalogo cat) { this.g = g; this.cat = cat; }
 
+    /** Una partida jugada: el turno en que se abre la línea y las cartas que viste, en orden (mano y luego robos). */
+    static class Partida {
+        int turno;
+        boolean empiezas;
+        final List<String> vistas = new ArrayList<>();
+
+        /** Cartas que tienes vistas al empezar tu turno t (la mano y los robos hasta ese turno). */
+        int vistasEn(int t) {
+            return Math.min(vistas.size(), manoN + Math.max(0, empiezas ? t - 1 : t));
+        }
+        int manoN;
+    }
+
     /** Turno en que se abre la primera línea (SIN_LINEA si no se abre en TURNOS turnos). */
     int partida(List<String> mazo, long semilla) {
+        return jugar(mazo, semilla).turno;
+    }
+
+    Partida jugar(List<String> mazo, long semilla) {
         Random rnd = new Random(semilla);
         boolean empiezas = rnd.nextBoolean();
         for (int mull = 0; ; mull++) {
@@ -41,7 +58,13 @@ class Solitario {
             }
             List<Carta> robos = new ArrayList<>(bib.subList(0, Math.min(TURNOS, bib.size())));
             int t = ConsejoMulligan.jugar(e, g, robos, TURNOS);
-            return t < 0 ? SIN_LINEA : t;
+            Partida p = new Partida();
+            p.turno = t < 0 ? SIN_LINEA : t;
+            p.empiezas = empiezas;
+            p.manoN = mano.size();
+            for (Carta c : mano) p.vistas.add(c.nombre);
+            for (int i = 0; i < Math.min(14, bib.size()); i++) p.vistas.add(bib.get(i).nombre);
+            return p;
         }
     }
 

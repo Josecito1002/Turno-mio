@@ -21,3 +21,14 @@ Para arrancar 4 tandas (~22 horas en GitHub Actions): cambia `tandas.txt` y súb
     java -cp /tmp/opt forge.screens.match.combos.Optimizador guias/rocco.txt optimizador/cartas.tsv optimizador/mazo.txt optimizador/excluidas.txt optimizador/resultados 60 400
 
 (desde la carpeta forge-combos; 60 = minutos, 400 = partidas por lista).
+
+## Modo mesa (`modo: mesa` en `tandas.txt`)
+
+En vez de medir solo el turno, juega cada partida en una mesa de cuatro contra tres de los mazos de `rivales.txt`
+(Kinnan, Kraum/Tymna, Rograkh/Silas y Tayam, de edhtop16). Los rivales roban sus listas de verdad: en tu turno de combo
+cada uno puede responder con lo que tenga en la mano (contrahechizos y quitas; lo que no es gratis necesita maná
+abierto), sus frenos (Drannith Magistrate, Opposition Agent...) hay que quitarlos antes, y cada rival gana en su turno
+(`gana:`, ±1) si no lo frenas. Tu interacción y protección está en `defensa.txt`: Silence y parecidas, Defense Grid,
+Veil of Summer, Deflecting Swat, las quitas. Se ordena por partidas ganadas, y siempre se quedan al menos
+`defensa-minima` cartas de defensa (sin contar tierras). Los resultados del modo solitario quedaron en
+`resultados-solitario/`.
