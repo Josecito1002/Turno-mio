@@ -417,6 +417,7 @@ public final class EntrenadorCombos {
                 if (m != null && m.nota != null && k.mana > 0) {
                     e.manaConNota += k.mana;
                     if (!e.notasMana.contains(m.nota)) e.notasMana.add(m.nota);
+                    if (!e.notasManaCartas.contains(c.getName())) e.notasManaCartas.add(c.getName());
                 }
             }
             e.campo.add(k);

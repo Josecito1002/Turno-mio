@@ -165,6 +165,11 @@ public class PruebaMotor {
         bp.vida = 38;
         caso("Birthing Pod en la mano, Rocco en el campo, 6 de maná y 38 de vida", bp, "Birthing Pod");
 
+        // con el LED Rocco X=4 se paga, pero el LED descarta Infernal Plunge, que se lanza después: no está abierta
+        Estado ld = estado(8, new String[] {"Metamorphosis", "Grim Monolith", "Jennifer Walters", "Infernal Plunge"}, new String[] {"Orcish Lumberjack", "Stomping Ground", "Lion's Eye Diamond"}, nada);
+        ld.manaConNota = 3;
+        caso("LED pagaría a Rocco X=4 pero descarta Infernal Plunge", ld, "!Vivien on the Hunt (Arena Rector)");
+
         // consejo de mulligan
         Estado m1 = estado(0, new String[] {"Forest", "Temple Garden", "Plains", "Birds of Paradise", "Pia, Aether Ascetic", "Squee, the Immortal", "Sol Ring"}, nada, nada);
         ConsejoMulligan k1 = ConsejoMulligan.evaluar(m1, guia);

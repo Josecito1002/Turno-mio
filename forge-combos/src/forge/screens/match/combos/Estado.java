@@ -19,6 +19,7 @@ public class Estado {
     /** Maná del campo que tiene un precio (como Lion's Eye Diamond) y su aviso. */
     public int manaConNota;
     public final List<String> notasMana = new ArrayList<>();
+    public final List<String> notasManaCartas = new ArrayList<>(); // las cartas de ese maná (Lion's Eye Diamond)
     public int vida = 40;
     public int impuesto;     // impuesto de comandante actual de Rocco
     public boolean miTurno, fasePrincipal;

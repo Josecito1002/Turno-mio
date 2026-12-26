@@ -621,7 +621,7 @@ public class MotorCombos {
         Ruta r = listas.get(0);
         boolean pagable = false;
         for (Ruta x : listas) {
-            if (x.pide() <= e.manaTotal() && e.alcanzanColores(x.pips)) { r = x; pagable = true; break; }
+            if (x.pide() <= e.manaTotal() && e.alcanzanColores(x.pips) && ledDescarta(x) == null) { r = x; pagable = true; break; }
         }
         if (!pagable && d.vidaAhorra > 0 && e.vida > d.vidaPaga) {
             // maná pirexiano: la misma ruta pagando vida en vez de maná
@@ -630,7 +630,7 @@ public class MotorCombos {
                 if (v == null) continue;
                 v.pico = Math.max(0, x.pico - d.vidaAhorra);
                 v.entrada = Math.max(0, x.entrada - d.vidaAhorra);
-                if (v.pide() <= e.manaTotal() && e.alcanzanColores(v.pips)) {
+                if (v.pide() <= e.manaTotal() && e.alcanzanColores(v.pips) && ledDescarta(v) == null) {
                     r = v;
                     l.vida = d.vidaPaga;
                     r.nota("Pagas " + d.vidaPaga + " de vida en vez de " + d.vidaAhorra + " de maná (los símbolos pirexianos).");
@@ -682,7 +682,7 @@ public class MotorCombos {
         vistas.add(mejor.usa);
         for (Ruta r : listas) {
             if (l.otras.size() >= 3) break;
-            if (r == mejor || r.pide() > e.manaTotal() || !e.alcanzanColores(r.pips) || vistas.contains(r.usa) || r.pasos.isEmpty()) continue;
+            if (r == mejor || r.pide() > e.manaTotal() || !e.alcanzanColores(r.pips) || ledDescarta(r) != null || vistas.contains(r.usa) || r.pasos.isEmpty()) continue;
             vistas.add(r.usa);
             l.otras.add("Pide " + r.pide() + ": " + String.join(" → ", r.pasos));
         }
@@ -759,13 +759,32 @@ public class MotorCombos {
         l.pasos.addAll(pasos);
     }
 
+    /**
+     * Si la ruta necesita el maná de Lion's Eye Diamond (descarta la mano), la carta de la mano que lanza después, o null
+     * si no hay problema. Lo que lanza en el primer paso sí vale (se lanza antes de romperlo, o con el LED en respuesta).
+     */
+    private String ledDescarta(Ruta r) {
+        if (e.manaConNota <= 0 || r.pide() <= e.manaTotal() - e.manaConNota) return null;
+        String primero = r.pasos.isEmpty() ? "" : r.pasos.get(0);
+        for (String n : r.usa) {
+            if (e.enMano(n) == null || r.usa.contains("desc:" + n) || e.rapidasMano.contains(n)) continue;
+            if (primero.startsWith("Lanza " + corto(n))) continue;
+            return corto(n);
+        }
+        return null;
+    }
+
     private void terminar(Linea l, Ruta r, List<String> bucle) {
         l.coste = r.pide();
         l.pasos.addAll(r.pasos);
         l.pasos.addAll(bucle);
         l.notas.addAll(r.notas);
-        l.abierta = l.coste <= e.manaTotal() && e.alcanzanColores(r.pips);
-        if (l.coste > e.manaTotal()) {
+        String led = ledDescarta(r);
+        l.abierta = l.coste <= e.manaTotal() && e.alcanzanColores(r.pips) && led == null;
+        if (led != null && l.coste <= e.manaTotal()) {
+            l.falta = "solo alcanza con el maná de " + (e.notasManaCartas.isEmpty() ? "Lion's Eye Diamond" : String.join(", ", e.notasManaCartas)) + ", y al usarlo descartas " + led
+                    + ", que la ruta lanza después (sin eso tienes ~" + (e.manaTotal() - e.manaConNota) + ", pide " + l.coste + ")";
+        } else if (l.coste > e.manaTotal()) {
             l.falta = "te faltan " + (l.coste - e.manaTotal()) + " de maná (pide " + l.coste + ", tienes ~" + e.manaTotal() + ")";
         } else if (!l.abierta) {
             l.falta = "no te dan los colores: la ruta pide " + simbolos(r.pips) + " y puedes sacar " + e.resumenColores();
