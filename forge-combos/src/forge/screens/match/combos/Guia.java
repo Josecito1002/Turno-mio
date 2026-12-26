@@ -21,6 +21,8 @@ public class Guia {
     public final Map<String, Especial> especiales = new HashMap<>();
     public final Map<String, Mana> mana = new HashMap<>();
     public final List<LineaDef> lineas = new ArrayList<>();
+    public static class Copia { public String carta; public int coste; public boolean legendarias; }
+    public final List<Copia> copias = new ArrayList<>(); // lo que copia criaturas con habilidad al entrar (Kiki-Jiki, Jolly)
     public final java.util.Map<String, String> turnoExtra = new java.util.LinkedHashMap<>(); // carta → coste (RR, 1RW)
     public final List<GanarDef> formasGanar = new ArrayList<>();
     /** Problemas encontrados al leer (claves desconocidas, números mal escritos...). */
@@ -151,6 +153,19 @@ public class Guia {
                     case "guia": case "guía": g.nombre = valor; break;
                     case "comandante": g.comandante = valor; break;
                     case "ganar": g.ganar = valor; break;
+                    case "copia":
+                        // Kiki-Jiki, Mirror Breaker = 0; The Jolly Balloon Man = 1 legendarias: copian criaturas tuyas del campo
+                        for (String p : valor.split(";")) {
+                            String[] kv = p.split("=");
+                            if (kv.length != 2) continue;
+                            String[] w = kv[1].trim().split("\\s+");
+                            Copia c = new Copia();
+                            c.carta = kv[0].trim();
+                            try { c.coste = Integer.parseInt(w[0]); } catch (NumberFormatException ex) { g.avisos.add("línea " + n + ": coste de copia no válido"); }
+                            c.legendarias = w.length > 1 && w[1].toLowerCase().startsWith("legendaria");
+                            g.copias.add(c);
+                        }
+                        break;
                     case "turno-extra":
                         // Final Fortune = RR; Chance for Glory = 1RW: hechizos que dan un turno extra
                         for (String p : valor.split(";")) {

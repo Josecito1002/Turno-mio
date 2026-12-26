@@ -204,7 +204,12 @@ public class PruebaMotor {
         ConsejoMulligan k3 = ConsejoMulligan.evaluar(m3, guia);
         System.out.println("=== Mulligan, LED + rituales sin rojo: " + k3.corto);
         if (k3.primerTurno == 1) { System.out.println("  FALLO: no debería decir turno 1"); fallos++; }
-        // Karmic Guide devuelve del cementerio: Felidar (en el campo o en el cementerio) y Kiki-Jiki
+        // Jolly copia a Pia (ya en el campo): la copia busca Food Chain
+        caso("Jolly copia a Pia por Food Chain", estado(4, new String[] {"Silence"}, new String[] {"The Jolly Balloon Man", "Pia, Aether Ascetic", "Squee, the Immortal"}, nada),
+                "Food Chain + Squee");
+        caso("Sin Jolly, Pia en el campo no vuelve a buscar", estado(4, new String[] {"Silence"}, new String[] {"Pia, Aether Ascetic", "Squee, the Immortal"}, nada),
+                "!Food Chain + Squee");
+                // Karmic Guide devuelve del cementerio: Felidar (en el campo o en el cementerio) y Kiki-Jiki
         caso("Felidar en el campo, Karmic en mano, Altar", estado(5, new String[] {"Karmic Guide", "Silence"}, new String[] {"Felidar Guardian", "Ashnod's Altar"}, nada),
                 "Karmic Guide devuelve a Felidar (Ashnod's Altar)");
         caso("Felidar en el cementerio, Karmic en mano, Altar", estado(5, new String[] {"Karmic Guide", "Silence"}, new String[] {"Ashnod's Altar"}, new String[] {"Felidar Guardian"}),

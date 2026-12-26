@@ -377,6 +377,16 @@ public class MotorCombos {
                     if (prof > 1) {
                         for (Ruta r : alCampo(t.carta, prof - 1, true, veto2)) bases.add(r.paso(coste, null));
                     }
+                    // ya en el campo: Kiki-Jiki o Jolly hacen una copia que vuelve a buscar
+                    Carta yaEsta = e.enCampo(t.carta);
+                    if (yaEsta != null && !veto2.contains(t.carta)) {
+                        for (Guia.Copia cp : g.copias) {
+                            Carta k = e.enCampo(cp.carta);
+                            if (k == null || k.girada || veto2.contains(cp.carta) || cp.carta.equals(t.carta) || yaEsta.legendaria && !cp.legendarias) continue;
+                            bases.add(new Ruta(coste + cp.coste, "Gira a " + corto(cp.carta) + (cp.coste > 0 ? " (paga " + cp.coste + ")" : "")
+                                    + " para hacer una copia de " + corto(t.carta) + ", que entra y busca", cp.carta));
+                        }
+                    }
                     break;
                 case "muere":
                     if (prof > 1) bases.addAll(muere(t.carta, prof, veto2));

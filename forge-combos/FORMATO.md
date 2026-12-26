@@ -143,3 +143,7 @@ tocarlo ves primero las formas de ganar que te quedan.
   que dejó la ruta, como Pia) y se relanza desde la zona de mando con ese X, impuesto incluido.
 - Para sacrificar (Eldritch Evolution, Pod, Vivien) ahora también sirven criaturas de la mano que no sean piezas y el
   comandante lanzado con X=0.
+- Cabecera `copia: Kiki-Jiki, Mirror Breaker = 0; The Jolly Balloon Man = 1 legendarias`: si un tutor que busca al entrar
+  (Imperial Recruiter, Formidable Speaker, Ranger-Captain, Pia) ya está en el campo, esa carta hace una copia que vuelve a
+  buscar (el número es lo que cuesta; `legendarias` si también copia legendarias).
+- `mano: cradle-1` (Crop Rotation): trae Gaea's Cradle de la biblioteca; da una G por criatura, menos el coste.

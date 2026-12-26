@@ -2,6 +2,7 @@
 # Las líneas que empiezan con # son comentarios. Los bloques empiezan con [tipo] Nombre.
 # Los nombres de carta van en inglés, tal como los muestra Forge. Lee FORMATO.md para todos los campos.
 
+copia: Kiki-Jiki, Mirror Breaker = 0; The Jolly Balloon Man = 1 legendarias
 turno-extra: Final Fortune = RR; Chance for Glory = 1RW
 guia: Rocco cEDH (Chain-Linked Cafeteria, con Pia y Phyrexian Dreadnought)
 comandante: Rocco, Cabaretti Caterer
@@ -268,6 +269,12 @@ mano: 1
 [mana] Rite of Flame
 color: R
 mano: 1
+[mana] Open the Omenpaths
+color: WUBRG
+mano: 1
+[mana] Crop Rotation
+color: G
+mano: cradle-1
 [mana] Seething Song
 color: R
 mano: 2
