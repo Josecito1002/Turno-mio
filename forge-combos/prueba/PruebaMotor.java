@@ -184,6 +184,12 @@ public class PruebaMotor {
         Estado lq = estado(7, new String[] {"Ashnod's Altar", "Pia, Aether Ascetic", "Treasonous Ogre", "Jeska's Will"}, new String[] {"Delighted Halfling", "Stomping Ground", "Lazotep Quarry", "Lotus Petal"}, nada);
         caso("Lazotep Quarry no da maná y sacrifica a la vez", lq, "!Vivien on the Hunt (Arena Rector)");
 
+        // Pia busca Food Chain y Food Chain paga a Rocco desde la zona de mando exiliando a Pia y al Halfling (más 1 de color)
+        Estado pf = estado(8, new String[] {"Ashnod's Altar", "Pia, Aether Ascetic", "Treasonous Ogre", "Jeska's Will"}, new String[] {"Delighted Halfling", "Stomping Ground", "Lazotep Quarry", "Lotus Petal"}, nada);
+        caso("Pia + Food Chain paga a Rocco desde el mando, 8 de maná", pf, "Food Chain + Squee");
+        Estado pf2 = estado(6, new String[] {"Ashnod's Altar", "Pia, Aether Ascetic", "Treasonous Ogre", "Jeska's Will"}, new String[] {"Delighted Halfling", "Stomping Ground", "Lazotep Quarry", "Lotus Petal"}, nada);
+        caso("Lo mismo con 6: falta el color que Food Chain no da", pf2, "!Food Chain + Squee");
+
         // consejo de mulligan
         Estado m1 = estado(0, new String[] {"Forest", "Temple Garden", "Plains", "Birds of Paradise", "Pia, Aether Ascetic", "Squee, the Immortal", "Sol Ring"}, nada, nada);
         ConsejoMulligan k1 = ConsejoMulligan.evaluar(m1, guia);

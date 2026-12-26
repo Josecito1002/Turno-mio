@@ -793,8 +793,73 @@ public class MotorCombos {
             } else {
                 r.pasos.set(i, "Lanza a " + cc + desde + " (" + e.datos(carta).vm + ")");
             }
-            break;
+            return;
         }
+        comandanteConFoodChain(r);
+    }
+
+    /**
+     * Food Chain ya en el campo y la ruta lanza al comandante desde la zona de mando (Rocco X=3 por Squee): págalo
+     * exiliando criaturas que la ruta dejó en el campo (Pia) o que ya tenías, de la más cara a la más barata.
+     */
+    private void comandanteConFoodChain(Ruta r) {
+        Carta cmd = e.datos(g.comandante);
+        if (cmd == null || e.enMando(g.comandante) == null) return;
+        String pref = "Lanza a " + corto(g.comandante) + " con X=";
+        int i = -1;
+        int pide = 0;
+        int fc = -1;
+        for (int j = 0; j < r.pasos.size(); j++) {
+            String p = r.pasos.get(j);
+            if (fc < 0 && p.contains("Food Chain") && (p.startsWith("Lanza Food Chain") || p.contains("pon Food Chain"))) fc = j;
+            if (fc >= 0 && j > fc && p.startsWith(pref)) {
+                java.util.regex.Matcher mt = java.util.regex.Pattern.compile("\\((\\d+) de maná\\)").matcher(p);
+                if (mt.find()) { i = j; pide = Integer.parseInt(mt.group(1)); }
+                break;
+            }
+        }
+        if (i < 0 && e.enCampo("Food Chain") != null) {
+            for (int j = 0; j < r.pasos.size(); j++) {
+                String p = r.pasos.get(j);
+                if (!p.startsWith(pref)) continue;
+                java.util.regex.Matcher mt = java.util.regex.Pattern.compile("\\((\\d+) de maná\\)").matcher(p);
+                if (mt.find()) { i = j; pide = Integer.parseInt(mt.group(1)); }
+                break;
+            }
+        }
+        if (i < 0) return;
+        pide += e.impuesto;
+        List<Carta> cand = new ArrayList<>();
+        for (String n : r.usa) {
+            Carta c = e.datos(n);
+            if (c == null || !c.criatura || n.equals(g.comandante) || r.usa.contains("fc:" + n) || piezasLinea.contains(n)) continue;
+            Guia.Tutor t = g.tutor(n);
+            if ((t != null && t.fuente.equals("entra")) || e.enCampo(n) != null) cand.add(c);
+        }
+        for (Carta c : e.campo) if (c.criatura && !r.usa.contains(c.nombre) && !piezasLinea.contains(c.nombre) && !muereBusca(c.nombre) && !cand.contains(c)) cand.add(c);
+        cand.sort(Comparator.comparingInt((Carta c) -> c.daManaCriatura ? 1 : 0).thenComparingInt(c -> -c.vm));
+        int pool = 0;
+        List<String> ex = new ArrayList<>();
+        String cp = cmd.pips;
+        for (Carta c : cand) {
+            if (pool >= pide && ex.size() >= cp.length()) break;
+            pool += c.vm + 1;
+            ex.add(c.nombre);
+        }
+        if (ex.isEmpty()) return;
+        // cada exilio paga un color de Rocco; los que falten se pagan con maná normal
+        int sinColor = Math.max(0, cp.length() - ex.size());
+        int ahorro = Math.min(pool, pide - sinColor);
+        String pagados = cp.substring(0, Math.min(cp.length(), ex.size()));
+        for (char ch : pagados.toCharArray()) {
+            int k = r.pips.indexOf(ch);
+            if (k >= 0) r.pips = r.pips.substring(0, k) + r.pips.substring(k + 1);
+        }
+        r.pasos.add(i, "Exilia a " + String.join(", ", corto(ex)) + " con Food Chain (" + pool + " de maná para criaturas) para pagar a "
+                + corto(g.comandante) + " (cada exilio da un solo color)");
+        r.coste -= ahorro;
+        r.pico = Math.max(r.coste, r.pico - ahorro);
+        for (String n : ex) { r.usa.add(n); r.usa.add("fc:" + n); }
     }
 
     static String simbolos(String pips) {
