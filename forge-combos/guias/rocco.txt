@@ -253,7 +253,7 @@ color: R
 mano: 2
 [mana] _____ Goblin
 color: R
-mano: 2
+mano: sticker-3
 [mana] Chrome Mox
 mano: 1
 [mana] Jeska's Will

@@ -342,10 +342,25 @@ public final class EntrenadorCombos {
     }
 
     private static int vida; // la tuya, para Treasonous Ogre
+    private static int vocalesSticker = 4;
+
+    /** El sticker de nombre con más vocales distintas entre tus hojas de esta partida (4 si no se puede leer). */
+    private static int vocalesSticker(final Player p) {
+        int mejor = -1;
+        try {
+            for (forge.game.card.sticker.Sticker s : forge.game.card.sticker.StickerSheet.getAvailableStickers(p)) {
+                if (s.getKind() == forge.game.card.sticker.StickerKind.NAME) mejor = Math.max(mejor, s.getUniqueVowelCount());
+            }
+        } catch (RuntimeException ex) {
+            return 4;
+        }
+        return mejor < 0 ? 4 : mejor;
+    }
 
     private static int valor(String v, int criaturas, int colores, int manoRival, int defecto) {
         if (v == null) return defecto;
         switch (v) {
+            case "sticker-3": return Math.max(0, vocalesSticker - 3); // _____ Goblin: cuesta 3, da una R por vocal
             case "vida-3": return Math.max(0, (vida - 1) / 3); // 3 de vida por maná, sin quedarte en 0
             case "criaturas": return criaturas;
             case "colores": return Math.max(1, colores);
@@ -372,6 +387,8 @@ public final class EntrenadorCombos {
         e.fasePrincipal = proximo || (ph.getPhase() != null && ph.getPhase().isMain());
         e.vida = p.getLife();
         vida = e.vida;
+        vocalesSticker = vocalesSticker(p);
+        e.vocalesSticker = vocalesSticker;
 
         int criaturas = 0;
         int mascara = 0;

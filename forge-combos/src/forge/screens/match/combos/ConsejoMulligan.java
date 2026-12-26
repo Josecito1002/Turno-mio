@@ -195,13 +195,21 @@ public class ConsejoMulligan {
         for (Carta c : mano) {
             Guia.Mana m = datos(c);
             if (m == null || m.mano == null || m.nota != null) continue;
+            if (m.mano.trim().equals("sticker-3")) { rapidas.add(c); continue; }
             try { if (Integer.parseInt(m.mano.trim()) > 0) rapidas.add(c); } catch (NumberFormatException ex) { /* mano-rival-3 y otros */ }
         }
         rapidas.sort(Comparator.comparingInt((Carta c) -> esHechizo(c) ? 1 : 0)); // primero lo gratis
         for (Carta c : rapidas) {
             Guia.Mana m = datos(c);
-            int r = Integer.parseInt(m.mano.trim());
             String col = m.color != null && !m.color.isEmpty() ? m.color : "WUBRG";
+            if (m.mano.trim().equals("sticker-3")) {
+                // _____ Goblin: se paga entero y da una R por vocal del sticker
+                if (!pagar(u, c.pips, c.vm)) continue;
+                for (int i = 0; i < base.vocalesSticker; i++) u.add(col);
+                e.rapidasMano.add(c.nombre);
+                continue;
+            }
+            int r = Integer.parseInt(m.mano.trim());
             if (esHechizo(c)) {
                 if (!pagar(u, c.pips, c.vm)) continue;
                 r += c.vm;

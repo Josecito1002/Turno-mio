@@ -19,6 +19,7 @@ public class Estado {
     /** Maná del campo que tiene un precio (como Lion's Eye Diamond) y su aviso. */
     public int manaConNota;
     public final List<String> notasMana = new ArrayList<>();
+    public int vocalesSticker = 4;   // _____ Goblin: vocales distintas del mejor sticker de nombre que tienes a mano
     public final List<String> notasManaCartas = new ArrayList<>(); // las cartas de ese maná (Lion's Eye Diamond)
     public int vida = 40;
     public int impuesto;     // impuesto de comandante actual de Rocco
@@ -85,6 +86,7 @@ public class Estado {
                 .append(") · colores ").append(coloresEnCampo).append(" · impuesto ").append(impuesto)
                 .append(miTurno ? " · tu turno" : " · turno rival").append(fasePrincipal ? ", fase principal" : "").append('\n');
         if (!unidades.isEmpty()) sb.append("Colores que puedes sacar: ").append(resumenColores()).append('\n');
+        sb.append("Mejor sticker de nombre: ").append(vocalesSticker).append(" vocales\n");
         sb.append("Mano: ").append(nombres(mano, false)).append('\n');
         sb.append("Campo: ").append(nombres(campo, true)).append('\n');
         sb.append("Cementerio: ").append(nombres(cementerio, false)).append('\n');
