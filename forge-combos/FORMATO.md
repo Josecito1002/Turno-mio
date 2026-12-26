@@ -131,3 +131,15 @@ nota: ...
 
 Cuando una línea abierta tiene todas sus piezas en el campo y no pide maná, el botón se pone dorado ("¡Combo!") y al
 tocarlo ves primero las formas de ganar que te quedan.
+
+## Añadidos (diciembre 2026, 2)
+
+- Cabecera `turno-extra: Final Fortune = RR; Chance for Glory = 1RW`: si una línea solo se abre en tu próximo turno y
+  tienes uno de esos en la mano con maná para lanzarlo, el entrenador te dice que la puedes hacer ya en el turno extra.
+- Tutor `desde: cementerio` (o `biblioteca, cementerio`): de dónde saca la carta. Karmic Guide devuelve criaturas del
+  cementerio; Finale of Devastation busca en los dos sitios. Sin `desde`, solo biblioteca.
+- Requisitos de línea `en-cementerio:Carta` y `en-campo-o-cementerio:Carta`.
+- Requisito `relanzar-comandante: X`: la ruta deja al comandante en el campo y Food Chain; se exilia al comandante (y lo
+  que dejó la ruta, como Pia) y se relanza desde la zona de mando con ese X, impuesto incluido.
+- Para sacrificar (Eldritch Evolution, Pod, Vivien) ahora también sirven criaturas de la mano que no sean piezas y el
+  comandante lanzado con X=0.

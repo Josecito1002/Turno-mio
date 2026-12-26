@@ -2,6 +2,7 @@
 # Las líneas que empiezan con # son comentarios. Los bloques empiezan con [tipo] Nombre.
 # Los nombres de carta van en inglés, tal como los muestra Forge. Lee FORMATO.md para todos los campos.
 
+turno-extra: Final Fortune = RR; Chance for Glory = 1RW
 guia: Rocco cEDH (Chain-Linked Cafeteria, con Pia y Phyrexian Dreadnought)
 comandante: Rocco, Cabaretti Caterer
 ganar: Gana: mira abajo las formas de ganar con esto (combate, Minsc & Boo, Shaman...).
@@ -24,6 +25,7 @@ fuente: mano
 busca: criatura
 a: campo
 coste: X+2
+desde: biblioteca, cementerio
 paso: Lanza Finale of Devastation con X={x} ({coste}) y pon a {carta} en el campo
 
 [tutor] Nature's Rhythm
@@ -90,6 +92,13 @@ busca: encantamiento
 a: mano
 descarta: si
 paso: Pia entra: descarta {desc} y busca {carta}
+
+[tutor] Karmic Guide
+fuente: entra
+busca: criatura
+a: campo
+desde: cementerio
+paso: Karmic Guide entra: devuelve a {carta} de tu cementerio al campo
 
 [tutor] Academy Rector
 fuente: muere
@@ -351,6 +360,37 @@ paso: Lanza (o pon) a Felidar Guardian con Karmic Guide en el campo; su habilida
 paso: Con la habilidad en la pila, sacrifica a Felidar con Ashnod's Altar (2 de maná).
 paso: Karmic parpadea, vuelve y devuelve a Felidar del cementerio; Felidar parpadea a Karmic otra vez. Repite.
 paso: Usa el maná incoloro para Rocco con X enorme y busca a Kiki-Jiki y Bell-Ringer/Felidar.
+paso: {ganar}
+
+[linea] Karmic Guide devuelve a Felidar (Ashnod's Altar)
+resumen: Felidar ya está en el campo o en el cementerio: Karmic la devuelve y empieza el bucle.
+da: mana-incoloro
+piezas: Ashnod's Altar
+requiere: en-campo-o-cementerio:Felidar Guardian; entra:Karmic Guide
+paso: Si Felidar está en el campo, sacrifícala con Ashnod's Altar primero (2 de maná).
+paso: Karmic Guide entra y devuelve a Felidar; Felidar parpadea a Karmic, que vuelve y la devuelve otra vez si la sacrificas.
+paso: Sacrifica a Felidar con el Altar con la habilidad de Karmic en la pila. Repite: maná incoloro infinito.
+paso: Usa el maná incoloro para Rocco con X enorme y busca a Kiki-Jiki y Bell-Ringer/Felidar.
+paso: {ganar}
+
+[linea] Karmic Guide devuelve a Kiki-Jiki (Ashnod's Altar)
+resumen: Kiki-Jiki en el cementerio: Karmic lo devuelve y Kiki copia a Karmic sin parar.
+da: mana-incoloro, fichas-prisa
+piezas: Ashnod's Altar
+requiere: en-cementerio:Kiki-Jiki, Mirror Breaker; entra:Karmic Guide
+paso: Karmic Guide entra y devuelve a Kiki-Jiki (tiene prisa).
+paso: Gira a Kiki-Jiki copiando a Karmic Guide y, con la habilidad en la pila, sacrifica a Kiki-Jiki con Ashnod's Altar.
+paso: La copia de Karmic devuelve a Kiki-Jiki; sacrifica la copia (2 de maná) y repite.
+paso: {ganar}
+
+[linea] Food Chain relanza a Rocco (busca a Squee)
+resumen: Rocco consigue Food Chain (Pia o una Rectora), lo exilias, vuelve a la zona de mando y lo relanzas para buscar a Squee.
+da: mana-criaturas, fichas-prisa
+piezas: Food Chain
+requiere: en-biblioteca:Squee, the Immortal; relanzar-comandante:3
+paso: Rocco con X=3 pone a Squee en el campo.
+paso: Exilia a Squee con Food Chain (RRRR) y relánzalo desde el exilio: maná infinito para criaturas.
+paso: Relanza a Rocco las veces que quieras: busca protección y luego a Kiki-Jiki y a Village Bell-Ringer o Felidar Guardian.
 paso: {ganar}
 
 [linea] Kiki-Jiki + Karmic Guide + Ashnod's Altar

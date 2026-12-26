@@ -248,6 +248,22 @@ public class MotorCombos {
             if (exacto ? c.vm != valor : c.vm < valor) continue;
             out.add(new Ruta(c.vm, "Lanza " + corto(c.nombre) + " (" + c.vm + "); con su habilidad de entrar en la pila, úsalo de sacrificio", c.nombre).conPips(c.pips));
         }
+        // cualquier otra criatura de la mano que no sea pieza: se lanza y luego se sacrifica
+        for (Carta c : e.mano) {
+            if (!c.criatura || veto.contains(c.nombre) || g.especial(c.nombre).sacrificioDesdeMano || piezasLinea.contains(c.nombre)) continue;
+            if (g.cartas().contains(c.nombre) || g.tutor(c.nombre) != null || c.nombre.equals(g.comandante)) continue;
+            if (exacto ? c.vm != valor : c.vm < valor) continue;
+            out.add(new Ruta(c.vm, "Lanza " + corto(c.nombre) + " (" + c.vm + ") para sacrificarla", c.nombre).conPips(c.pips));
+        }
+        // el comandante con X=0, solo para tener una criatura de su valor
+        Carta cmd = e.datos(g.comandante);
+        Guia.Tutor tc = g.tutor(g.comandante);
+        if (cmd != null && tc != null && !veto.contains(g.comandante) && e.enCampo(g.comandante) == null && (exacto ? cmd.vm == valor : cmd.vm >= valor)) {
+            for (Ruta rc : lanzarComandante(tc, tc.costeBase)) {
+                Ruta x = rc.paso(0, "Lanza a " + corto(g.comandante) + " con X=0 (" + (tc.costeBase + e.impuesto) + " de maná), solo para tener una criatura de " + cmd.vm);
+                if (x != null) out.add(x);
+            }
+        }
         return out;
     }
 
@@ -291,7 +307,8 @@ public class MotorCombos {
         if (es.lanzableDesde.contains("exilio") && e.enExilio(n) != null) {
             out.add(new Ruta(c.vm, "Lanza " + corto(n) + " desde el exilio (" + c.vm + ")", n).conPips(c.pips));
         }
-        if (e.enBiblioteca(n) != null && prof > 0) out.addAll(tutores(n, c, prof, veto));
+        if (e.enBiblioteca(n) != null && prof > 0) out.addAll(tutores(n, c, prof, veto, "biblioteca"));
+        if (e.enCementerio(n) != null && prof > 0) out.addAll(tutores(n, c, prof, veto, "cementerio")); // Karmic Guide, Finale
         out.removeIf(r -> r == null || !libre(r, veto));
         for (Ruta r : out) r.usa.add(n);
         // lo que da al entrar (_____ Goblin, Tinder Wall, Village Bell-Ringer...): se resta después de pagar la ruta
@@ -328,13 +345,13 @@ public class MotorCombos {
         return cn + " entra: te da " + da + " de maná" + col;
     }
 
-    private List<Ruta> tutores(String n, Carta c, int prof, Set<String> veto) {
+    private List<Ruta> tutores(String n, Carta c, int prof, Set<String> veto, String zona) {
         List<Ruta> out = new ArrayList<>();
         int m = c.vm;
         Set<String> veto2 = new HashSet<>(veto);
         veto2.add(n);
         for (Guia.Tutor t : g.tutores) {
-            if (t.carta.equals(n) || veto2.contains(t.carta) || !busca(t, c)) continue;
+            if (t.carta.equals(n) || veto2.contains(t.carta) || !busca(t, c) || !t.desde.contains(zona)) continue;
             int coste = t.costeBase + (t.costeConX ? m : 0);
             String paso = texto(t.paso, "carta", corto(n), "x", String.valueOf(m), "coste", String.valueOf(coste));
             int lanzar = t.a.equals("mano") ? m : 0; // si lo deja en la mano, luego hay que lanzarlo
@@ -595,6 +612,14 @@ public class MotorCombos {
                     if (!alguna) { cerrar(l, "ya no queda en la biblioteca ninguna de: " + o(cartas), pasos); return; }
                     break;
                 }
+                case "en-cementerio":
+                    for (String c : cartas) if (e.enCementerio(c) == null) { cerrar(l, "necesitas a " + corto(c) + " en tu cementerio", pasos); return; }
+                    base.usa.addAll(Arrays.asList(cartas));
+                    break;
+                case "en-campo-o-cementerio":
+                    for (String c : cartas) if (e.enCampo(c) == null && e.enCementerio(c) == null) { cerrar(l, "necesitas a " + corto(c) + " en el campo o en tu cementerio", pasos); return; }
+                    base.usa.addAll(Arrays.asList(cartas));
+                    break;
                 case "no-en-campo":
                     for (String c : cartas) if (e.enCampo(c) != null) { cerrar(l, corto(c) + " ya está en el campo; tiene que entrar de nuevo", pasos); return; }
                     break;
@@ -637,15 +662,31 @@ public class MotorCombos {
         }
         List<Ruta> listas = new ArrayList<>();
         String porQue = null;
+        // la criatura para sacrificar puede salir de varios sitios: se prueban todos (lo que conviene depende del resto)
+        List<Ruta> expandidas = new ArrayList<>();
         for (Ruta c : candidatas) {
+            List<Ruta> vs = new ArrayList<>();
+            vs.add(c);
+            for (String req : posteriores) {
+                if (!req.toLowerCase().startsWith("sacrificio")) continue;
+                int vm = Integer.parseInt(req.substring(req.indexOf(':') + 1).trim());
+                List<Ruta> sig = new ArrayList<>();
+                for (Ruta x : vs) sig.addAll(sacrificios(x, vm));
+                vs = sig;
+                if (vs.isEmpty()) porQue = "necesitas una criatura de " + vm + " para sacrificar";
+            }
+            expandidas.addAll(vs);
+        }
+        for (Ruta c : expandidas) {
             Ruta r = c;
             for (String req : posteriores) {
                 String k = req.contains(":") ? req.substring(0, req.indexOf(':')).trim().toLowerCase() : req.toLowerCase();
                 String v = req.contains(":") ? req.substring(req.indexOf(':') + 1).trim() : "";
                 if (k.equals("sacrificio")) {
-                    int vm = Integer.parseInt(v);
-                    r = sacrificio(r, vm);
-                    if (r == null) { porQue = "necesitas una criatura de " + vm + " para sacrificar"; break; }
+                    continue;
+                } else if (k.equals("relanzar-comandante")) {
+                    r = relanzarComandante(r, Integer.parseInt(v.trim()));
+                    if (r == null) { porQue = "no te queda " + corto(g.comandante) + " en el campo con Food Chain para relanzarlo"; break; }
                 } else if (k.equals("pagar-con-food-chain")) {
                     pagarConFoodChain(r, v);
                 } else if (!l.notas.contains("Requisito que no entiendo: " + req)) {
@@ -733,14 +774,17 @@ public class MotorCombos {
     }
 
     /** Una criatura del valor pedido para sacrificar después: el comandante si queda en el campo, otra del campo, o lanzar al comandante con X=0. */
-    private Ruta sacrificio(Ruta r, int vm) {
+    private List<Ruta> sacrificios(Ruta r, int vm) {
         Carta cmd = e.datos(g.comandante);
-        if (cmd != null && cmd.vm == vm && (r.dejaComandante || e.enCampo(g.comandante) != null && !r.usa.contains(g.comandante))) return r;
+        List<Ruta> out = new ArrayList<>();
+        if (cmd != null && cmd.vm == vm && (r.dejaComandante || e.enCampo(g.comandante) != null && !r.usa.contains(g.comandante))) { out.add(r); return out; }
         Set<String> v = new HashSet<>(r.usa);
-        List<Ruta> fs = forraje(vm, true, v);
-        if (!fs.isEmpty()) return r.mas(fs.get(0));
-        // o traer una criatura de ese valor de la biblioteca (Rocco con X=vm), mejor si da maná al entrar
         List<Ruta> traidas = new ArrayList<>();
+        for (Ruta f : forraje(vm, true, v)) {
+            Ruta x = r.mas(f);
+            if (x != null) traidas.add(x);
+        }
+        // o traer una criatura de ese valor de la biblioteca (Rocco con X=vm), mejor si da maná al entrar
         for (Carta c : e.biblioteca) {
             if (!c.criatura || c.vm != vm || v.contains(c.nombre) || piezasLinea.contains(c.nombre)) continue;
             for (Ruta t : alCampo(c.nombre, 1, true, v)) {
@@ -750,15 +794,12 @@ public class MotorCombos {
                 if (x != null) traidas.add(x);
             }
         }
-        if (!traidas.isEmpty()) { traidas.sort(POR_COSTE); return traidas.get(0); }
-        Guia.Tutor t = g.tutor(g.comandante);
-        if (cmd != null && cmd.vm == vm && t != null && !r.usa.contains(g.comandante)) {
-            for (Ruta rc : lanzarComandante(t, t.costeBase)) {
-                Ruta x = r.mas(rc);
-                if (x != null) return x.paso(0, "Lanza a " + corto(g.comandante) + " con X=0 solo para tener una criatura de " + vm);
-            }
-        }
-        return null;
+        traidas.sort(POR_COSTE);
+        // la más barata ahora y la que más maná deja (lo que da al entrar cuenta para los pasos siguientes)
+        if (!traidas.isEmpty()) out.add(traidas.get(0));
+        traidas.sort(Comparator.comparingInt((Ruta x) -> x.coste).thenComparingInt(Ruta::pide));
+        if (!traidas.isEmpty() && !out.contains(traidas.get(0))) out.add(traidas.get(0));
+        return out;
     }
 
     /**
@@ -802,6 +843,48 @@ public class MotorCombos {
      * Food Chain ya en el campo y la ruta lanza al comandante desde la zona de mando (Rocco X=3 por Squee): págalo
      * exiliando criaturas que la ruta dejó en el campo (Pia) o que ya tenías, de la más cara a la más barata.
      */
+    /**
+     * La ruta deja al comandante en el campo y consigue Food Chain (Rocco → Pia → Food Chain): exilia al comandante y lo
+     * que la ruta dejó en el campo, y relánzalo desde la zona de mando con X (impuesto incluido) para una segunda búsqueda.
+     */
+    private Ruta relanzarComandante(Ruta r, int x) {
+        String cmd = g.comandante;
+        Carta rc = e.datos(cmd);
+        if (rc == null) return null;
+        boolean lanzado = r.usa.contains(cmd) && r.dejaComandante;
+        boolean yaEsta = e.enCampo(cmd) != null && !r.usa.contains(cmd);
+        if (!lanzado && !yaEsta || r.usa.contains("fc:" + cmd)) return null;
+        int impuesto = e.impuesto + (lanzado && e.enMando(cmd) != null ? 2 : 0);
+        int pide = x + rc.vm + impuesto;
+        int pool = rc.vm + 1;
+        List<String> ex = new ArrayList<>();
+        List<Carta> cand = new ArrayList<>();
+        for (String n : r.usa) {
+            Carta c = e.datos(n);
+            if (c == null || !c.criatura || n.equals(cmd) || r.usa.contains("fc:" + n) || piezasLinea.contains(n) || muereBusca(n)) continue;
+            Guia.Tutor t = g.tutor(n);
+            if ((t != null && t.fuente.equals("entra")) || e.enCampo(n) != null) cand.add(c);
+        }
+        for (Carta c : e.campo) if (c.criatura && !c.tierra && !c.nombre.equals(cmd) && !r.usa.contains(c.nombre) && !piezasLinea.contains(c.nombre) && !muereBusca(c.nombre) && !cand.contains(c)) cand.add(c);
+        cand.sort(Comparator.comparingInt((Carta c) -> c.daManaCriatura ? 1 : 0).thenComparingInt(c -> -c.vm));
+        int colores = rc.pips.length();
+        for (Carta c : cand) {
+            if (pool >= pide && ex.size() + 1 >= colores) break;
+            pool += c.vm + 1;
+            ex.add(c.nombre);
+        }
+        int sinColor = Math.max(0, colores - ex.size() - 1);
+        int coste = Math.max(sinColor, pide - pool);
+        String otras = ex.isEmpty() ? "" : " y a " + String.join(", ", corto(ex));
+        Ruta n = r.paso(coste, "Exilia a " + corto(cmd) + otras + " con Food Chain (" + pool + " de maná para criaturas, cada exilio de un solo color) y relanza a "
+                + corto(cmd) + " desde la zona de mando con X=" + x + " (pide " + pide + (impuesto > 0 ? ", con " + impuesto + " de impuesto" : "") + ")"
+                + (coste > 0 ? ": pones " + coste + " de maná normal" : ""));
+        if (n == null) return null;
+        n.usa.add("fc:" + cmd);
+        for (String s : ex) { n.usa.add(s); n.usa.add("fc:" + s); }
+        return n;
+    }
+
     private void comandanteConFoodChain(Ruta r) {
         Carta cmd = e.datos(g.comandante);
         if (cmd == null || e.enMando(g.comandante) == null) return;

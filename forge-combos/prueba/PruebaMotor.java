@@ -204,7 +204,23 @@ public class PruebaMotor {
         ConsejoMulligan k3 = ConsejoMulligan.evaluar(m3, guia);
         System.out.println("=== Mulligan, LED + rituales sin rojo: " + k3.corto);
         if (k3.primerTurno == 1) { System.out.println("  FALLO: no debería decir turno 1"); fallos++; }
-        // una sola tierra (Gemstone Caverns sin suerte: solo C) y Pilgrim, que pide G: mulligan
+        // Karmic Guide devuelve del cementerio: Felidar (en el campo o en el cementerio) y Kiki-Jiki
+        caso("Felidar en el campo, Karmic en mano, Altar", estado(5, new String[] {"Karmic Guide", "Silence"}, new String[] {"Felidar Guardian", "Ashnod's Altar"}, nada),
+                "Karmic Guide devuelve a Felidar (Ashnod's Altar)");
+        caso("Felidar en el cementerio, Karmic en mano, Altar", estado(5, new String[] {"Karmic Guide", "Silence"}, new String[] {"Ashnod's Altar"}, new String[] {"Felidar Guardian"}),
+                "Karmic Guide devuelve a Felidar (Ashnod's Altar)");
+        caso("Kiki-Jiki en el cementerio, Karmic en mano, Altar", estado(5, new String[] {"Karmic Guide"}, new String[] {"Ashnod's Altar"}, new String[] {"Kiki-Jiki, Mirror Breaker"}),
+                "Karmic Guide devuelve a Kiki-Jiki (Ashnod's Altar)");
+        // Eldritch Evolution sacrificando a Rocco con X=0: 3 + 3
+        caso("Evolution sacrifica a Rocco (X=0) por Kiki-Jiki", estado(6, new String[] {"Eldritch Evolution", "Silence"}, new String[] {"Village Bell-Ringer"}, nada),
+                "Kiki-Jiki + Village Bell-Ringer");
+        // Finale también busca en el cementerio
+        caso("Finale X=4 trae a Felidar del cementerio", estado(6, new String[] {"Finale of Devastation"}, new String[] {"Kiki-Jiki, Mirror Breaker"}, new String[] {"Felidar Guardian"}),
+                "Kiki-Jiki + Felidar Guardian");
+        // Rocco → Pia → Food Chain → exiliar a Rocco y Pia → Rocco otra vez → Squee: 6 + 3 + 1
+        caso("Rocco dos veces con Food Chain, 10", estado(10, new String[] {"Silence"}, nada, nada), "Food Chain relanza a Rocco (busca a Squee)");
+        caso("Rocco dos veces con Food Chain, 9", estado(9, new String[] {"Silence"}, nada, nada), "!Food Chain relanza a Rocco (busca a Squee)");
+                // una sola tierra (Gemstone Caverns sin suerte: solo C) y Pilgrim, que pide G: mulligan
         Estado m4 = estado(0, new String[] {"Nature's Rhythm", "Imperial Recruiter", "Gemstone Caverns", "Silence", "Avacyn's Pilgrim", "Treasonous Ogre", "Vivien on the Hunt"}, nada, nada);
         ConsejoMulligan k4 = ConsejoMulligan.evaluar(m4, guia);
         System.out.println("=== Mulligan, una tierra incolora + Pilgrim: " + k4.corto);

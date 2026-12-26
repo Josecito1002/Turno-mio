@@ -17,6 +17,7 @@ public class Linea {
     public final List<String> otras = new ArrayList<>(); // otras formas de armarla, en una línea cada una
     public boolean proximoTurno;     // cerrada ahora, pero se abre en tu próximo turno con las mismas cartas
     public int costeProximo;
+    public String turnoExtra;        // hechizo de la mano que te da ese próximo turno ahora mismo (Final Fortune)
     public boolean armada;           // ya está armada: todas las piezas en el campo y no pide maná
     public final List<String> ganar = new ArrayList<>(); // formas de ganar que te deja, cada una ya con sus pasos
 
@@ -48,6 +49,8 @@ public class Linea {
                 sb.append("No está abierta: ").append(falta).append("\n\n");
                 if (proximoTurno) sb.append("En tu próximo turno sí: al enderezar todo y bajar la tierra del turno tendrás lo que pide (")
                         .append(costeProximo).append(" de maná). Guarda las piezas.\n\n");
+                if (proximoTurno && turnoExtra != null) sb.append("O ya mismo: lanza ").append(turnoExtra)
+                        .append(" y hazla en el turno extra (pierdes al final de ese turno, así que tiene que ganar ahí).\n\n");
             }
             int i = 1;
             for (String p : pasos) sb.append(i++).append(". ").append(p).append("\n");

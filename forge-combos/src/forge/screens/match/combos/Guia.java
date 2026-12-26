@@ -21,6 +21,7 @@ public class Guia {
     public final Map<String, Especial> especiales = new HashMap<>();
     public final Map<String, Mana> mana = new HashMap<>();
     public final List<LineaDef> lineas = new ArrayList<>();
+    public final java.util.Map<String, String> turnoExtra = new java.util.LinkedHashMap<>(); // carta → coste (RR, 1RW)
     public final List<GanarDef> formasGanar = new ArrayList<>();
     /** Problemas encontrados al leer (claves desconocidas, números mal escritos...). */
     public final List<String> avisos = new ArrayList<>();
@@ -34,6 +35,7 @@ public class Guia {
         public String sacrificaOp; // ">=" o "=" (null: no sacrifica)
         public int sacrificaDesplaz;
         public String reinicioCarta, reinicioPaso;
+        public String desde = "biblioteca"; // de dónde saca la carta: biblioteca, cementerio o las dos
     }
 
     public static class Matar {
@@ -149,6 +151,13 @@ public class Guia {
                     case "guia": case "guía": g.nombre = valor; break;
                     case "comandante": g.comandante = valor; break;
                     case "ganar": g.ganar = valor; break;
+                    case "turno-extra":
+                        // Final Fortune = RR; Chance for Glory = 1RW: hechizos que dan un turno extra
+                        for (String p : valor.split(";")) {
+                            String[] kv = p.split("=");
+                            if (kv.length == 2) g.turnoExtra.put(kv[0].trim(), kv[1].trim().toUpperCase());
+                        }
+                        break;
                     default: g.avisos.add("línea " + n + ": clave desconocida \"" + clave + "\"");
                 }
                 continue;
@@ -167,6 +176,7 @@ public class Guia {
                 case "paso": t.paso = v; return true;
                 case "nota": t.nota = v; return true;
                 case "descarta": t.descarta = si(v); return true;
+                case "desde": t.desde = v.toLowerCase(); return true;
                 case "busca":
                     for (String p : v.toLowerCase().split("\\s+")) {
                         if (p.equals("verde")) t.verde = true;

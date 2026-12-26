@@ -112,6 +112,19 @@ public final class EntrenadorCombos {
         }
     }
 
+    /** Final Fortune o Chance for Glory en la mano, y maná para lanzarlas: la línea del próximo turno se puede hacer ya. */
+    static void turnoExtra(final Estado e, final Guia g, final List<Linea> ls) {
+        for (java.util.Map.Entry<String, String> t : g.turnoExtra.entrySet()) {
+            if (e.enMano(t.getKey()) == null) continue;
+            String coste = t.getValue();
+            String pips = coste.replaceAll("[0-9]", "");
+            int total = pips.length();
+            for (char ch : coste.toCharArray()) if (Character.isDigit(ch)) total += ch - '0';
+            if (e.manaTotal() < total || !e.alcanzanColores(pips)) continue;
+            for (Linea l : ls) if (l.proximoTurno && l.turnoExtra == null) l.turnoExtra = t.getKey() + " (" + coste + ")";
+        }
+    }
+
     /** Líneas que no puedes hacer ahora pero sí en tu próximo turno. */
     public static int proximas() {
         int n = 0;
@@ -253,6 +266,7 @@ public final class EntrenadorCombos {
             final Estado e = foto(game, yo, g);
             lineas = new MotorCombos(e, g).analizar();
             marcarProximoTurno(game, yo, g, lineas);
+            turnoExtra(e, g, lineas);
             GameStage etapa = game.getAge();
             consejo = etapa == GameStage.Mulligan || etapa == GameStage.BeforeMulligan ? ConsejoMulligan.evaluar(e, g) : null;
             ultimaFoto = e;
