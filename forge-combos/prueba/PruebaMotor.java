@@ -276,6 +276,25 @@ public class PruebaMotor {
             }
         }
 
+        // Tablero de Jose (LED): Esper Sentinel en la mano se lanza primero y se exilia con Food Chain para Rocco; el LED se rompe al pagar
+        Estado lj = estado(8, new String[] {"Food Chain", "Felidar Guardian", "Silence", "Esper Sentinel"}, new String[] {"Mana Vault", "Sacred Foundry", "Lion's Eye Diamond"}, nada);
+        lj.unidades.clear(); lj.origen.clear();
+        for (int q = 0; q < 3; q++) { lj.unidades.add("C"); lj.origen("Mana Vault"); }
+        lj.unidades.add("RW"); lj.origen("Sacred Foundry");
+        lj.unidades.add("GW"); lj.origen("Savannah");
+        for (int q = 0; q < 3; q++) { lj.unidades.add("=aWUBRG"); lj.origen("Lion's Eye Diamond"); }
+        lj.manaCampo = 8; lj.manaMano = 0; lj.manaConNota = 3; lj.notasManaCartas.add("Lion's Eye Diamond");
+        for (Linea l : new MotorCombos(lj, guia).analizar()) {
+            if (!l.titulo.equals("Food Chain + Squee")) continue;
+            Pago.planear(lj, l);
+            String tx = l.texto(lj.manaTotal());
+            System.out.println("=== Food Chain + Squee con Esper Sentinel en la mano y LED: " + (l.abierta ? "abierta" : "cerrada"));
+            if (!l.abierta || !tx.contains("Lanza Esper Sentinel") || !tx.contains("Rompe Lion's Eye Diamond") || l.pago.contains("")
+                    && l.pago.get(l.pasos.indexOf(l.pasos.stream().filter(x -> x.startsWith("Lanza a Rocco")).findFirst().orElse(""))).isEmpty()) {
+                System.out.println("  FALLO:\n" + tx); fallos++;
+            }
+        }
+
         System.out.println(fallos == 0 ? "\nTODO BIEN" : "\nFALLOS: " + fallos);
         if (fallos > 0) System.exit(1);
     }

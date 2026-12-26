@@ -996,6 +996,16 @@ public class MotorCombos {
             pool += c.vm + 1;
             ex.add(c.nombre);
         }
+        // si falta, una criatura barata de la mano: la lanzas antes (cuesta su maná) y al exiliarla da uno más
+        List<Carta> deMano = new ArrayList<>();
+        for (Carta c : e.mano) {
+            if (pool >= pide && ex.size() >= cp.length()) break;
+            if (!c.criatura || c.tierra || c.nombre.equals(g.comandante) || r.usa.contains(c.nombre) || piezasLinea.contains(c.nombre) || muereBusca(c.nombre) || g.tutor(c.nombre) != null) continue;
+            if (c.vm > 3 || ex.contains(c.nombre)) continue;
+            deMano.add(c);
+            pool += c.vm + 1;
+            ex.add(c.nombre);
+        }
         if (ex.isEmpty()) return;
         // cada exilio paga un color de Rocco; los que falten se pagan con maná normal
         int sinColor = Math.max(0, cp.length() - ex.size());
@@ -1006,11 +1016,7 @@ public class MotorCombos {
             if (k >= 0) r.pips = r.pips.substring(0, k) + r.pips.substring(k + 1);
         }
         if (r.costePaso.size() == r.pasos.size()) {
-            if (i < r.pipsPaso.size()) {
-                String pp = r.pipsPaso.get(i);
-                for (char ch : pagados.toCharArray()) { int k = pp.indexOf(ch); if (k >= 0) pp = pp.substring(0, k) + pp.substring(k + 1); }
-                r.pipsPaso.set(i, pp);
-            }
+            // el plan de pago (Pago) conserva los colores de Rocco: el maná de Food Chain los puede pagar
             r.costePaso.add(i, -ahorro);
             r.pipsPaso.add(i, "");
         }
@@ -1018,6 +1024,16 @@ public class MotorCombos {
                 + corto(g.comandante) + " (cada exilio da un solo color)");
         r.coste -= ahorro;
         r.pico = Math.max(r.coste, r.pico - ahorro);
+        // las de la mano se lanzan al principio, antes de romper Lion's Eye Diamond
+        for (int j = deMano.size() - 1; j >= 0; j--) {
+            Carta c = deMano.get(j);
+            boolean conPasos = r.costePaso.size() == r.pasos.size();
+            r.pasos.add(0, "Lanza " + corto(c.nombre) + " (" + c.vm + ") para exiliarla después con Food Chain");
+            if (conPasos) { r.costePaso.add(0, c.vm); r.pipsPaso.add(0, c.pips); }
+            r.coste += c.vm;
+            r.pico = Math.max(r.pico, r.coste);
+            r.pips += c.pips;
+        }
         for (String n : ex) { r.usa.add(n); r.usa.add("fc:" + n); }
     }
 
@@ -1039,10 +1055,20 @@ public class MotorCombos {
      */
     private String ledDescarta(Ruta r) {
         if (e.manaConNota <= 0 || r.pide() <= e.manaTotal() - e.manaConNota) return null;
-        String primero = r.pasos.isEmpty() ? "" : r.pasos.get(0);
+        // lo que lanzas de la mano en los primeros pasos seguidos vale: rompes el LED al pagar el último de ellos
+        int k = 0;
+        while (k < r.pasos.size() && r.pasos.get(k).startsWith("Lanza ")) {
+            boolean deMano = false;
+            for (String n : r.usa) if (e.enMano(n) != null && r.pasos.get(k).startsWith("Lanza " + corto(n))) deMano = true;
+            if (!deMano) break;
+            k++;
+        }
+        if (k == 0) k = 1;
         for (String n : r.usa) {
             if (e.enMano(n) == null || r.usa.contains("desc:" + n) || e.rapidasMano.contains(n)) continue;
-            if (primero.startsWith("Lanza " + corto(n))) continue;
+            boolean antes = false;
+            for (int j = 0; j < k && j < r.pasos.size(); j++) if (r.pasos.get(j).startsWith("Lanza " + corto(n))) antes = true;
+            if (antes) continue;
             return corto(n);
         }
         return null;
