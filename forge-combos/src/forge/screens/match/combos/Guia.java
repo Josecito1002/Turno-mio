@@ -59,7 +59,8 @@ public class Guia {
         public boolean sinGirar;
         public int extraPorElfo;
         public int endereza = -1;
-        public boolean unColor;       // todo lo que da es de un solo color (Lion's Eye Diamond: tres de un color)     // {N},{T}: endereza otro permanente (Formidable Speaker): repite el mejor maná del campo
+        public boolean unColor;
+        public boolean gratis;        // se usa sin pagar su coste (las guías espirituales se exilian de la mano)       // todo lo que da es de un solo color (Lion's Eye Diamond: tres de un color)     // {N},{T}: endereza otro permanente (Formidable Speaker): repite el mejor maná del campo
     }
 
     public static class LineaDef {
@@ -258,6 +259,7 @@ public class Guia {
                 case "entra": m.entra = v.toLowerCase().trim(); return true;
                 case "endereza": m.endereza = entero(v, n); return true;
                 case "un-color": m.unColor = si(v); return true;
+                case "gratis": m.gratis = si(v); return true;
                 case "color": m.color = v.toUpperCase().replaceAll("[^WUBRGC]", ""); return true;
                 default: return false;
             }

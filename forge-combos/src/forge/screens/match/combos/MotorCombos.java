@@ -364,7 +364,8 @@ public class MotorCombos {
                     bases.addAll(lanzarComandante(t, coste));
                     break;
                 case "mano":
-                    if (e.enMano(t.carta) != null) bases.add(new Ruta(coste, null, t.carta).conPips(pips(t.carta)));
+                    // si ya se contó como maná (Summoner's Pact por Elvish Spirit Guide), usarlo de tutor cuesta ese maná
+                    if (e.enMano(t.carta) != null) bases.add(new Ruta(coste + (e.rapidasMano.contains(t.carta) ? 1 : 0), null, t.carta).conPips(pips(t.carta)));
                     break;
                 case "campo": {
                     Carta tc = e.enCampo(t.carta);

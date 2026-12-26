@@ -152,3 +152,5 @@ tocarlo ves primero las formas de ganar que te quedan.
 - `reinicio:` también vale en tutores que buscan al entrar (Formidable Speaker con Wirewood Symbiote): si ya está en el
   campo, se devuelve a la mano y se vuelve a lanzar.
 - `[mana]` con `un-color: si` (Lion's Eye Diamond): todo lo que da sale de un mismo color.
+- `[mana]` con `gratis: si`: se usa sin pagar su coste aunque tenga valor de maná (Simian y Elvish Spirit Guide).
+- `mano: pacto-esg` (Summoner's Pact): busca Elvish Spirit Guide y la exilias por una G.

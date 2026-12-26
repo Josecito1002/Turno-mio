@@ -308,15 +308,20 @@ campo: 0
 [mana] Elvish Spirit Guide
 color: G
 mano: 1
+gratis: si
 [mana] Simian Spirit Guide
 color: R
 mano: 1
+gratis: si
 [mana] Rite of Flame
 color: R
 mano: 1
 [mana] Formidable Speaker
 endereza: 1
 campo: 0
+[mana] Summoner's Pact
+color: G
+mano: pacto-esg
 [mana] Open the Omenpaths
 color: WUBRG
 mano: 1

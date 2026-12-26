@@ -359,7 +359,7 @@ public final class EntrenadorCombos {
 
     private static int vida; // la tuya, para Treasonous Ogre
     private static int vocalesSticker = 4;
-    private static boolean cradleEnBiblioteca;
+    private static boolean cradleEnBiblioteca, esgEnBiblioteca;
 
     /** El sticker de nombre con más vocales distintas entre tus hojas de esta partida (4 si no se puede leer). */
     private static int vocalesSticker(final Player p) {
@@ -382,6 +382,7 @@ public final class EntrenadorCombos {
             case "criaturas": return criaturas;
             case "colores": return Math.max(1, colores);
             case "mano-rival-3": return Math.max(0, manoRival - 3);
+            case "pacto-esg": return esgEnBiblioteca ? 1 : 0; // Summoner's Pact busca Elvish Spirit Guide y la exilias
             case "cradle-1": return cradleEnBiblioteca ? Math.max(0, criaturas - 1) : 0; // Crop Rotation trae Gaea's Cradle
             default:
                 try {
@@ -407,7 +408,11 @@ public final class EntrenadorCombos {
         e.vida = p.getLife();
         vida = e.vida;
         cradleEnBiblioteca = false;
-        for (Card c : p.getCardsIn(ZoneType.Library)) if (c.getName().equals("Gaea's Cradle")) cradleEnBiblioteca = true;
+        esgEnBiblioteca = false;
+        for (Card c : p.getCardsIn(ZoneType.Library)) {
+            if (c.getName().equals("Gaea's Cradle")) cradleEnBiblioteca = true;
+            if (c.getName().equals("Elvish Spirit Guide")) esgEnBiblioteca = true;
+        }
         vocalesSticker = vocalesSticker(p);
         e.vocalesSticker = vocalesSticker;
 
@@ -505,7 +510,7 @@ public final class EntrenadorCombos {
             if (c.isLand() && !c.getManaAbilities().isEmpty()) tierraEnMano = true;
             Guia.Mana m = g.mana.get(c.getName());
             int r = m == null ? 0 : valor(m.mano, criaturas, e.coloresEnCampo, manoRival, 0);
-            if (r > 0 && k.vm > 0) {
+            if (r > 0 && k.vm > 0 && !m.gratis) {
                 pendientes.add(k); // se paga: va al final, con el resto del maná ya contado
             } else if (r > 0) {
                 extra += r;
