@@ -190,6 +190,15 @@ public class PruebaMotor {
         Estado pf2 = estado(6, new String[] {"Ashnod's Altar", "Pia, Aether Ascetic", "Treasonous Ogre", "Jeska's Will"}, new String[] {"Delighted Halfling", "Stomping Ground", "Lazotep Quarry", "Lotus Petal"}, nada);
         caso("Lo mismo con 6: falta el color que Food Chain no da", pf2, "!Food Chain + Squee");
 
+        // Chrome Mox exilia una carta de color que no sea pieza; London: elige qué poner al fondo
+        Estado mx = estado(0, new String[] {"Mountain", "Chrome Mox", "Pyrokinesis", "Forest", "Birds of Paradise", "Pia, Aether Ascetic", "Squee, the Immortal"}, nada, nada);
+        ConsejoMulligan kx = ConsejoMulligan.evaluar(mx, guia);
+        System.out.println("=== Mulligan con Chrome Mox: " + kx.corto + "\n" + kx.texto());
+        if (!String.join(" ", kx.plan).contains("exiliando")) { System.out.println("  FALLO: el plan debería decir qué exilia Chrome Mox"); fallos++; }
+        Estado lo = estado(0, new String[] {"Forest", "Temple Garden", "Plains", "Birds of Paradise", "Pia, Aether Ascetic", "Squee, the Immortal", "Sol Ring", "Pyrokinesis", "Defense Grid"}, nada, nada);
+        ConsejoMulligan kl = ConsejoMulligan.evaluar(lo, guia, 2);
+        System.out.println("=== Mulligan a 5 (2 al fondo): " + kl.corto + " abajo " + kl.abajo);
+        if (kl.abajo.size() != 2 || kl.abajo.contains("Pia, Aether Ascetic") || kl.abajo.contains("Squee, the Immortal")) { System.out.println("  FALLO: debería poner abajo 2 cartas que no sean Pia ni Squee"); fallos++; }
         // consejo de mulligan
         Estado m1 = estado(0, new String[] {"Forest", "Temple Garden", "Plains", "Birds of Paradise", "Pia, Aether Ascetic", "Squee, the Immortal", "Sol Ring"}, nada, nada);
         ConsejoMulligan k1 = ConsejoMulligan.evaluar(m1, guia);

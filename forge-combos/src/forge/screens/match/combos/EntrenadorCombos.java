@@ -269,7 +269,7 @@ public final class EntrenadorCombos {
             marcarProximoTurno(game, yo, g, lineas);
             turnoExtra(e, g, lineas);
             GameStage etapa = game.getAge();
-            consejo = etapa == GameStage.Mulligan || etapa == GameStage.BeforeMulligan ? ConsejoMulligan.evaluar(e, g) : null;
+            consejo = etapa == GameStage.Mulligan || etapa == GameStage.BeforeMulligan ? ConsejoMulligan.evaluar(e, g, cartasAlFondo(game, yo)) : null;
             ultimaFoto = e;
             mana = e.manaTotal();
             firma = f;
@@ -294,6 +294,34 @@ public final class EntrenadorCombos {
             }
         }
         return sb.toString();
+    }
+
+    /** Colores que puede dar Chrome Mox desde la mano: los de las cartas que podría exiliar (de color, no tierra ni artefacto, no pieza). */
+    static String coloresParaMox(final Player p, final Guia g, final Card mox) {
+        java.util.Set<String> piezas = new java.util.HashSet<>();
+        for (Guia.LineaDef d : g.lineas) piezas.addAll(d.piezas);
+        StringBuilder sb = new StringBuilder();
+        for (Card c : p.getCardsIn(ZoneType.Hand)) {
+            if (c == mox || c.isLand() || c.isArtifact() || piezas.contains(c.getName()) || g.tutor(c.getName()) != null) continue;
+            ColorSet col = c.getColor();
+            if (col.hasWhite() && sb.indexOf("W") < 0) sb.append('W');
+            if (col.hasBlue() && sb.indexOf("U") < 0) sb.append('U');
+            if (col.hasBlack() && sb.indexOf("B") < 0) sb.append('B');
+            if (col.hasRed() && sb.indexOf("R") < 0) sb.append('R');
+            if (col.hasGreen() && sb.indexOf("G") < 0) sb.append('G');
+        }
+        return sb.toString();
+    }
+
+    /** Mulligan de Londres: cuántas cartas pondrás al fondo si te quedas esta mano (el primer mulligan es gratis). */
+    static int cartasAlFondo(final Game game, final Player p) {
+        try {
+            int n = p.getStats().getMulliganCount();
+            boolean gratis = game.getPlayers().size() > 2 || game.getRules().hasCommander();
+            return Math.max(0, n - (gratis ? 1 : 0));
+        } catch (RuntimeException ex) {
+            return 0;
+        }
     }
 
     static Carta carta(final Card c) {
@@ -581,11 +609,16 @@ public final class EntrenadorCombos {
             if (c.isLand() && !c.getManaAbilities().isEmpty()) tierraEnMano = true;
             Guia.Mana m = g.mana.get(c.getName());
             int r = m == null ? 0 : valor(m.mano, criaturas, e.coloresEnCampo, manoRival, 0);
+            String colMano = m == null || m.color == null ? "WUBRG" : m.color;
+            if (r > 0 && c.getName().equals("Chrome Mox")) {
+                colMano = coloresParaMox(p, g, c);
+                if (colMano.isEmpty()) r = 0; // nada que exiliar: no da maná
+            }
             if (r > 0 && k.vm > 0 && !m.gratis) {
                 pendientes.add(k); // se paga: va al final, con el resto del maná ya contado
             } else if (r > 0) {
                 extra += r;
-                agregar(e.unidades, m.color != null ? m.color : "WUBRG", r);
+                agregar(e.unidades, colMano, r);
                 e.origen(c.getName() + " (de la mano)");
                 e.rapidasMano.add(c.getName());
                 e.manaDeMano.put(c.getName(), r);

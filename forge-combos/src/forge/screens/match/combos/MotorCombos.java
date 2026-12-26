@@ -880,6 +880,7 @@ public class MotorCombos {
                 r.pasos.set(i, "Exilia a " + corto(exilio) + " con Food Chain (" + mana + " de maná para criaturas) y lanza a " + cc + desde + " con eso");
                 r.coste -= e.datos(carta).vm;
                 r.pico = Math.max(r.coste, r.pico - e.datos(carta).vm);
+                if (r.costePaso.size() == r.pasos.size()) { r.costePaso.set(i, Math.max(0, r.costePaso.get(i) - e.datos(carta).vm)); r.pipsPaso.set(i, ""); }
                 String sp = e.datos(carta).pips;
                 int k = r.pips.indexOf(sp);
                 if (!sp.isEmpty() && k >= 0) r.pips = r.pips.substring(0, k) + r.pips.substring(k + sp.length());

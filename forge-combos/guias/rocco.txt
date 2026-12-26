@@ -353,6 +353,7 @@ color: R
 mano: sticker-3
 entra: sticker
 [mana] Chrome Mox
+campo: 1
 mano: 1
 [mana] Jeska's Will
 color: R

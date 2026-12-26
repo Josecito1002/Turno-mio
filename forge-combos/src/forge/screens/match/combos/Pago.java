@@ -54,7 +54,7 @@ public final class Pago {
             }
             if (!ok) {
                 // el orden real puede ser otro (el maná que dan los pasos llega antes): no se explica el resto
-                l.pago.add("paga con lo que te quede");
+                l.pago.add("");
                 for (int k = i + 1; k < l.costePaso.size(); k++) l.pago.add("");
                 return;
             }
