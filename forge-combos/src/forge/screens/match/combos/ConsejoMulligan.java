@@ -13,7 +13,7 @@ public class ConsejoMulligan {
 
     public int primerTurno = -1;            // turno en que se abre la primera línea (-1: ninguna en 4 turnos)
     public final List<String> lineas = new ArrayList<>();
-    public final int[] manaPorTurno = new int[TURNOS + 1];
+    public int[] manaPorTurno = new int[TURNOS + 1];
     public int tierras, fuentes, piezas;
     public String gemaExilia;               // la carta que exilia Gemstone Caverns si no empiezas
     public String usaNota;                  // si la línea solo sale usando Lion's Eye Diamond (o parecida): su nombre
@@ -27,9 +27,21 @@ public class ConsejoMulligan {
     /** e: la mano a evaluar (mano, mando y biblioteca). No se modifica. */
     public static ConsejoMulligan evaluar(Estado e, Guia g) {
         ConsejoMulligan c = new ConsejoMulligan(g);
-        c.simular(e);
+        c.simular(e, java.util.Collections.emptyList(), TURNOS);
         return c;
     }
+
+    /**
+     * Para el optimizador: juega la mano robando robos (uno por turno, desde el turno 2 si empiezas) durante turnos
+     * turnos. Devuelve el turno en que se abre la primera línea, o -1.
+     */
+    public static int jugar(Estado e, Guia g, List<Carta> robos, int turnos) {
+        ConsejoMulligan c = new ConsejoMulligan(g);
+        c.simular(e, robos, turnos);
+        return c.primerTurno;
+    }
+
+    private final List<Carta> robados = new ArrayList<>();
 
     private Guia.Mana datos(Carta c) { return g.mana.get(c.nombre); }
 
@@ -55,7 +67,9 @@ public class ConsejoMulligan {
         }
     }
 
-    private void simular(Estado e) {
+    private void simular(Estado e, List<Carta> robos, int turnos) {
+        manaPorTurno = new int[Math.max(turnos, TURNOS) + 1];
+        java.util.Iterator<Carta> roba = robos.iterator();
         List<Carta> mano = new ArrayList<>(e.mano);
         List<Carta> campo = new ArrayList<>();
         List<Carta> listas = new ArrayList<>(); // fuentes que ya pueden dar maná
@@ -78,7 +92,8 @@ public class ConsejoMulligan {
             if (fuera == null) for (Carta c : mano) if (!clave.contains(c.nombre)) fuera = c;
             if (fuera != null) { mano.remove(fuera); gemaExilia = fuera.nombre; }
         }
-        for (int t = 1; t <= TURNOS; t++) {
+        for (int t = 1; t <= turnos; t++) {
+            if ((t > 1 || !e.empiezas) && roba.hasNext()) { Carta r = roba.next(); mano.add(r); robados.add(r); }
             listas.clear();
             for (Carta c : campo) { c.mareada = false; listas.add(c); } // empieza tu turno: ya no están mareadas
             // baja una tierra (la primera que dé maná; si no, cualquiera)
@@ -204,6 +219,7 @@ public class ConsejoMulligan {
         for (Carta c : mano) if (c.nombre.equals(nota)) led = c;
         if (led != null) e.mano.remove(led);
         e.biblioteca.addAll(base.biblioteca);
+        e.biblioteca.removeAll(robados);
         e.mando.addAll(base.mando);
         e.cementerio.addAll(base.cementerio);
         e.coloresEnCampo = 3;

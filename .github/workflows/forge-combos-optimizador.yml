@@ -1,0 +1,157 @@
+# Optimizador del mazo de Rocco: juega miles de partidas en solitario con variantes de la lista y guarda las que abren
+# una línea antes. Cuatro tandas seguidas de ~5.5 horas (un día); cada una sigue donde quedó la anterior.
+# Se arranca cambiando forge-combos/optimizador/tandas.txt (o a mano desde Actions).
+name: Optimizador del mazo de Rocco
+
+on:
+  push:
+    branches: [ 'claude/project-thread-lbl371' ]
+    paths: [ 'forge-combos/optimizador/tandas.txt' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: optimizador-rocco
+  cancel-in-progress: false
+
+jobs:
+  tanda1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/project-thread-lbl371
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compilar
+        working-directory: forge-combos
+        run: |
+          mkdir -p /tmp/opt
+          javac -encoding UTF-8 -d /tmp/opt src/forge/screens/match/combos/{Carta,Estado,Linea,Guia,MotorCombos,ConsejoMulligan}.java optimizador/src/forge/screens/match/combos/*.java
+      - name: Buscar listas (1 de 4)
+        working-directory: forge-combos
+        run: |
+          MIN=$(grep -oE '^minutos: *[0-9.]+' optimizador/tandas.txt | grep -oE '[0-9.]+$' || echo 330)
+          PART=$(grep -oE '^partidas: *[0-9]+' optimizador/tandas.txt | grep -oE '[0-9]+$' || echo 400)
+          java -cp /tmp/opt forge.screens.match.combos.Optimizador guias/rocco.txt optimizador/cartas.tsv optimizador/mazo.txt optimizador/excluidas.txt optimizador/resultados "$MIN" "$PART"
+      - name: Guardar resultados en la rama
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add forge-combos/optimizador/resultados
+          git commit -m "Optimizador: resultados de la tanda 1" || exit 0
+          for i in 1 2 3 4; do git pull --rebase origin claude/project-thread-lbl371 && git push origin HEAD:claude/project-thread-lbl371 && break; sleep 10; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resultados-tanda-1
+          path: forge-combos/optimizador/resultados
+
+  tanda2:
+    needs: tanda1
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/project-thread-lbl371
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compilar
+        working-directory: forge-combos
+        run: |
+          mkdir -p /tmp/opt
+          javac -encoding UTF-8 -d /tmp/opt src/forge/screens/match/combos/{Carta,Estado,Linea,Guia,MotorCombos,ConsejoMulligan}.java optimizador/src/forge/screens/match/combos/*.java
+      - name: Buscar listas (2 de 4)
+        working-directory: forge-combos
+        run: |
+          MIN=$(grep -oE '^minutos: *[0-9.]+' optimizador/tandas.txt | grep -oE '[0-9.]+$' || echo 330)
+          PART=$(grep -oE '^partidas: *[0-9]+' optimizador/tandas.txt | grep -oE '[0-9]+$' || echo 400)
+          java -cp /tmp/opt forge.screens.match.combos.Optimizador guias/rocco.txt optimizador/cartas.tsv optimizador/mazo.txt optimizador/excluidas.txt optimizador/resultados "$MIN" "$PART"
+      - name: Guardar resultados en la rama
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add forge-combos/optimizador/resultados
+          git commit -m "Optimizador: resultados de la tanda 2" || exit 0
+          for i in 1 2 3 4; do git pull --rebase origin claude/project-thread-lbl371 && git push origin HEAD:claude/project-thread-lbl371 && break; sleep 10; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resultados-tanda-2
+          path: forge-combos/optimizador/resultados
+
+  tanda3:
+    needs: tanda2
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/project-thread-lbl371
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compilar
+        working-directory: forge-combos
+        run: |
+          mkdir -p /tmp/opt
+          javac -encoding UTF-8 -d /tmp/opt src/forge/screens/match/combos/{Carta,Estado,Linea,Guia,MotorCombos,ConsejoMulligan}.java optimizador/src/forge/screens/match/combos/*.java
+      - name: Buscar listas (3 de 4)
+        working-directory: forge-combos
+        run: |
+          MIN=$(grep -oE '^minutos: *[0-9.]+' optimizador/tandas.txt | grep -oE '[0-9.]+$' || echo 330)
+          PART=$(grep -oE '^partidas: *[0-9]+' optimizador/tandas.txt | grep -oE '[0-9]+$' || echo 400)
+          java -cp /tmp/opt forge.screens.match.combos.Optimizador guias/rocco.txt optimizador/cartas.tsv optimizador/mazo.txt optimizador/excluidas.txt optimizador/resultados "$MIN" "$PART"
+      - name: Guardar resultados en la rama
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add forge-combos/optimizador/resultados
+          git commit -m "Optimizador: resultados de la tanda 3" || exit 0
+          for i in 1 2 3 4; do git pull --rebase origin claude/project-thread-lbl371 && git push origin HEAD:claude/project-thread-lbl371 && break; sleep 10; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resultados-tanda-3
+          path: forge-combos/optimizador/resultados
+
+  tanda4:
+    needs: tanda3
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/project-thread-lbl371
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compilar
+        working-directory: forge-combos
+        run: |
+          mkdir -p /tmp/opt
+          javac -encoding UTF-8 -d /tmp/opt src/forge/screens/match/combos/{Carta,Estado,Linea,Guia,MotorCombos,ConsejoMulligan}.java optimizador/src/forge/screens/match/combos/*.java
+      - name: Buscar listas (4 de 4)
+        working-directory: forge-combos
+        run: |
+          MIN=$(grep -oE '^minutos: *[0-9.]+' optimizador/tandas.txt | grep -oE '[0-9.]+$' || echo 330)
+          PART=$(grep -oE '^partidas: *[0-9]+' optimizador/tandas.txt | grep -oE '[0-9]+$' || echo 400)
+          java -cp /tmp/opt forge.screens.match.combos.Optimizador guias/rocco.txt optimizador/cartas.tsv optimizador/mazo.txt optimizador/excluidas.txt optimizador/resultados "$MIN" "$PART"
+      - name: Guardar resultados en la rama
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add forge-combos/optimizador/resultados
+          git commit -m "Optimizador: resultados de la tanda 4" || exit 0
+          for i in 1 2 3 4; do git pull --rebase origin claude/project-thread-lbl371 && git push origin HEAD:claude/project-thread-lbl371 && break; sleep 10; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resultados-tanda-4
+          path: forge-combos/optimizador/resultados

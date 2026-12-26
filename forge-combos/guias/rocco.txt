@@ -3,7 +3,7 @@
 # Los nombres de carta van en inglés, tal como los muestra Forge. Lee FORMATO.md para todos los campos.
 
 copia: Kiki-Jiki, Mirror Breaker = 0; The Jolly Balloon Man = 1 legendarias
-turno-extra: Final Fortune = RR; Chance for Glory = 1RW
+turno-extra: Final Fortune = RR; Chance for Glory = 1RW; Last Chance = RR; Warrior's Oath = RR
 guia: Rocco cEDH (Chain-Linked Cafeteria, con Pia y Phyrexian Dreadnought)
 comandante: Rocco, Cabaretti Caterer
 ganar: Gana: mira abajo las formas de ganar con esto (combate, Minsc & Boo, Shaman...).
@@ -43,6 +43,49 @@ a: campo
 coste: 3
 sacrifica: vm>=X-2
 paso: Lanza Eldritch Evolution (3) sacrificando a {sac} y pon a {carta} en el campo
+
+[tutor] Chord of Calling
+fuente: mano
+busca: criatura
+a: campo
+coste: X+3
+paso: Lanza Chord of Calling con X={x} ({coste}, convoca con tus criaturas si te falta) y pon a {carta} en el campo
+
+[tutor] Green Sun's Zenith
+fuente: mano
+busca: criatura verde
+a: campo
+coste: X+1
+paso: Lanza Green Sun's Zenith con X={x} ({coste}) y pon a {carta} en el campo
+
+[tutor] Eladamri's Call
+fuente: mano
+busca: criatura
+a: mano
+coste: 2
+paso: Lanza Eladamri's Call (2) y busca a {carta}
+
+[tutor] Survival of the Fittest
+fuente: campo
+busca: criatura
+a: mano
+coste: 1
+descarta: si
+paso: Survival of the Fittest (G): descarta {desc} y busca a {carta}
+
+[tutor] Gamble
+fuente: mano
+busca: carta
+a: mano
+coste: 1
+paso: Lanza Gamble (1) y busca {carta} (descartas una al azar: hazlo con la mano vacía o casi)
+
+[tutor] Idyllic Tutor
+fuente: mano
+busca: encantamiento
+a: mano
+coste: 3
+paso: Lanza Idyllic Tutor (3) y busca {carta}
 
 [tutor] Birthing Pod
 fuente: campo
@@ -279,6 +322,21 @@ mano: 1
 [mana] Crop Rotation
 color: G
 mano: cradle-1
+[mana] Pyretic Ritual
+color: R
+mano: 1
+[mana] Desperate Ritual
+color: R
+mano: 1
+[mana] City of Traitors
+campo: 2
+color: C
+[mana] Somberwald Sage
+campo: 3
+[mana] Sage of the Maze
+campo: 2
+[mana] Shang-Chi, Master of Kung Fu
+campo: 2
 [mana] Seething Song
 color: R
 mano: 2

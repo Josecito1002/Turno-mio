@@ -1,0 +1,23 @@
+# Optimizador del mazo de Rocco
+
+Juega partidas en solitario (sin rival) con variantes de tu lista y mide en qué turno se abre la primera línea de la
+guía. Usa el mismo motor que el entrenador del APK, así que solo es tan bueno como la guía: una línea que el
+entrenador no ve, el optimizador tampoco la cuenta.
+
+- `mazo.txt`: tu lista (el punto de partida). `excluidas.txt`: cartas que no quieres probar (Mox Diamond).
+- `cartas.tsv`: datos de Scryfall de tu mazo y de las 48 listas de torneo de edhtop16 (`generar_cartas.py`).
+- Cambia solo cartas que el motor sabe usar: tierras, maná, tutores, piezas de la guía y turnos extra. Tu interacción y
+  tu protección (Silence, Force of Vigor, Deflecting Swat...) se quedan fijas: sin rival no sirven y las quitaría todas.
+- Cada partida: baraja, mulligan con el consejo (el primero gratis), juega tierra y maná cada turno robando. Mide el
+  turno en que se abre una línea (9 si no se abre en 8 turnos). Todas las listas se prueban con las mismas barajadas.
+- Busca con cambios de 1 o 2 cartas y recocido simulado; lo que parece mejor se confirma con 4 veces más partidas, y al
+  final de cada tanda las 5 mejores con 10 veces más.
+
+Resultados en `resultados/`: `mejores.md` (para leer), `mejor-lista.txt` (para importar), `mejores.tsv` (para retomar).
+
+Para arrancar 4 tandas (~22 horas en GitHub Actions): cambia `tandas.txt` y súbelo. Para correrlo en tu PC:
+
+    javac -encoding UTF-8 -d /tmp/opt src/forge/screens/match/combos/{Carta,Estado,Linea,Guia,MotorCombos,ConsejoMulligan}.java optimizador/src/forge/screens/match/combos/*.java
+    java -cp /tmp/opt forge.screens.match.combos.Optimizador guias/rocco.txt optimizador/cartas.tsv optimizador/mazo.txt optimizador/excluidas.txt optimizador/resultados 60 400
+
+(desde la carpeta forge-combos; 60 = minutos, 400 = partidas por lista).
