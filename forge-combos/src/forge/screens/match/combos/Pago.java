@@ -44,8 +44,15 @@ public final class Pago {
         // Lion's Eye Diamond se activa solo como instantáneo: nunca mientras pagas un hechizo, y al romperlo descartas la mano.
         // Su maná paga solo lo que lanzas después del último hechizo de la mano (lo rompes con ese en la pila).
         int ultimoDeMano = -1;
-        for (int i = 0; i < l.pasos.size(); i++)
-            for (Carta c : e.mano) if (l.pasos.get(i).startsWith("Lanza " + MotorCombos.corto(c.nombre) + " ") && !e.rapidasMano.contains(c.nombre)) ultimoDeMano = i;
+        // cuenta también lo que un tutor trajo a la mano (Food Chain con Pia): "Lanza X (n)"; lo que va con "Lanza a" sale de la
+        // zona de mando, el exilio o el cementerio y no se descarta
+        for (int i = 0; i < l.pasos.size(); i++) {
+            String p = l.pasos.get(i);
+            if (!p.startsWith("Lanza ") || p.startsWith("Lanza a ") || p.contains(" desde el ")) continue;
+            boolean rapida = false;
+            for (String c : e.rapidasMano) if (p.startsWith("Lanza " + MotorCombos.corto(c) + " ") || p.startsWith("Lanza " + c + " ")) rapida = true;
+            if (!rapida) ultimoDeMano = i;
+        }
         boolean hayLed = o.contains("Lion's Eye Diamond");
         List<String> salida = new ArrayList<>();
         limiteLed = hayLed ? ultimoDeMano : -2;
