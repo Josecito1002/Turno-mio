@@ -20,6 +20,7 @@ public class Linea {
     public final java.util.Set<String> usa = new java.util.HashSet<>(); // cartas que usa la ruta (para no pagar con ellas)      // lo que hay que hacer antes (lanzar al Goblin para su maná)
     public final List<String> notas = new ArrayList<>();
     public final List<String> otras = new ArrayList<>(); // otras formas de armarla, en una línea cada una
+    public String tierraProxima;      // la tierra de la mano que bajarías el próximo turno (null: no cuenta ninguna)
     public boolean proximoTurno;     // cerrada ahora, pero se abre en tu próximo turno con las mismas cartas
     public int costeProximo;
     public String turnoExtra;        // hechizo de la mano que te da ese próximo turno ahora mismo (Final Fortune)
@@ -52,8 +53,9 @@ public class Linea {
                 sb.append("\n\n");
             } else if (!falta.isEmpty()) {
                 sb.append("No está abierta: ").append(falta).append("\n\n");
-                if (proximoTurno) sb.append("En tu próximo turno sí: al enderezar todo y bajar la tierra del turno tendrás lo que pide (")
-                        .append(costeProximo).append(" de maná). Guarda las piezas.\n\n");
+                if (proximoTurno) sb.append("En tu próximo turno sí: al enderezar todo")
+                        .append(tierraProxima != null ? " y bajar " + tierraProxima : " (sin contar tierra nueva: no tienes una en la mano, y lo que robes no se cuenta)")
+                        .append(" tendrás lo que pide (").append(costeProximo).append(" de maná). Guarda las piezas.\n\n");
                 if (proximoTurno && turnoExtra != null) sb.append("O ya mismo: lanza ").append(turnoExtra)
                         .append(" y hazla en el turno extra (pierdes al final de ese turno, así que tiene que ganar ahí).\n\n");
             }

@@ -101,13 +101,18 @@ public final class EntrenadorCombos {
         boolean hayCerradas = false;
         for (Linea l : ls) if (!l.abierta) hayCerradas = true;
         if (!hayCerradas) return;
-        List<Linea> luego = new MotorCombos(foto(game, p, g, true), g).analizar();
+        Estado f = foto(game, p, g, true);
+        String tierra = null; // la tierra de la mano que cuenta el próximo turno, si hay
+        if (f.origen.contains("la tierra que bajes este turno"))
+            for (Card c : p.getCardsIn(ZoneType.Hand)) if (tierra == null && c.isLand() && !c.getManaAbilities().isEmpty()) tierra = c.getName();
+        List<Linea> luego = new MotorCombos(f, g).analizar();
         for (Linea l : ls) {
             if (l.abierta) continue;
             for (Linea x : luego) {
                 if (!x.id.equals(l.id) || !x.abierta) continue;
                 l.proximoTurno = true;
                 l.costeProximo = x.coste;
+                l.tierraProxima = tierra;
             }
         }
     }
