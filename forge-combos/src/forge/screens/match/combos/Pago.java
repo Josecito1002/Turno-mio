@@ -21,13 +21,33 @@ public final class Pago {
         List<String> u = new ArrayList<>();
         for (String x : e.unidades) u.add(x.startsWith("=") && x.length() > 2 ? x.substring(2) : x);
         List<String> o = new ArrayList<>(e.origen);
-        l.antes.addAll(e.preparar);
-        for (int i = 0; i < l.costePaso.size(); i++) {
-            int coste = l.costePaso.get(i);
+        List<Integer> costes = new ArrayList<>(l.costePaso);
+        // una carta de la mano contada como maná que la ruta usa para otra cosa (Summoner's Pact de tutor): su maná no está,
+        // y el paso que la usa ya pedía ese maná de más
+        for (String c : l.usa) {
+            if (!e.rapidasMano.contains(c)) continue;
+            int quitadas = 0;
+            for (int k = o.size() - 1; k >= 0; k--) if (o.get(k).startsWith(c)) { o.remove(k); u.remove(k); quitadas++; }
+            String corto = MotorCombos.corto(c);
+            for (int i = 0; i < costes.size() && quitadas > 0; i++) {
+                if (!l.pasos.get(i).contains(corto)) continue;
+                int baja = Math.min(quitadas, Math.max(0, costes.get(i)));
+                costes.set(i, costes.get(i) - baja);
+                break;
+            }
+        }
+        for (String a : e.preparar) {
+            boolean deUsada = false;
+            for (String c : l.usa) if (e.rapidasMano.contains(c) && a.startsWith("Lanza " + c + " ")) deUsada = true;
+            if (!deUsada) l.antes.add(a);
+        }
+        for (int i = 0; i < costes.size(); i++) {
+            int coste = costes.get(i);
             String pips = i < l.pipsPaso.size() ? l.pipsPaso.get(i) : "";
             if (coste < 0) {
                 // el paso da maná (Ashnod's Altar, Food Chain): queda para los siguientes
-                for (int k = 0; k < -coste; k++) { u.add("WUBRG"); o.add("el maná del paso " + (i + 1)); }
+                String de = l.pasos.get(i).contains("Food Chain") ? "el maná de Food Chain (paso " + (i + 1) + ")" : "lo que da el paso " + (i + 1);
+                for (int k = 0; k < -coste; k++) { u.add("WUBRG"); o.add(de); }
                 l.pago.add("");
                 continue;
             }
@@ -55,14 +75,14 @@ public final class Pago {
             if (!ok) {
                 // el orden real puede ser otro (el maná que dan los pasos llega antes): no se explica el resto
                 l.pago.add("");
-                for (int k = i + 1; k < l.costePaso.size(); k++) l.pago.add("");
+                for (int k = i + 1; k < costes.size(); k++) l.pago.add("");
                 return;
             }
             StringBuilder sb = new StringBuilder("Paga ").append(coste).append(" así: ");
             boolean primero = true;
             for (Map.Entry<String, StringBuilder> x : usado.entrySet()) {
                 if (!primero) sb.append("; ");
-                sb.append(x.getValue()).append(" de ").append(x.getKey());
+                sb.append(juntar(x.getValue().toString())).append(x.getKey().startsWith("el ") ? " del " + x.getKey().substring(3) : " de " + x.getKey());
                 primero = false;
             }
             l.pago.add(sb.toString());
@@ -77,6 +97,19 @@ public final class Pago {
         int util = 0;
         for (int i = 0; i < luego.length(); i++) if (u.indexOf(luego.charAt(i)) >= 0) { util = 10; break; }
         return util + (u.equals("C") ? 0 : u.length());
+    }
+
+    /** "R+R+R+G" se lee mejor como "3 R + G", y "1+1+1" como "3". */
+    static String juntar(String s) {
+        java.util.LinkedHashMap<String, Integer> n = new java.util.LinkedHashMap<>();
+        for (String t : s.split("\\+")) n.merge(t, 1, Integer::sum);
+        StringBuilder sb = new StringBuilder();
+        for (java.util.Map.Entry<String, Integer> x : n.entrySet()) {
+            if (sb.length() > 0) sb.append(" + ");
+            if (x.getKey().equals("1")) sb.append(x.getValue());
+            else sb.append(x.getValue() > 1 ? x.getValue() + " " : "").append(x.getKey());
+        }
+        return sb.toString();
     }
 
     private static void gastar(List<String> u, List<String> o, int k, String como, Map<String, StringBuilder> usado) {

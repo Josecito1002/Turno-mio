@@ -16,7 +16,8 @@ public class Linea {
     public final List<Integer> costePaso = new ArrayList<>(); // maná de cada uno de los primeros pasos (los de la ruta)
     public final List<String> pipsPaso = new ArrayList<>();
     public final List<String> pago = new ArrayList<>();       // cómo pagar cada paso: "Gira Chrome Mox (G), Bloom Tender (W)"
-    public final List<String> antes = new ArrayList<>();      // lo que hay que hacer antes (lanzar al Goblin para su maná)
+    public final List<String> antes = new ArrayList<>();
+    public final java.util.Set<String> usa = new java.util.HashSet<>(); // cartas que usa la ruta (para no pagar con ellas)      // lo que hay que hacer antes (lanzar al Goblin para su maná)
     public final List<String> notas = new ArrayList<>();
     public final List<String> otras = new ArrayList<>(); // otras formas de armarla, en una línea cada una
     public boolean proximoTurno;     // cerrada ahora, pero se abre en tu próximo turno con las mismas cartas

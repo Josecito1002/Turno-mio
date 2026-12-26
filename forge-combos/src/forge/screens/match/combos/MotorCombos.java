@@ -455,7 +455,7 @@ public class MotorCombos {
                 if (t.descarta) {
                     String d = descarte(t.carta, r.usa);
                     if (d == null) continue;
-                    r = r.mas(new Ruta(costeDescarte(d), texto(paso, "desc", corto(d)), claveDescarte(d)));
+                    r = r.mas(new Ruta(costeDescarte(d), texto(paso, "desc", corto(d)), claveDescarte(d), "tirada:" + d));
                     if (r == null) continue;
                 } else {
                     r = r.paso(0, paso);
@@ -877,7 +877,7 @@ public class MotorCombos {
         String exilio = null;
         for (String n : r.usa) {
             Carta c = e.datos(n);
-            if (c == null || !c.criatura || c.vm < 2 || n.equals(carta) || r.usa.contains("fc:" + n) || e.enMano(n) != null && !r.usa.contains(n)) continue;
+            if (c == null || !c.criatura || c.vm < 2 || n.equals(carta) || r.usa.contains("fc:" + n) || r.usa.contains("tirada:" + n) || e.enMano(n) != null && !r.usa.contains(n)) continue;
             Guia.Tutor t = g.tutor(n);
             boolean entra = t != null && (t.fuente.equals("entra") || t.fuente.equals("comandante") && r.dejaComandante);
             if (entra || e.enCampo(n) != null) { exilio = n; break; }
@@ -928,7 +928,7 @@ public class MotorCombos {
         List<Carta> cand = new ArrayList<>();
         for (String n : r.usa) {
             Carta c = e.datos(n);
-            if (c == null || !c.criatura || n.equals(cmd) || r.usa.contains("fc:" + n) || piezasLinea.contains(n) || muereBusca(n)) continue;
+            if (c == null || !c.criatura || n.equals(cmd) || r.usa.contains("fc:" + n) || r.usa.contains("tirada:" + n) || piezasLinea.contains(n) || muereBusca(n)) continue;
             Guia.Tutor t = g.tutor(n);
             if ((t != null && t.fuente.equals("entra")) || e.enCampo(n) != null) cand.add(c);
         }
@@ -982,7 +982,7 @@ public class MotorCombos {
         List<Carta> cand = new ArrayList<>();
         for (String n : r.usa) {
             Carta c = e.datos(n);
-            if (c == null || !c.criatura || n.equals(g.comandante) || r.usa.contains("fc:" + n) || piezasLinea.contains(n)) continue;
+            if (c == null || !c.criatura || n.equals(g.comandante) || r.usa.contains("fc:" + n) || r.usa.contains("tirada:" + n) || piezasLinea.contains(n)) continue;
             Guia.Tutor t = g.tutor(n);
             if ((t != null && t.fuente.equals("entra")) || e.enCampo(n) != null) cand.add(c);
         }
@@ -1052,6 +1052,7 @@ public class MotorCombos {
         l.coste = r.pide();
         l.pasos.addAll(r.pasos);
         if (r.costePaso.size() == r.pasos.size()) { l.costePaso.addAll(r.costePaso); l.pipsPaso.addAll(r.pipsPaso); }
+        l.usa.addAll(r.usa);
         l.pasos.addAll(bucle);
         l.notas.addAll(r.notas);
         String led = ledDescarta(r);

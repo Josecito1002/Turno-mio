@@ -257,6 +257,25 @@ public class PruebaMotor {
         Estado pl = estado(5, new String[] {"Infernal Plunge"}, nada, nada);
         caso("Infernal Plunge y 5 de maná: Rocco X=4 pide 7 antes de que Plunge devuelva", pl, "!Vivien on the Hunt (Arena Rector)");
 
+        // Tablero de Jose (T6): Pact se usa de tutor, así que su G no paga nada; Recruiter se descarta a Pia y no se exilia
+        Estado jw = estado(7, new String[] {"Summoner's Pact", "Imperial Recruiter", "Jeska's Will", "Vivien on the Hunt", "Crop Rotation"},
+                new String[] {"Stomping Ground", "Birds of Paradise", "Avacyn's Pilgrim", "Temple Garden"}, nada);
+        jw.unidades.clear(); jw.origen.clear();
+        jw.unidades.add("G"); jw.origen("Summoner's Pact (de la mano)");
+        for (int q = 0; q < 4; q++) { jw.unidades.add("R"); jw.origen("Jeska's Will"); }
+        for (int q = 0; q < 2; q++) { jw.unidades.add("G"); jw.origen("Crop Rotation"); }
+        jw.rapidasMano.add("Summoner's Pact"); jw.rapidasMano.add("Crop Rotation"); jw.rapidasMano.add("Jeska's Will");
+        jw.manaDeMano.put("Summoner's Pact", 1); jw.manaDeMano.put("Crop Rotation", 1); jw.manaDeMano.put("Jeska's Will", 1);
+        for (Linea l : new MotorCombos(jw, guia).analizar()) {
+            if (!l.titulo.equals("Food Chain + Squee")) continue;
+            Pago.planear(jw, l);
+            String tx = l.texto(jw.manaTotal());
+            System.out.println("=== Food Chain + Squee con Pact de tutor: " + (l.abierta ? "abierta" : "cerrada"));
+            if (!l.abierta || tx.contains("de Summoner's Pact") || tx.contains("Exilia a Imperial Recruiter")) {
+                System.out.println("  FALLO:\n" + tx); fallos++;
+            }
+        }
+
         System.out.println(fallos == 0 ? "\nTODO BIEN" : "\nFALLOS: " + fallos);
         if (fallos > 0) System.exit(1);
     }

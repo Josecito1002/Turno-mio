@@ -450,7 +450,7 @@ public final class EntrenadorCombos {
 
     private static int vida; // la tuya, para Treasonous Ogre
     private static int vocalesSticker = 4;
-    private static boolean cradleEnBiblioteca, esgEnBiblioteca;
+    private static boolean cradleEnBiblioteca, esgEnBiblioteca, tumbaEnBiblioteca;
 
     /** El sticker de nombre con más vocales distintas entre tus hojas de esta partida (4 si no se puede leer). */
     private static int vocalesSticker(final Player p) {
@@ -474,7 +474,7 @@ public final class EntrenadorCombos {
             case "colores": return Math.max(1, colores);
             case "mano-rival-3": return Math.max(0, manoRival - 3);
             case "pacto-esg": return esgEnBiblioteca ? 1 : 0; // Summoner's Pact busca Elvish Spirit Guide y la exilias
-            case "cradle-1": return cradleEnBiblioteca ? Math.max(0, criaturas - 1) : 0; // Crop Rotation trae Gaea's Cradle
+            case "cradle-1": return Math.max(cradleEnBiblioteca ? Math.max(0, criaturas - 1) : 0, tumbaEnBiblioteca ? 1 : 0); // Crop Rotation trae Gaea's Cradle o Ancient Tomb
             default:
                 try {
                     return Integer.parseInt(v.trim());
@@ -500,9 +500,11 @@ public final class EntrenadorCombos {
         vida = e.vida;
         cradleEnBiblioteca = false;
         esgEnBiblioteca = false;
+        tumbaEnBiblioteca = false;
         for (Card c : p.getCardsIn(ZoneType.Library)) {
             if (c.getName().equals("Gaea's Cradle")) cradleEnBiblioteca = true;
             if (c.getName().equals("Elvish Spirit Guide")) esgEnBiblioteca = true;
+            if (c.getName().equals("Ancient Tomb")) tumbaEnBiblioteca = true;
         }
         vocalesSticker = vocalesSticker(p);
         e.vocalesSticker = vocalesSticker;
@@ -641,9 +643,18 @@ public final class EntrenadorCombos {
             int r = valor(m.mano, criaturas, e.coloresEnCampo, manoRival, 0);
             String conQue = pagarConOrigen(e, k.pips, k.vm);
             if (conQue == null) continue;
-            agregar(e.unidades, m.color != null ? m.color : "WUBRG", k.vm + r);
+            String col = m.color != null ? m.color : "WUBRG";
+            String como = "";
+            if ("cradle-1".equals(m.mano)) {
+                boolean cuna = cradleEnBiblioteca && criaturas - 1 >= (tumbaEnBiblioteca ? 1 : 0);
+                if (!cuna) col = "C";
+                como = ", sacrificando una tierra que ya giraste, y busca " + (cuna ? "Gaea's Cradle (da " + criaturas + " G, una por criatura)" : "Ancient Tomb (da 2, y te hace 2 de daño)");
+            } else if ("mano-rival-3".equals(m.mano)) {
+                como = " (el rival con más cartas tiene " + manoRival + ")";
+            }
+            agregar(e.unidades, col, k.vm + r);
             e.origen(k.nombre);
-            e.preparar.add("Lanza " + k.nombre + " (" + k.vm + ") pagando " + conQue + ": te da " + (k.vm + r) + (m.color != null && m.color.length() == 1 ? " " + m.color : "") + ".");
+            e.preparar.add("Lanza " + k.nombre + " (" + k.vm + ") pagando " + conQue + como + ": te da " + (k.vm + r) + (col.length() == 1 ? " " + col : "") + ".");
             extra += r;
             e.rapidasMano.add(k.nombre);
             e.manaDeMano.put(k.nombre, r);
