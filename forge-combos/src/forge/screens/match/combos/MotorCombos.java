@@ -33,6 +33,10 @@ public class MotorCombos {
         int pico;               // lo más que hay que tener a la vez en algún momento (el maná que dan los pasos llega después)
         final Set<String> usa = new HashSet<>();
         final List<String> pasos = new ArrayList<>();
+        final List<Integer> costePaso = new ArrayList<>(); // maná de cada paso (negativo si da maná), para explicar cómo pagar
+        final List<String> pipsPaso = new ArrayList<>();   // colores que pide cada paso
+        int sinPaso;            // maná que aún no tiene paso (se pega al primero que llegue)
+        String pipsSinPaso = "";
         final List<String> notas = new ArrayList<>();
         boolean dejaComandante; // el comandante queda en el campo (sirve de criatura para sacrificar)
         String pips = "";       // símbolos de color que piden los hechizos que lanza
@@ -46,7 +50,8 @@ public class MotorCombos {
             this.coste = coste;
             this.pico = Math.max(0, coste);
             this.entrada = this.pico;
-            if (paso != null && !paso.isEmpty()) pasos.add(paso);
+            if (paso != null && !paso.isEmpty()) { pasos.add(paso); costePaso.add(coste); pipsPaso.add(""); }
+            else sinPaso = coste;
             this.usa.addAll(Arrays.asList(usa));
         }
 
@@ -64,6 +69,20 @@ public class MotorCombos {
             r.entrada = pasos.isEmpty() && coste == 0 ? o.entrada : entrada;
             r.usa.addAll(usa); r.usa.addAll(o.usa);
             r.pasos.addAll(pasos); r.pasos.addAll(o.pasos);
+            r.costePaso.addAll(costePaso); r.costePaso.addAll(o.costePaso);
+            r.pipsPaso.addAll(pipsPaso); r.pipsPaso.addAll(o.pipsPaso);
+            if (pasos.isEmpty() && !o.pasos.isEmpty()) {
+                // lo que pedía esta parte sin texto (lanzar al comandante) se paga en el primer paso de la otra
+                r.costePaso.set(0, r.costePaso.get(0) + sinPaso);
+                r.pipsPaso.set(0, pipsSinPaso + r.pipsPaso.get(0));
+                r.sinPaso = o.sinPaso; r.pipsSinPaso = o.pipsSinPaso;
+            } else if (!pasos.isEmpty() && o.pasos.isEmpty()) {
+                int k = pasos.size() - 1;
+                r.costePaso.set(k, r.costePaso.get(k) + o.sinPaso);
+                r.pipsPaso.set(k, r.pipsPaso.get(k) + o.pipsSinPaso);
+            } else if (pasos.isEmpty()) {
+                r.sinPaso = sinPaso + o.sinPaso; r.pipsSinPaso = pipsSinPaso + o.pipsSinPaso;
+            }
             for (String n : notas) if (!r.notas.contains(n)) r.notas.add(n);
             for (String n : o.notas) if (!r.notas.contains(n)) r.notas.add(n);
             r.dejaComandante = dejaComandante || o.dejaComandante;
@@ -77,6 +96,8 @@ public class MotorCombos {
 
         Ruta conPips(String p) {
             pips = pips + (p == null ? "" : p);
+            if (p != null && !pipsPaso.isEmpty()) pipsPaso.set(pipsPaso.size() - 1, pipsPaso.get(pipsPaso.size() - 1) + p);
+            else if (p != null) pipsSinPaso += p;
             return this;
         }
 
@@ -969,6 +990,15 @@ public class MotorCombos {
             int k = r.pips.indexOf(ch);
             if (k >= 0) r.pips = r.pips.substring(0, k) + r.pips.substring(k + 1);
         }
+        if (r.costePaso.size() == r.pasos.size()) {
+            if (i < r.pipsPaso.size()) {
+                String pp = r.pipsPaso.get(i);
+                for (char ch : pagados.toCharArray()) { int k = pp.indexOf(ch); if (k >= 0) pp = pp.substring(0, k) + pp.substring(k + 1); }
+                r.pipsPaso.set(i, pp);
+            }
+            r.costePaso.add(i, -ahorro);
+            r.pipsPaso.add(i, "");
+        }
         r.pasos.add(i, "Exilia a " + String.join(", ", corto(ex)) + " con Food Chain (" + pool + " de maná para criaturas) para pagar a "
                 + corto(g.comandante) + " (cada exilio da un solo color)");
         r.coste -= ahorro;
@@ -1006,6 +1036,7 @@ public class MotorCombos {
     private void terminar(Linea l, Ruta r, List<String> bucle) {
         l.coste = r.pide();
         l.pasos.addAll(r.pasos);
+        if (r.costePaso.size() == r.pasos.size()) { l.costePaso.addAll(r.costePaso); l.pipsPaso.addAll(r.pipsPaso); }
         l.pasos.addAll(bucle);
         l.notas.addAll(r.notas);
         String led = ledDescarta(r);

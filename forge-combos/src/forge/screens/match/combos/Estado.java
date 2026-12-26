@@ -33,6 +33,15 @@ public class Estado {
      * colores) no se comprueban los colores.
      */
     public final List<String> unidades = new ArrayList<>();
+    /** De dónde sale cada unidad (misma posición que unidades): "Chrome Mox", "_____ Goblin (al entrar)"... */
+    public final List<String> origen = new ArrayList<>();
+    /** Lo que hay que hacer antes para tener ese maná: "Gira Elvish Mystic para lanzar _____ Goblin ({2}{R})". */
+    public final List<String> preparar = new ArrayList<>();
+
+    /** Pone el origen a las unidades nuevas que aún no lo tienen. */
+    public void origen(String nombre) {
+        while (origen.size() < unidades.size()) origen.add(nombre);
+    }
 
     /** ¿Se pueden pagar estos símbolos de color con las unidades de maná? (emparejamiento, cada unidad una vez) */
     public boolean alcanzanColores(String pips) {

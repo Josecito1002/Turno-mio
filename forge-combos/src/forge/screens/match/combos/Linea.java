@@ -13,6 +13,10 @@ public class Linea {
     public int vida;                 // vida que paga, si aplica
     public String falta = "";        // por qué no está abierta
     public final List<String> pasos = new ArrayList<>();
+    public final List<Integer> costePaso = new ArrayList<>(); // maná de cada uno de los primeros pasos (los de la ruta)
+    public final List<String> pipsPaso = new ArrayList<>();
+    public final List<String> pago = new ArrayList<>();       // cómo pagar cada paso: "Gira Chrome Mox (G), Bloom Tender (W)"
+    public final List<String> antes = new ArrayList<>();      // lo que hay que hacer antes (lanzar al Goblin para su maná)
     public final List<String> notas = new ArrayList<>();
     public final List<String> otras = new ArrayList<>(); // otras formas de armarla, en una línea cada una
     public boolean proximoTurno;     // cerrada ahora, pero se abre en tu próximo turno con las mismas cartas
@@ -53,7 +57,16 @@ public class Linea {
                         .append(" y hazla en el turno extra (pierdes al final de ese turno, así que tiene que ganar ahí).\n\n");
             }
             int i = 1;
-            for (String p : pasos) sb.append(i++).append(". ").append(p).append("\n");
+            if (abierta && !antes.isEmpty()) {
+                sb.append("Antes, saca el maná:\n");
+                for (String a : antes) sb.append("• ").append(a).append("\n");
+                sb.append("\n");
+            }
+            for (String p : pasos) {
+                sb.append(i).append(". ").append(p).append("\n");
+                if (abierta && i - 1 < pago.size() && !pago.get(i - 1).isEmpty()) sb.append("   → ").append(pago.get(i - 1)).append("\n");
+                i++;
+            }
             if (!ganar.isEmpty()) {
                 sb.append("\nFormas de ganar con esto:\n");
                 for (String o : ganar) sb.append(o).append("\n");

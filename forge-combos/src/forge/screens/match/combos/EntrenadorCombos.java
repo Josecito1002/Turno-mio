@@ -265,6 +265,7 @@ public final class EntrenadorCombos {
             if (f.equals(firma)) return;
             final Estado e = foto(game, yo, g);
             lineas = new MotorCombos(e, g).analizar();
+            for (Linea l : lineas) Pago.planear(e, l);
             marcarProximoTurno(game, yo, g, lineas);
             turnoExtra(e, g, lineas);
             GameStage etapa = game.getAge();
@@ -338,6 +339,8 @@ public final class EntrenadorCombos {
     /** Colores que puede dar una carta con sus habilidades de maná: "G", "WG", "WUBRG", "C"... ("*" = según los colores en el campo) */
     static String coloresQueDa(final Card c) {
         StringBuilder sb = new StringBuilder();
+        String imp = coloresImpronta(c);
+        if (imp != null) return imp;
         for (SpellAbility sa : c.getManaAbilities()) {
             if (sa.getManaPart() == null) continue;
             // las que piden maná ({1},{T}: uno de cualquier color, como Talon Gates) solo cambian el color: no cuentan
@@ -351,6 +354,66 @@ public final class EntrenadorCombos {
             }
         }
         return sb.length() == 0 ? "WUBRG" : sb.toString();
+    }
+
+    /** Chrome Mox (y parecidos): da los colores de la carta exiliada con él. "" si no da nada; null si no es de impronta. */
+    static String coloresImpronta(final Card c) {
+        boolean deImpronta = c.getName().equals("Chrome Mox");
+        for (SpellAbility sa : c.getManaAbilities()) {
+            if (sa.getManaPart() == null) continue;
+            String p = sa.getManaPart().getOrigProduced();
+            if (p != null && p.contains("Imprint")) deImpronta = true;
+        }
+        if (!deImpronta) return null;
+        StringBuilder sb = new StringBuilder();
+        try {
+            for (Card i : c.getImprintedCards()) {
+                ColorSet col = i.getColor();
+                if (col.hasWhite() && sb.indexOf("W") < 0) sb.append('W');
+                if (col.hasBlue() && sb.indexOf("U") < 0) sb.append('U');
+                if (col.hasBlack() && sb.indexOf("B") < 0) sb.append('B');
+                if (col.hasRed() && sb.indexOf("R") < 0) sb.append('R');
+                if (col.hasGreen() && sb.indexOf("G") < 0) sb.append('G');
+            }
+        } catch (RuntimeException ex) {
+            return null;
+        }
+        return sb.toString();
+    }
+
+    /** Como ConsejoMulligan.pagar, pero gasta también el origen de cada unidad y dice con qué se pagó (null si no alcanza). */
+    static String pagarConOrigen(final Estado e, final String pips, final int total) {
+        if (e.origen.size() != e.unidades.size()) return ConsejoMulligan.pagar(e.unidades, pips, total) ? "tu maná" : null;
+        List<String> u = new ArrayList<>(e.unidades);
+        List<String> o = new ArrayList<>(e.origen);
+        java.util.LinkedHashMap<String, StringBuilder> usado = new java.util.LinkedHashMap<>();
+        for (char p : pips.toCharArray()) {
+            int mejor = -1;
+            for (int i = 0; i < u.size(); i++) if (u.get(i).indexOf(p) >= 0 && (mejor < 0 || u.get(i).length() < u.get(mejor).length())) mejor = i;
+            if (mejor < 0) return null;
+            usar(usado, o.remove(mejor), String.valueOf(p));
+            u.remove(mejor);
+        }
+        for (int n = pips.length(); n < total; n++) {
+            if (u.isEmpty()) return null;
+            int menos = 0;
+            for (int i = 1; i < u.size(); i++) if (u.get(i).length() < u.get(menos).length()) menos = i;
+            String col = u.remove(menos);
+            usar(usado, o.remove(menos), col.length() == 1 ? col : "1");
+        }
+        e.unidades.clear(); e.unidades.addAll(u);
+        e.origen.clear(); e.origen.addAll(o);
+        StringBuilder sb = new StringBuilder();
+        for (java.util.Map.Entry<String, StringBuilder> x : usado.entrySet()) {
+            if (sb.length() > 0) sb.append(", ");
+            sb.append(x.getValue()).append(" de ").append(x.getKey());
+        }
+        return sb.toString();
+    }
+
+    private static void usar(java.util.Map<String, StringBuilder> usado, String quien, String como) {
+        StringBuilder sb = usado.get(quien);
+        if (sb == null) usado.put(quien, new StringBuilder(como)); else sb.append('+').append(como);
     }
 
     private static void agregar(List<String> l, String colores, int n) {
@@ -448,10 +511,12 @@ public final class EntrenadorCombos {
                 contados += n;
             }
             agregar(e.unidades, "WUBRG", Math.max(0, manaCampo - contados)); // lo que no se pudo leer: cualquiera
+            e.origen("el maná que ya tienes en la reserva");
         }
         int grupo = 0;              // fuentes de un solo color (Lion's Eye Diamond)
         int mejorMana = 0;          // para Formidable Speaker: el permanente que más maná da
         String mejorColor = "WUBRG";
+        String mejorNombre = null;
         int endereza = -1;
         for (Card c : p.getCardsIn(ZoneType.Battlefield)) {
             Guia.Mana me = g.mana.get(c.getName());
@@ -470,11 +535,14 @@ public final class EntrenadorCombos {
             if (!c.getManaAbilities().isEmpty() && !sigueGirada && (proximo || sinGirar || (!c.isTapped() && !c.isSick()))) {
                 k.mana = valor(m == null ? null : m.campo, criaturas, e.coloresEnCampo, manoRival, 1);
                 if (c.isCreature() && !sinGirar && k.mana > 0) k.mana += extraElfo;
-                manaCampo += k.mana;
                 String col = m != null && m.color != null ? m.color : coloresQueDa(c);
+                if (coloresImpronta(c) != null) col = coloresImpronta(c); // Chrome Mox: el color de lo exiliado
+                if (col.isEmpty()) k.mana = 0;   // Chrome Mox sin impronta (o con una incolora)
+                manaCampo += k.mana;
                 if (c.getCounters(forge.game.card.CounterEnumType.LUCK) > 0) col = "WUBRG"; // Gemstone Caverns con suerte
                 if (k.mana > mejorMana && !sinGirar && (m == null || m.endereza < 0)) {
                     mejorMana = k.mana;
+                    mejorNombre = c.getName();
                     mejorColor = col.equals("*") ? (cadaColor.length() > 0 ? cadaColor.substring(0, 1) : "G") : col;
                 }
                 if (col.equals("*")) {
@@ -488,6 +556,7 @@ public final class EntrenadorCombos {
                     agregar(e.unidades, col, k.mana - extraG);
                     agregar(e.unidades, "G", extraG);
                 }
+                e.origen(c.getName());
                 if (m != null && m.nota != null && k.mana > 0) {
                     e.manaConNota += k.mana;
                     if (!e.notasMana.contains(m.nota)) e.notasMana.add(m.nota);
@@ -501,6 +570,7 @@ public final class EntrenadorCombos {
             int gana = mejorMana - endereza;
             manaCampo += gana;
             agregar(e.unidades, mejorColor, gana);
+            e.origen("Formidable Speaker: endereza a " + (mejorNombre == null ? "tu mejor fuente" : mejorNombre) + " y gírala otra vez");
         }
         boolean tierraEnMano = false;
         int extra = 0;
@@ -516,6 +586,7 @@ public final class EntrenadorCombos {
             } else if (r > 0) {
                 extra += r;
                 agregar(e.unidades, m.color != null ? m.color : "WUBRG", r);
+                e.origen(c.getName() + " (de la mano)");
                 e.rapidasMano.add(c.getName());
                 e.manaDeMano.put(c.getName(), r);
             }
@@ -528,14 +599,18 @@ public final class EntrenadorCombos {
                 for (char x : coloresQueDa(c).toCharArray()) if (t.indexOf(String.valueOf(x)) < 0) t.append(x);
             }
             e.unidades.add(t.length() == 0 ? "WUBRG" : t.toString());
+            e.origen("la tierra que bajes este turno");
         }
         // los que cuestan: se pagan con sus colores (Jeska's Will pide R) y dan todo lo suyo; si no se pueden pagar no cuentan
         pendientes.sort(java.util.Comparator.comparingInt((Carta k) -> k.vm));
         for (Carta k : pendientes) {
             Guia.Mana m = g.mana.get(k.nombre);
             int r = valor(m.mano, criaturas, e.coloresEnCampo, manoRival, 0);
-            if (!ConsejoMulligan.pagar(e.unidades, k.pips, k.vm)) continue;
+            String conQue = pagarConOrigen(e, k.pips, k.vm);
+            if (conQue == null) continue;
             agregar(e.unidades, m.color != null ? m.color : "WUBRG", k.vm + r);
+            e.origen(k.nombre);
+            e.preparar.add("Lanza " + k.nombre + " (" + k.vm + ") pagando " + conQue + ": te da " + (k.vm + r) + (m.color != null && m.color.length() == 1 ? " " + m.color : "") + ".");
             extra += r;
             e.rapidasMano.add(k.nombre);
             e.manaDeMano.put(k.nombre, r);
