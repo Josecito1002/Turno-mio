@@ -32,7 +32,7 @@ jobs:
         working-directory: forge-combos
         run: |
           mkdir -p /tmp/opt
-          javac -encoding UTF-8 -d /tmp/opt src/forge/screens/match/combos/{Carta,Estado,Linea,Guia,MotorCombos,ConsejoMulligan}.java optimizador/src/forge/screens/match/combos/*.java
+          javac -encoding UTF-8 -d /tmp/opt src/forge/screens/match/combos/{Carta,Estado,Linea,Guia,MotorCombos,ConsejoMulligan,Pago}.java optimizador/src/forge/screens/match/combos/*.java
       - name: Buscar listas (1 de 4)
         working-directory: forge-combos
         run: |
@@ -67,7 +67,7 @@ jobs:
         working-directory: forge-combos
         run: |
           mkdir -p /tmp/opt
-          javac -encoding UTF-8 -d /tmp/opt src/forge/screens/match/combos/{Carta,Estado,Linea,Guia,MotorCombos,ConsejoMulligan}.java optimizador/src/forge/screens/match/combos/*.java
+          javac -encoding UTF-8 -d /tmp/opt src/forge/screens/match/combos/{Carta,Estado,Linea,Guia,MotorCombos,ConsejoMulligan,Pago}.java optimizador/src/forge/screens/match/combos/*.java
       - name: Buscar listas (2 de 4)
         working-directory: forge-combos
         run: |
@@ -102,7 +102,7 @@ jobs:
         working-directory: forge-combos
         run: |
           mkdir -p /tmp/opt
-          javac -encoding UTF-8 -d /tmp/opt src/forge/screens/match/combos/{Carta,Estado,Linea,Guia,MotorCombos,ConsejoMulligan}.java optimizador/src/forge/screens/match/combos/*.java
+          javac -encoding UTF-8 -d /tmp/opt src/forge/screens/match/combos/{Carta,Estado,Linea,Guia,MotorCombos,ConsejoMulligan,Pago}.java optimizador/src/forge/screens/match/combos/*.java
       - name: Buscar listas (3 de 4)
         working-directory: forge-combos
         run: |
@@ -137,7 +137,7 @@ jobs:
         working-directory: forge-combos
         run: |
           mkdir -p /tmp/opt
-          javac -encoding UTF-8 -d /tmp/opt src/forge/screens/match/combos/{Carta,Estado,Linea,Guia,MotorCombos,ConsejoMulligan}.java optimizador/src/forge/screens/match/combos/*.java
+          javac -encoding UTF-8 -d /tmp/opt src/forge/screens/match/combos/{Carta,Estado,Linea,Guia,MotorCombos,ConsejoMulligan,Pago}.java optimizador/src/forge/screens/match/combos/*.java
       - name: Buscar listas (4 de 4)
         working-directory: forge-combos
         run: |
