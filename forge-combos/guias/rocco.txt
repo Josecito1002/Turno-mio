@@ -142,8 +142,8 @@ paso: Sacrifica a {victima} con Ashnod's Altar (te da 2)
 
 [matar] Lazotep Quarry
 fuente: campo
-coste: -1
-paso: Gira Lazotep Quarry sacrificando a {victima} (te da 1)
+coste: 1
+paso: Paga 1 y gira Lazotep Quarry sacrificando a {victima} (te devuelve 1, pero esa vuelta no la giraste para maná)
 
 [matar] High Market
 fuente: campo

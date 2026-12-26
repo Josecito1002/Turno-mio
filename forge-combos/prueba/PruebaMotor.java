@@ -180,6 +180,10 @@ public class PruebaMotor {
         gb.vocalesSticker = 5;
         caso("Pod en mano, Rocco en mando, 7 de maná: Rocco trae al Goblin de sacrificio", gb, "Birthing Pod");
 
+        // Lazotep Quarry: o da maná o sacrifica; con 7 contando su maná, Rocco X=4 + sacrificar con ella no alcanza
+        Estado lq = estado(7, new String[] {"Ashnod's Altar", "Pia, Aether Ascetic", "Treasonous Ogre", "Jeska's Will"}, new String[] {"Delighted Halfling", "Stomping Ground", "Lazotep Quarry", "Lotus Petal"}, nada);
+        caso("Lazotep Quarry no da maná y sacrifica a la vez", lq, "!Vivien on the Hunt (Arena Rector)");
+
         // consejo de mulligan
         Estado m1 = estado(0, new String[] {"Forest", "Temple Garden", "Plains", "Birds of Paradise", "Pia, Aether Ascetic", "Squee, the Immortal", "Sol Ring"}, nada, nada);
         ConsejoMulligan k1 = ConsejoMulligan.evaluar(m1, guia);
