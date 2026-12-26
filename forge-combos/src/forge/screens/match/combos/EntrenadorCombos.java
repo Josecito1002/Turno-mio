@@ -445,13 +445,16 @@ public final class EntrenadorCombos {
         }
         boolean tierraEnMano = false;
         int extra = 0;
+        List<Carta> pendientes = new ArrayList<>(); // rituales y parecidos que cuestan maná (Jeska's Will, Grim Monolith)
         for (Card c : p.getCardsIn(ZoneType.Hand)) {
             Carta k = carta(c);
             e.mano.add(k);
             if (c.isLand() && !c.getManaAbilities().isEmpty()) tierraEnMano = true;
             Guia.Mana m = g.mana.get(c.getName());
             int r = m == null ? 0 : valor(m.mano, criaturas, e.coloresEnCampo, manoRival, 0);
-            if (r > 0) {
+            if (r > 0 && k.vm > 0) {
+                pendientes.add(k); // se paga: va al final, con el resto del maná ya contado
+            } else if (r > 0) {
                 extra += r;
                 agregar(e.unidades, m.color != null ? m.color : "WUBRG", r);
                 e.rapidasMano.add(c.getName());
@@ -465,6 +468,16 @@ public final class EntrenadorCombos {
                 for (char x : coloresQueDa(c).toCharArray()) if (t.indexOf(String.valueOf(x)) < 0) t.append(x);
             }
             e.unidades.add(t.length() == 0 ? "WUBRG" : t.toString());
+        }
+        // los que cuestan: se pagan con sus colores (Jeska's Will pide R) y dan todo lo suyo; si no se pueden pagar no cuentan
+        pendientes.sort(java.util.Comparator.comparingInt((Carta k) -> k.vm));
+        for (Carta k : pendientes) {
+            Guia.Mana m = g.mana.get(k.nombre);
+            int r = valor(m.mano, criaturas, e.coloresEnCampo, manoRival, 0);
+            if (!ConsejoMulligan.pagar(e.unidades, k.pips, k.vm)) continue;
+            agregar(e.unidades, m.color != null ? m.color : "WUBRG", k.vm + r);
+            extra += r;
+            e.rapidasMano.add(k.nombre);
         }
         e.manaCampo = manaCampo;
         e.manaMano = extra;
