@@ -326,6 +326,8 @@ public final class EntrenadorCombos {
         StringBuilder sb = new StringBuilder();
         for (SpellAbility sa : c.getManaAbilities()) {
             if (sa.getManaPart() == null) continue;
+            // las que piden maná ({1},{T}: uno de cualquier color, como Talon Gates) solo cambian el color: no cuentan
+            try { if (sa.getPayCosts() != null && sa.getPayCosts().hasManaCost()) continue; } catch (RuntimeException ex) { /* sin coste */ }
             String p = sa.getManaPart().getOrigProduced();
             if (p == null) continue;
             if (p.contains("EachColorAmong")) return "*";
@@ -384,6 +386,7 @@ public final class EntrenadorCombos {
         Estado e = new Estado();
         PhaseHandler ph = game.getPhaseHandler();
         e.miTurno = proximo || ph.isPlayerTurn(p);
+        try { e.empiezas = ph.getPlayerTurn() == null || ph.getPlayerTurn() == p; } catch (RuntimeException ex) { /* antes de empezar */ }
         e.fasePrincipal = proximo || (ph.getPhase() != null && ph.getPhase().isMain());
         e.vida = p.getLife();
         vida = e.vida;
@@ -426,6 +429,7 @@ public final class EntrenadorCombos {
                 if (c.isCreature() && !sinGirar && k.mana > 0) k.mana += extraElfo;
                 manaCampo += k.mana;
                 String col = m != null && m.color != null ? m.color : coloresQueDa(c);
+                if (c.getCounters(forge.game.card.CounterEnumType.LUCK) > 0) col = "WUBRG"; // Gemstone Caverns con suerte
                 if (col.equals("*")) {
                     // Bloom Tender / Faeburrow Elder: un maná de cada color entre tus permanentes
                     // (lo que pase del número de colores es la G extra de Badgermole Cub)

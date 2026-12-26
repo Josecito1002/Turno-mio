@@ -204,7 +204,12 @@ public class PruebaMotor {
         ConsejoMulligan k3 = ConsejoMulligan.evaluar(m3, guia);
         System.out.println("=== Mulligan, LED + rituales sin rojo: " + k3.corto);
         if (k3.primerTurno == 1) { System.out.println("  FALLO: no debería decir turno 1"); fallos++; }
-        // Infernal Plunge da maná solo después de lanzar a Rocco: con 5 no se paga Rocco con X=4 (7)
+        // una sola tierra (Gemstone Caverns sin suerte: solo C) y Pilgrim, que pide G: mulligan
+        Estado m4 = estado(0, new String[] {"Nature's Rhythm", "Imperial Recruiter", "Gemstone Caverns", "Silence", "Avacyn's Pilgrim", "Treasonous Ogre", "Vivien on the Hunt"}, nada, nada);
+        ConsejoMulligan k4 = ConsejoMulligan.evaluar(m4, guia);
+        System.out.println("=== Mulligan, una tierra incolora + Pilgrim: " + k4.corto);
+        if (!k4.corto.equals("Mulligan")) { System.out.println("  FALLO: debería pedir mulligan"); fallos++; }
+                // Infernal Plunge da maná solo después de lanzar a Rocco: con 5 no se paga Rocco con X=4 (7)
         Estado pl = estado(5, new String[] {"Infernal Plunge"}, nada, nada);
         caso("Infernal Plunge y 5 de maná: Rocco X=4 pide 7 antes de que Plunge devuelva", pl, "!Vivien on the Hunt (Arena Rector)");
 

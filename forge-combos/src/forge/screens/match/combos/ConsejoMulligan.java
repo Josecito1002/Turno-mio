@@ -15,6 +15,7 @@ public class ConsejoMulligan {
     public final List<String> lineas = new ArrayList<>();
     public final int[] manaPorTurno = new int[TURNOS + 1];
     public int tierras, fuentes, piezas;
+    public String gemaExilia;               // la carta que exilia Gemstone Caverns si no empiezas
     public String usaNota;                  // si la línea solo sale usando Lion's Eye Diamond (o parecida): su nombre
     public String veredicto = "";
     public String corto = "";               // lo que dice el botón
@@ -64,6 +65,19 @@ public class ConsejoMulligan {
             else if (esFuente(c)) fuentes++;
             if (clave.contains(c.nombre) || g.tutor(c.nombre) != null) piezas++;
         }
+        // Gemstone Caverns si no empiezas: entra antes del turno 1 con suerte (cualquier color) exiliando otra carta
+        Carta gema = null;
+        for (Carta c : mano) if (c.nombre.equals("Gemstone Caverns")) gema = c;
+        if (gema != null && !e.empiezas && mano.size() > 1) {
+            mano.remove(gema);
+            Carta k = copia(gema, false);
+            k.suerte = true;
+            campo.add(k);
+            Carta fuera = null;
+            for (Carta c : mano) if (!c.tierra && !clave.contains(c.nombre) && g.tutor(c.nombre) == null && !esFuente(c)) fuera = c;
+            if (fuera == null) for (Carta c : mano) if (!clave.contains(c.nombre)) fuera = c;
+            if (fuera != null) { mano.remove(fuera); gemaExilia = fuera.nombre; }
+        }
         for (int t = 1; t <= TURNOS; t++) {
             listas.clear();
             for (Carta c : campo) { c.mareada = false; listas.add(c); } // empieza tu turno: ya no están mareadas
@@ -97,6 +111,9 @@ public class ConsejoMulligan {
         } else if (primerTurno == 4) {
             veredicto = "Buena: se abre una línea en el turno 4 si no te interrumpen.";
             corto = "Mano: T4" + (usaNota != null ? " LED" : "");
+        } else if (manaPorTurno[3] < 3) {
+            veredicto = "Mulligan: en tu turno 3 solo llegas a ~" + manaPorTurno[3] + " de maná con estas cartas.";
+            corto = "Mulligan";
         } else if (tierras + fuentes < 2) {
             veredicto = "Mulligan: muy poco maná (" + tierras + " tierras y " + fuentes + " fuentes).";
             corto = "Mulligan";
@@ -115,6 +132,7 @@ public class ConsejoMulligan {
 
     /** Colores que da una fuente: los de la guía, los leídos de la carta, o cualquiera si no se sabe. */
     private String colores(Carta c) {
+        if (c.suerte) return "WUBRG";
         Guia.Mana m = datos(c);
         if (m != null && m.color != null && !m.color.isEmpty()) return m.color;
         return c.colores.isEmpty() || c.colores.equals("*") ? "WUBRG" : c.colores;
@@ -189,6 +207,13 @@ public class ConsejoMulligan {
         e.mando.addAll(base.mando);
         e.cementerio.addAll(base.cementerio);
         e.coloresEnCampo = 3;
+        e.vida = base.vida > 0 ? base.vida : 40;          // para pagar con vida (Birthing Pod, Treasonous Ogre)
+        e.vocalesSticker = base.vocalesSticker;
+        e.empiezas = base.empiezas;
+        for (Carta c : campo) {
+            // Village Bell-Ringer endereza tus criaturas de maná ya listas
+            if (c.criatura && !c.mareada && (c.daMana || c.daManaCriatura) && !sinGirar(c)) e.manaEnderezable += valor(c, 0);
+        }
         // maná rápido de la mano: los rituales se pagan con su color (Rite of Flame pide R) y dan su valor + lo que suman;
         // las guías espirituales, Lotus Petal y parecidos dan lo suyo gratis
         List<Carta> rapidas = new ArrayList<>();
@@ -241,6 +266,7 @@ public class ConsejoMulligan {
         StringBuilder sb = new StringBuilder(veredicto).append("\n\n");
         sb.append("Tierras: ").append(tierras).append(" · fuentes de maná: ").append(fuentes)
                 .append(" · piezas o tutores de la guía: ").append(piezas).append("\n");
+        if (gemaExilia != null) sb.append("Gemstone Caverns: como no empiezas, ponla en el campo antes del turno 1 exiliando ").append(gemaExilia).append(".\n");
         sb.append("Maná al empezar cada turno (sin contar robos):");
         for (int t = 1; t <= TURNOS; t++) {
             if (primerTurno > 0 && t > primerTurno) break;

@@ -242,6 +242,8 @@ sin-girar: si
 nota: La cuenta incluye 3 de Lion's Eye Diamond: al usarlo descartas la mano, así que lanza antes lo que necesites de ella (o úsalo en respuesta, con el hechizo ya en la pila).
 [mana] Village Bell-Ringer
 entra: enderezar
+[mana] Gemstone Caverns
+color: C
 [mana] Treasonous Ogre
 campo: vida-3
 sin-girar: si

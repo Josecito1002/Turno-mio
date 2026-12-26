@@ -7,6 +7,7 @@ public class Carta {
     public int fuerza;
     public boolean criatura, artefacto, encantamiento, tierra, planeswalker, verde, roja, legendaria;
     public boolean girada, mareada, prisa;
+    public boolean suerte;   // Gemstone Caverns con contador de suerte: da cualquier color
     public int mana;        // maná que da girándola ahora (0 si no da o no puede)
     public boolean daMana;         // tiene alguna habilidad de maná (tierras, artefactos, criaturas)
     public boolean daManaCriatura; // criatura con habilidad de maná (cuenta como "elfo de maná")

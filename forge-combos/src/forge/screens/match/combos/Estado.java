@@ -25,6 +25,7 @@ public class Estado {
     public int vida = 40;
     public int impuesto;     // impuesto de comandante actual de Rocco
     public boolean miTurno, fasePrincipal;
+    public boolean empiezas = true;  // eres el primer jugador (Gemstone Caverns no entra con suerte)
     public int coloresEnCampo;
     /**
      * Cada maná que puedes sacar, con los colores que puede ser: "G", "WUBRG", "C"... Si está vacía (pruebas sin
