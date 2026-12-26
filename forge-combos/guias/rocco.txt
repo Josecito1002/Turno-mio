@@ -433,7 +433,7 @@ paso: {ganar}
 resumen: Maná infinito para lanzar criaturas y entradas/salidas infinitas.
 da: mana-criaturas, fichas-prisa
 piezas: Food Chain; Squee, the Immortal
-requiere: pagar-con-food-chain:Squee, the Immortal; gana-con:Kiki-Jiki, Mirror Breaker + Village Bell-Ringer|Kiki-Jiki, Mirror Breaker + Felidar Guardian|The Jolly Balloon Man + Village Bell-Ringer|Kiki-Jiki, Mirror Breaker + Coercive Recruiter|Shaman of Forgotten Ways
+requiere: pagar-con-food-chain:Squee, the Immortal; gana-con:Kiki-Jiki, Mirror Breaker + Village Bell-Ringer|Kiki-Jiki, Mirror Breaker + Felidar Guardian|The Jolly Balloon Man + Village Bell-Ringer|Kiki-Jiki, Mirror Breaker + Coercive Recruiter
 paso: Exilia a Squee con Food Chain: RRRR solo para criaturas.
 paso: Lanza a Squee desde el exilio con 3 de eso: sobra 1. Repite para maná infinito (cambia de color cuando quieras).
 paso: Exilia a Rocco con Food Chain (mándalo a la zona de mando) y relánzalo: primero busca protección (Voice of Victory, Jennifer Walters o Ranger-Captain of Eos) para que no te respondan.
@@ -446,7 +446,7 @@ nota: Con Lion's Eye Diamond: lanza Food Chain y, con Food Chain en la pila, rom
 resumen: Maná incoloro infinito y entradas/salidas infinitas.
 da: mana-incoloro
 piezas: Karmic Guide; Ashnod's Altar; Felidar Guardian
-requiere: no-en-campo:Felidar Guardian; gana-con:Kiki-Jiki, Mirror Breaker + Village Bell-Ringer|Kiki-Jiki, Mirror Breaker + Felidar Guardian|The Jolly Balloon Man + Village Bell-Ringer|Kiki-Jiki, Mirror Breaker + Coercive Recruiter|Shaman of Forgotten Ways
+requiere: no-en-campo:Felidar Guardian; gana-con:Kiki-Jiki, Mirror Breaker + Village Bell-Ringer|Kiki-Jiki, Mirror Breaker + Felidar Guardian|The Jolly Balloon Man + Village Bell-Ringer|Kiki-Jiki, Mirror Breaker + Coercive Recruiter
 paso: Lanza (o pon) a Felidar Guardian con Karmic Guide en el campo; su habilidad apunta a Karmic Guide.
 paso: Con la habilidad en la pila, sacrifica a Felidar con Ashnod's Altar (2 de maná).
 paso: Karmic parpadea, vuelve y devuelve a Felidar del cementerio; Felidar parpadea a Karmic otra vez. Repite.
@@ -457,7 +457,7 @@ paso: {ganar}
 resumen: Felidar ya está en el campo o en el cementerio: Karmic la devuelve y empieza el bucle.
 da: mana-incoloro
 piezas: Ashnod's Altar
-requiere: en-campo-o-cementerio:Felidar Guardian; entra:Karmic Guide; gana-con:Kiki-Jiki, Mirror Breaker + Village Bell-Ringer|Kiki-Jiki, Mirror Breaker + Felidar Guardian|The Jolly Balloon Man + Village Bell-Ringer|Kiki-Jiki, Mirror Breaker + Coercive Recruiter|Shaman of Forgotten Ways
+requiere: en-campo-o-cementerio:Felidar Guardian; entra:Karmic Guide; gana-con:Kiki-Jiki, Mirror Breaker + Village Bell-Ringer|Kiki-Jiki, Mirror Breaker + Felidar Guardian|The Jolly Balloon Man + Village Bell-Ringer|Kiki-Jiki, Mirror Breaker + Coercive Recruiter
 paso: Si Felidar está en el campo, sacrifícala con Ashnod's Altar primero (2 de maná).
 paso: Karmic Guide entra y devuelve a Felidar; Felidar parpadea a Karmic, que vuelve y la devuelve otra vez si la sacrificas.
 paso: Sacrifica a Felidar con el Altar con la habilidad de Karmic en la pila. Repite: maná incoloro infinito.
@@ -478,7 +478,7 @@ paso: {ganar}
 resumen: Rocco consigue Food Chain (Pia o una Rectora), lo exilias, vuelve a la zona de mando y lo relanzas para buscar a Squee.
 da: mana-criaturas, fichas-prisa
 piezas: Food Chain
-requiere: en-biblioteca:Squee, the Immortal; relanzar-comandante:3; gana-con:Kiki-Jiki, Mirror Breaker + Village Bell-Ringer|Kiki-Jiki, Mirror Breaker + Felidar Guardian|The Jolly Balloon Man + Village Bell-Ringer|Kiki-Jiki, Mirror Breaker + Coercive Recruiter|Shaman of Forgotten Ways
+requiere: en-biblioteca:Squee, the Immortal; relanzar-comandante:3; gana-con:Kiki-Jiki, Mirror Breaker + Village Bell-Ringer|Kiki-Jiki, Mirror Breaker + Felidar Guardian|The Jolly Balloon Man + Village Bell-Ringer|Kiki-Jiki, Mirror Breaker + Coercive Recruiter
 paso: Rocco con X=3 pone a Squee en el campo.
 paso: Exilia a Squee con Food Chain (RRRR) y relánzalo desde el exilio: maná infinito para criaturas.
 paso: Relanza a Rocco las veces que quieras: busca protección y luego a Kiki-Jiki y a Village Bell-Ringer o Felidar Guardian.
