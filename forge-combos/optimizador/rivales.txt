@@ -1,46 +1,84 @@
 # Mesa de cEDH para el optimizador (modo: mesa en tandas.txt). Cuatro mazos meta de edhtop16 (diciembre 2026), de
-# colores distintos; en cada partida se sientan tres al azar. Sus cartas salen de 6 listas de torneo de cada uno
-# (las que juegan al menos la mitad). Solo cuenta su interacción contra tu combo:
-#   contra / contra-gratis: contrahechizos (gratis = Force of Will, Fierce Guardianship, Pact...: no piden maná)
-#   quita / quita-gratis: quitan o regresan una pieza a velocidad instantánea
-#   freno-X: permanentes que no te dejan combear mientras sigan en la mesa (X: c criatura, e encantamiento, a artefacto)
-#   gana: turno medio en que ese mazo gana si nadie lo para (estimado; varía ±1 en cada partida)
-#   azul: si el mazo es azul (Red Elemental Blast y Pyroblast le sirven a tu mazo)
-# Fuera de la lista: Flusterstorm, Dispel, Mental Misstep (no paran criaturas de valor 2 o más), Red Elemental Blast y
-# Pyroblast de ellos (tu mazo no es azul) y Grand Abolisher de ellos (solo actúa en su turno).
+# colores distintos; en cada partida se sientan tres al azar. Las cartas salen de 6 listas de torneo de cada uno y su
+# forma de ganar, de sus primers (edhrec, Commander's Herald, Hipsters of the Coast).
+#
+# Cada rival roba su lista de verdad y gana cuando arma uno de sus combos con el maná que tiene:
+#   combo: pieza + pieza|otra + ... = maná que pide (el comandante incluido si hace falta)
+#   tutor: cada uno consigue una pieza que falte (2 de maná más). robo: cartas extra por turno desde que la ve.
+#   rapido: maná extra cada turno (rocas, criaturas de maná). ritual: maná extra una vez, el turno del combo.
+#   dobla: si (Kinnan) los permanentes de maná que no son tierras dan uno más.
+#   abierto: probabilidad de tener maná abierto para la interacción que no es gratis.
+#   criaturas: si su combo usa criaturas (tus quitas de criaturas lo pueden parar).
+# Interacción: contra / contra-gratis (Force of Will, Fierce Guardianship, Pact...) / contra-nocriatura(-gratis)
+# (Force of Negation, Swan Song, Commandeer: solo hechizos que no son criatura), quita / quita-gratis, y frenos:
+# freno-X (X: c criatura, e encantamiento, a artefacto) que no te dejan combear hasta que los quites.
+# Fuera: Flusterstorm, Dispel, Mental Misstep (no paran tus criaturas), sus Red Elemental Blast (no eres azul).
 
 [rival] Kinnan, Bonder Prodigy
-gana: 6
 azul: si
+abierto: 0.75
+dobla: si
+criaturas: si
 cartas: 99
-contra-gratis: Force of Will; Fierce Guardianship; Pact of Negation; Disrupting Shoal
+combo: Kinnan, Bonder Prodigy + Basalt Monolith + Thrasios, Triton Hero|Finale of Devastation|Hullbreaker Horror|Seedborn Muse = 7
+combo: Kinnan, Bonder Prodigy + Hullbreaker Horror + Sol Ring|Mana Vault|Grim Monolith|Arcane Signet|Talisman of Curiosity|Fellwar Stone|Mox Opal|Mox Amber|Chrome Mox|Mox Diamond|Lotus Petal + Sol Ring|Mana Vault|Grim Monolith|Arcane Signet|Talisman of Curiosity|Fellwar Stone|Mox Opal|Mox Amber|Chrome Mox|Mox Diamond|Lotus Petal = 9
+tutor: Worldly Tutor; Green Sun's Zenith; Chord of Calling; Finale of Devastation; Whir of Invention; Transmute Artifact; Trophy Mage; Wan Shi Tong, Librarian
+robo: Rhystic Study; Mystic Remora; Sylvan Library; The One Ring; Consecrated Sphinx
+rapido: Sol Ring; Mana Vault; Grim Monolith; Arcane Signet; Talisman of Curiosity; Fellwar Stone; Mox Opal; Mox Amber; Chrome Mox; Mox Diamond; Birds of Paradise; Elvish Mystic; Llanowar Elves; Fyndhorn Elves; Delighted Halfling; Springleaf Drum; Ancient Tomb
+ritual: Lotus Petal; Elvish Spirit Guide
+contra-gratis: Force of Will; Fierce Guardianship; Pact of Negation; Disrupting Shoal; Mindbreak Trap
 contra-nocriatura-gratis: Force of Negation
+contra-nocriatura: Swan Song
 contra: An Offer You Can't Refuse
 quita: Chain of Vapor; Sink into Stupor; Hullbreaker Horror
 quita-gratis: Snapback
 
 [rival] Kraum, Ludevic's Opus / Tymna the Weaver
-gana: 6.5
 azul: si
+abierto: 0.9
 cartas: 98
-contra-gratis: Force of Will; Fierce Guardianship; Pact of Negation
-contra-nocriatura-gratis: Force of Negation
+combo: Thassa's Oracle + Demonic Consultation|Tainted Pact = 3
+combo: Underworld Breach + Lion's Eye Diamond + Brain Freeze = 5
+tutor: Demonic Tutor; Vampiric Tutor; Mystical Tutor; Imperial Seal; Diabolic Intent; Enlightened Tutor; Gamble; Intuition; Beseech the Mirror; Wishclaw Talisman; Ad Nauseam; Necropotence; Culling the Weak
+robo: Rhystic Study; Mystic Remora; Esper Sentinel; Smothering Tithe; Faerie Mastermind; Tymna the Weaver
+rapido: Sol Ring; Mana Vault; Arcane Signet; Chrome Mox; Mox Diamond; Mox Opal; Mox Amber; Fellwar Stone; Ancient Tomb; City of Traitors
+ritual: Dark Ritual; Cabal Ritual; Rite of Flame; Lotus Petal; Simian Spirit Guide
+contra-gratis: Force of Will; Fierce Guardianship; Pact of Negation; Mindbreak Trap
+contra-nocriatura-gratis: Force of Negation; Commandeer
+contra-nocriatura: Swan Song
 contra: An Offer You Can't Refuse; Silence; Orim's Chant
-quita: Chain of Vapor; Into the Flood Maw
+quita: Chain of Vapor; Into the Flood Maw; Deflecting Swat
 quita-gratis: Snapback
 
 [rival] Rograkh, Son of Rohgahh / Silas Renn, Seeker Adept
-gana: 5.5
 azul: si
+abierto: 0.6
 cartas: 98
-contra-gratis: Force of Will; Fierce Guardianship; Pact of Negation; Daze
+combo: Thassa's Oracle + Demonic Consultation|Tainted Pact = 3
+combo: Underworld Breach + Lion's Eye Diamond + Brain Freeze = 5
+tutor: Demonic Tutor; Vampiric Tutor; Mystical Tutor; Imperial Seal; Diabolic Intent; Gamble; Beseech the Mirror; Wishclaw Talisman; Ad Nauseam; Necropotence; Necrodominance; Praetor's Grasp; Demonic Counsel; Yawgmoth's Will
+robo: Rhystic Study; Mystic Remora; Wheel of Fortune; Timetwister; Windfall; Gitaxian Probe; Strike It Rich
+rapido: Sol Ring; Mana Vault; Grim Monolith; Arcane Signet; Chrome Mox; Mox Diamond; Mox Opal; Mox Amber; Talisman of Dominance; Springleaf Drum; Ancient Tomb; City of Traitors
+ritual: Dark Ritual; Cabal Ritual; Rite of Flame; Lotus Petal; Simian Spirit Guide; Culling the Weak; Infernal Plunge; Jeska's Will
+contra-gratis: Force of Will; Fierce Guardianship; Pact of Negation; Daze; Mindbreak Trap
+contra-nocriatura-gratis: Commandeer
+contra-nocriatura: Swan Song
 contra: An Offer You Can't Refuse
-quita: Chain of Vapor; Snap
+quita: Chain of Vapor; Snap; Deflecting Swat
 quita-gratis: Snapback
 
 [rival] Tayam, Luminous Enigma
-gana: 7
 azul: no
+abierto: 0.5
+criaturas: si
 cartas: 99
+combo: Tayam, Luminous Enigma + Devoted Druid + Tyvar, Jubilant Brawler|Earthcraft|Cryptolith Rite|Sylvan Safekeeper = 8
+combo: Carrion Feeder + Ashnod's Altar + Young Wolf|Strangleroot Geist = 5
+tutor: Chord of Calling; Green Sun's Zenith; Survival of the Fittest; Vampiric Tutor; Recruiter of the Guard; Ranger-Captain of Eos; Crop Rotation
+robo: Esper Sentinel; Carpet of Flowers
+rapido: Sol Ring; Chrome Mox; Mox Diamond; Birds of Paradise; Avacyn's Pilgrim; Delighted Halfling; Elves of Deep Shadow; Elvish Mystic; Deathrite Shaman; Bloom Tender; Wall of Roots; Badgermole Cub; Faeburrow Elder; Ancient Tomb; Gaea's Cradle
+ritual: Lion's Eye Diamond
+contra: Aven Interrupter
 freno-c: Archon of Emeria; Drannith Magistrate; Opposition Agent; Aven Mindcensor; Ethersworn Canonist
 freno-e: Eidolon of Rhetoric
+freno-a: Disruptor Flute

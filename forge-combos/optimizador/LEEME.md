@@ -25,10 +25,12 @@ Para arrancar 4 tandas (~22 horas en GitHub Actions): cambia `tandas.txt` y súb
 ## Modo mesa (`modo: mesa` en `tandas.txt`)
 
 En vez de medir solo el turno, juega cada partida en una mesa de cuatro contra tres de los mazos de `rivales.txt`
-(Kinnan, Kraum/Tymna, Rograkh/Silas y Tayam, de edhtop16). Los rivales roban sus listas de verdad: en tu turno de combo
-cada uno puede responder con lo que tenga en la mano (contrahechizos y quitas; lo que no es gratis necesita maná
-abierto), sus frenos (Drannith Magistrate, Opposition Agent...) hay que quitarlos antes, y cada rival gana en su turno
-(`gana:`, ±1) si no lo frenas. Tu interacción y protección está en `defensa.txt`: Silence y parecidas, Defense Grid,
-Veil of Summer, Deflecting Swat, las quitas. Se ordena por partidas ganadas, y siempre se quedan al menos
-`defensa-minima` cartas de defensa (sin contar tierras). Los resultados del modo solitario quedaron en
+(Kinnan, Kraum/Tymna, Rograkh/Silas y Tayam, de edhtop16). Cada rival roba su lista y juega como dice su primer: baja su
+maná rápido, roba de más con Rhystic Study y parecidas, usa tutores y gana cuando arma uno de sus combos (Kinnan +
+Basalt Monolith, Thassa's Oracle + Consultation, Underworld Breach + LED + Brain Freeze, Devoted Druid con Tayam...) con
+el maná que tiene. Los demás jugadores, tú incluido, le responden con lo que tengan en la mano, y él se defiende con sus
+contrahechizos. En tu turno de combo te responden ellos (lo que no es gratis necesita maná abierto), sus frenos
+(Drannith Magistrate, Opposition Agent...) hay que quitarlos antes, y tu defensa (`defensa.txt`: Silence y parecidas,
+Defense Grid, Veil of Summer, Deflecting Swat, las quitas) los para. Se ordena por partidas ganadas, y siempre se
+quedan al menos `defensa-minima` cartas de defensa (sin contar tierras). Los resultados del modo solitario quedaron en
 `resultados-solitario/`.

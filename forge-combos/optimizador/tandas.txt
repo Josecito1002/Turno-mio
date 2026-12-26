@@ -6,4 +6,4 @@ minutos: 330
 partidas: 400
 modo: mesa
 defensa-minima: 3
-arranque: 3
+arranque: 4

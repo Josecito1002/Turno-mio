@@ -50,6 +50,7 @@ public class Optimizador {
 
     static Mesa mesa;          // modo mesa: contra tres mazos meta (rivales.txt y defensa.txt)
     static int defensaMinima;  // cartas de interacción o protección que siempre se quedan
+    static String resumen = "";
 
     int defensa(List<String> l) {
         int k = 0;
@@ -118,7 +119,11 @@ public class Optimizador {
             }
             if (l.matches("^defensa-minima:\\s*\\d+.*")) defensaMinima = Integer.parseInt(l.replaceAll("[^0-9]", ""));
         }
-        if (mesa != null) System.out.println("Modo mesa: " + mesa.rivales.size() + " mazos rivales, " + defensaMinima + " de defensa como mínimo");
+        if (mesa != null) {
+            System.out.println("Modo mesa: " + mesa.rivales.size() + " mazos rivales, " + defensaMinima + " de defensa como mínimo");
+            resumen = mesa.resumenRivales(2000);
+            System.out.print(resumen);
+        }
         Optimizador o = new Optimizador(g, cat, partidas);
 
         // cartas que se pueden meter: las de las listas de torneo que el motor sabe usar
@@ -231,7 +236,9 @@ public class Optimizador {
         if (mesa != null) {
             md.append("Rivales (tres al azar en cada partida): ");
             for (int i = 0; i < mesa.rivales.size(); i++) md.append(i > 0 ? ", " : "").append(mesa.rivales.get(i).nombre);
-            md.append(".\n\n");
+            md.append(".\n\nSolos, sin nadie que los pare:\n\n");
+            for (String x : resumen.split("\n")) if (!x.isEmpty()) md.append("- ").append(x).append("\n");
+            md.append("\n");
             md.append(String.format("Tu lista: gana el %.1f%% de las partidas en la mesa; en solitario abre línea de media en el turno %.2f (%d partidas).%n%n", suya.gana, suya.media, suya.n));
         } else md.append(String.format("Tu lista: media turno %.2f, %.1f%% de las partidas abre una línea en el turno 3 o antes, %.1f%% en el 4 o antes (%d partidas).%n%n",
                 suya.media, suya.t3, suya.t4, suya.n));
