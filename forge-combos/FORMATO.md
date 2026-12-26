@@ -147,3 +147,7 @@ tocarlo ves primero las formas de ganar que te quedan.
   (Imperial Recruiter, Formidable Speaker, Ranger-Captain, Pia) ya está en el campo, esa carta hace una copia que vuelve a
   buscar (el número es lo que cuesta; `legendarias` si también copia legendarias).
 - `mano: cradle-1` (Crop Rotation): trae Gaea's Cradle de la biblioteca; da una G por criatura, menos el coste.
+- `[mana]` con `endereza: N` (Formidable Speaker): si está lista, paga N y endereza el permanente que más maná da; se
+  cuenta lo que da de más.
+- `reinicio:` también vale en tutores que buscan al entrar (Formidable Speaker con Wirewood Symbiote): si ya está en el
+  campo, se devuelve a la mano y se vuelve a lanzar.

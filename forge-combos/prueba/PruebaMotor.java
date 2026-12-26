@@ -204,7 +204,14 @@ public class PruebaMotor {
         ConsejoMulligan k3 = ConsejoMulligan.evaluar(m3, guia);
         System.out.println("=== Mulligan, LED + rituales sin rojo: " + k3.corto);
         if (k3.primerTurno == 1) { System.out.println("  FALLO: no debería decir turno 1"); fallos++; }
-        // Jolly copia a Pia (ya en el campo): la copia busca Food Chain
+        // Wirewood devuelve a Formidable Speaker, que vuelve a buscar (Rocco con impuesto 4 pediría 12)
+        Estado ws = estado(8, new String[] {"Silence", "Forest"}, new String[] {"Formidable Speaker", "Wirewood Symbiote", "Village Bell-Ringer"}, nada);
+        ws.impuesto = 4;
+        caso("Wirewood + Formidable Speaker buscan a Kiki", ws, "Kiki-Jiki + Village Bell-Ringer");
+        // Jolly + Bell-Ringer + Altar no pide elfos
+        caso("Jolly + Bell-Ringer + Altar sin elfos", estado(1, nada, new String[] {"The Jolly Balloon Man", "Village Bell-Ringer", "Ashnod's Altar"}, nada),
+                "Jolly Balloon Man + Village Bell-Ringer + Ashnod's Altar", "!Jolly Balloon Man + Village Bell-Ringer");
+                // Jolly copia a Pia (ya en el campo): la copia busca Food Chain
         caso("Jolly copia a Pia por Food Chain", estado(4, new String[] {"Silence"}, new String[] {"The Jolly Balloon Man", "Pia, Aether Ascetic", "Squee, the Immortal"}, nada),
                 "Food Chain + Squee");
         caso("Sin Jolly, Pia en el campo no vuelve a buscar", estado(4, new String[] {"Silence"}, new String[] {"Pia, Aether Ascetic", "Squee, the Immortal"}, nada),

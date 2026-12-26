@@ -79,6 +79,7 @@ fuente: entra
 busca: criatura
 a: mano
 descarta: si
+reinicio: Wirewood Symbiote | Activa Wirewood Symbiote: devuelve a Formidable Speaker (es elfo) a tu mano y vuelve a lanzarla (3)
 paso: Formidable Speaker entra: descarta {desc} y busca a {carta}
 
 [tutor] Ranger-Captain of Eos
@@ -269,6 +270,9 @@ mano: 1
 [mana] Rite of Flame
 color: R
 mano: 1
+[mana] Formidable Speaker
+endereza: 1
+campo: 0
 [mana] Open the Omenpaths
 color: WUBRG
 mano: 1
@@ -332,6 +336,17 @@ requiere: elfo-listo
 paso: En tu fase principal: paga {1} y gira a Jolly Balloon Man para copiar a Village Bell-Ringer.
 paso: La copia endereza todas tus criaturas: el elfo de maná vuelve a pagar el {1} y Jolly vuelve a estar listo.
 paso: Repite: globos con prisa infinitos (y maná si tienes dos o más elfos).
+paso: {ganar}
+
+[linea] Jolly Balloon Man + Village Bell-Ringer + Ashnod's Altar
+resumen: Sin elfos de maná: el Altar paga el {1} de Jolly sacrificando el globo. Maná incoloro infinito.
+da: fichas-prisa, mana-incoloro
+piezas: The Jolly Balloon Man; Village Bell-Ringer; Ashnod's Altar
+extra: 1
+paso: En tu fase principal: paga {1} y gira a Jolly para copiar a Village Bell-Ringer.
+paso: La copia endereza a Jolly. Sacrifica el globo con Ashnod's Altar: 2 incoloros.
+paso: Con 1 de esos vuelve a activar a Jolly; te sobra 1 cada vuelta. Repite: maná incoloro infinito.
+paso: Usa el maná para Rocco con X enorme (busca a Kiki-Jiki) o para Shaman of Forgotten Ways.
 paso: {ganar}
 
 [linea] Jolly Balloon Man + Coercive Recruiter

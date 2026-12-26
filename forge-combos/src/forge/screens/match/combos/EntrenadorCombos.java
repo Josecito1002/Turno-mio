@@ -433,6 +433,13 @@ public final class EntrenadorCombos {
 
         int manaCampo = proximo ? 0 : p.getManaPool().totalMana();
         agregar(e.unidades, "WUBRG", manaCampo); // la reserva: no se sabe de qué color, se cuenta como cualquiera
+        int mejorMana = 0;          // para Formidable Speaker: el permanente que más maná da
+        String mejorColor = "WUBRG";
+        int endereza = -1;
+        for (Card c : p.getCardsIn(ZoneType.Battlefield)) {
+            Guia.Mana me = g.mana.get(c.getName());
+            if (me != null && me.endereza >= 0 && (proximo || (!c.isTapped() && !c.isSick()))) endereza = endereza < 0 ? me.endereza : Math.min(endereza, me.endereza);
+        }
         for (Card c : p.getCardsIn(ZoneType.Battlefield)) {
             Carta k = carta(c);
             if (proximo) { k.girada = false; k.mareada = false; }
@@ -448,6 +455,10 @@ public final class EntrenadorCombos {
                 manaCampo += k.mana;
                 String col = m != null && m.color != null ? m.color : coloresQueDa(c);
                 if (c.getCounters(forge.game.card.CounterEnumType.LUCK) > 0) col = "WUBRG"; // Gemstone Caverns con suerte
+                if (k.mana > mejorMana && !sinGirar && (m == null || m.endereza < 0)) {
+                    mejorMana = k.mana;
+                    mejorColor = col.equals("*") ? (cadaColor.length() > 0 ? cadaColor.substring(0, 1) : "G") : col;
+                }
                 if (col.equals("*")) {
                     // Bloom Tender / Faeburrow Elder: un maná de cada color entre tus permanentes
                     // (lo que pase del número de colores es la G extra de Badgermole Cub)
@@ -464,6 +475,12 @@ public final class EntrenadorCombos {
                 }
             }
             e.campo.add(k);
+        }
+        if (endereza >= 0 && mejorMana > endereza) {
+            // Formidable Speaker: paga {1}, gira y endereza el permanente que más maná da, y vuelve a girarlo
+            int gana = mejorMana - endereza;
+            manaCampo += gana;
+            agregar(e.unidades, mejorColor, gana);
         }
         boolean tierraEnMano = false;
         int extra = 0;

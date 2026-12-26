@@ -379,6 +379,10 @@ public class MotorCombos {
                     }
                     // ya en el campo: Kiki-Jiki o Jolly hacen una copia que vuelve a buscar
                     Carta yaEsta = e.enCampo(t.carta);
+                    // o Wirewood Symbiote la devuelve a la mano (es elfo) y se vuelve a lanzar
+                    if (yaEsta != null && !veto2.contains(t.carta) && t.reinicioCarta != null && e.enCampo(t.reinicioCarta) != null && !veto2.contains(t.reinicioCarta)) {
+                        bases.add(new Ruta(coste + yaEsta.vm, t.reinicioPaso, t.carta, t.reinicioCarta).conPips(yaEsta.pips));
+                    }
                     if (yaEsta != null && !veto2.contains(t.carta)) {
                         for (Guia.Copia cp : g.copias) {
                             Carta k = e.enCampo(cp.carta);
