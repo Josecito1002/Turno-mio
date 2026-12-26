@@ -17,7 +17,7 @@ Resultados en `resultados/`: `mejores.md` (para leer), `mejor-lista.txt` (para i
 
 Para arrancar 4 tandas (~22 horas en GitHub Actions): cambia `tandas.txt` y súbelo. Para correrlo en tu PC:
 
-    javac -encoding UTF-8 -d /tmp/opt src/forge/screens/match/combos/{Carta,Estado,Linea,Guia,MotorCombos,ConsejoMulligan}.java optimizador/src/forge/screens/match/combos/*.java
+    javac -encoding UTF-8 -d /tmp/opt src/forge/screens/match/combos/{Carta,Estado,Linea,Guia,MotorCombos,ConsejoMulligan,Pago}.java optimizador/src/forge/screens/match/combos/*.java
     java -cp /tmp/opt forge.screens.match.combos.Optimizador guias/rocco.txt optimizador/cartas.tsv optimizador/mazo.txt optimizador/excluidas.txt optimizador/resultados 60 400
 
 (desde la carpeta forge-combos; 60 = minutos, 400 = partidas por lista).

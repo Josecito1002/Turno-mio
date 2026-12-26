@@ -2,4 +2,4 @@
 # minutos: lo que dura cada tanda buscando (GitHub corta a las 6 horas). partidas: partidas por lista probada.
 minutos: 330
 partidas: 400
-arranque: 1
+arranque: 2

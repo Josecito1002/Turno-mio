@@ -658,6 +658,20 @@ public class MotorCombos {
                     base.usa.addAll(Arrays.asList(cartas));
                     break;
                 }
+                case "gana-con": {
+                    // la línea deja maná pero para ganar hay que buscar más piezas: alguna combinación tiene que seguir a tu alcance
+                    boolean alguna = false;
+                    for (String alt : cartas) {
+                        boolean todas = true;
+                        for (String c : alt.split("\\s*\\+\\s*")) {
+                            if (c.isEmpty()) continue;
+                            if (e.enBiblioteca(c) == null && e.enMano(c) == null && e.enCampo(c) == null && e.enMando(c) == null) todas = false;
+                        }
+                        if (todas) { alguna = true; break; }
+                    }
+                    if (!alguna) { cerrar(l, "no te queda con qué ganar después: falta alguna de " + o(cartas), pasos); return; }
+                    break;
+                }
                 case "alguna-en-biblioteca": {
                     boolean alguna = false;
                     for (String c : cartas) if (e.enBiblioteca(c) != null) { alguna = true; base.usa.add(c); }

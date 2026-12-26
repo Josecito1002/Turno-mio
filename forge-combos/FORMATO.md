@@ -139,6 +139,7 @@ tocarlo ves primero las formas de ganar que te quedan.
 - Tutor `desde: cementerio` (o `biblioteca, cementerio`): de dónde saca la carta. Karmic Guide devuelve criaturas del
   cementerio; Finale of Devastation busca en los dos sitios. Sin `desde`, solo biblioteca.
 - Requisitos de línea `en-cementerio:Carta` y `en-campo-o-cementerio:Carta`.
+- Requisito `gana-con:A + B|C + D|E`: la línea deja maná pero para ganar hay que buscar más cartas. Se abre solo si alguna combinación (cartas unidas con `+`) sigue en la mano, la biblioteca, el campo o la zona de mando.
 - Requisito `relanzar-comandante: X`: la ruta deja al comandante en el campo y Food Chain; se exilia al comandante (y lo
   que dejó la ruta, como Pia) y se relanza desde la zona de mando con ese X, impuesto incluido.
 - Para sacrificar (Eldritch Evolution, Pod, Vivien) ahora también sirven criaturas de la mano que no sean piezas y el
