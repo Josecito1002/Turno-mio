@@ -278,6 +278,7 @@ campo: colores
 campo: 2
 [mana] Orcish Lumberjack
 campo: 2
+sacrifica: Forest
 [mana] Tinder Wall
 color: R
 campo: 2

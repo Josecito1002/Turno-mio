@@ -155,4 +155,5 @@ tocarlo ves primero las formas de ganar que te quedan.
 - `[mana]` con `un-color: si` (Lion's Eye Diamond): todo lo que da sale de un mismo color.
 - `[mana]` con `gratis: si`: se usa sin pagar su coste aunque tenga valor de maná (Simian y Elvish Spirit Guide).
 - `[mana]` con `no-endereza: si`: no se endereza en tu paso de enderezar (Grim Monolith, Mana Vault). Si está girada, el entrenador no cuenta su maná para el próximo turno.
+- `[mana]` con `sacrifica: Forest`: para dar maná pide sacrificar un permanente de ese tipo (Orcish Lumberjack). Si no tienes uno en el campo, no cuenta su maná, y Village Bell-Ringer no lo repite.
 - `mano: pacto-esg` (Summoner's Pact): busca Elvish Spirit Guide y la exilias por una G.

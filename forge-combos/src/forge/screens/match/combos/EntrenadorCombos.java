@@ -385,6 +385,13 @@ public final class EntrenadorCombos {
     }
 
     /** Chrome Mox (y parecidos): da los colores de la carta exiliada con él. "" si no da nada; null si no es de impronta. */
+    /** Hay un permanente tuyo de ese tipo (Forest) para sacrificar; para el próximo turno vale también una tierra de ese tipo en la mano. */
+    static boolean tieneTipo(Player p, String tipo, boolean proximo) {
+        for (Card c : p.getCardsIn(ZoneType.Battlefield)) if (c.getType().hasStringType(tipo)) return true;
+        if (proximo) for (Card c : p.getCardsIn(ZoneType.Hand)) if (c.isLand() && c.getType().hasStringType(tipo)) return true;
+        return false;
+    }
+
     static String coloresImpronta(final Card c) {
         boolean deImpronta = c.getName().equals("Chrome Mox");
         for (SpellAbility sa : c.getManaAbilities()) {
@@ -558,7 +565,8 @@ public final class EntrenadorCombos {
             boolean sigueGirada = proximo && c.isTapped() && m != null && m.noEndereza; // Grim Monolith, Mana Vault
             if (proximo) { k.girada = sigueGirada; k.mareada = false; }
             boolean sinGirar = m != null && m.sinGirar;
-            if (c.isCreature() && (proximo || !c.isSick()) && !sinGirar && !c.getManaAbilities().isEmpty()) {
+            boolean sinSacrificio = m != null && m.sacrifica != null && !tieneTipo(p, m.sacrifica, proximo);
+            if (c.isCreature() && (proximo || !c.isSick()) && !sinGirar && (m == null || m.sacrifica == null) && !c.getManaAbilities().isEmpty()) {
                 // la giras para pagar y Village Bell-Ringer la endereza: da su maná otra vez
                 e.manaEnderezable += valor(m == null ? null : m.campo, criaturas, e.coloresEnCampo, manoRival, 1) + extraElfo;
             }
@@ -568,6 +576,7 @@ public final class EntrenadorCombos {
                 String col = m != null && m.color != null ? m.color : coloresQueDa(c);
                 if (coloresImpronta(c) != null) col = coloresImpronta(c); // Chrome Mox: el color de lo exiliado
                 if (col.isEmpty()) k.mana = 0;   // Chrome Mox sin impronta (o con una incolora)
+                if (sinSacrificio) k.mana = 0;   // Orcish Lumberjack sin un Forest que sacrificar
                 manaCampo += k.mana;
                 if (c.getCounters(forge.game.card.CounterEnumType.LUCK) > 0) col = "WUBRG"; // Gemstone Caverns con suerte
                 if (k.mana > mejorMana && !sinGirar && (m == null || m.endereza < 0)) {
