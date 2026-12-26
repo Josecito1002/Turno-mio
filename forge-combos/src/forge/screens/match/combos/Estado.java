@@ -37,6 +37,36 @@ public class Estado {
     public boolean alcanzanColores(String pips) {
         if (unidades.isEmpty() || pips.isEmpty()) return true;
         if (pips.length() > unidades.size()) return false;
+        // unidades "=a...": las de una misma fuente que da todo de un solo color (Lion's Eye Diamond): se prueba cada color
+        java.util.List<Character> grupos = new java.util.ArrayList<>();
+        for (String u : unidades) if (u.startsWith("=") && u.length() > 1 && !grupos.contains(u.charAt(1))) grupos.add(u.charAt(1));
+        if (!grupos.isEmpty()) return conGrupos(pips, grupos, 0, new java.util.HashMap<>());
+        return emparejar(pips);
+    }
+
+    private boolean conGrupos(String pips, java.util.List<Character> grupos, int i, java.util.Map<Character, Character> elegido) {
+        if (i == grupos.size()) {
+            java.util.List<String> copia = new java.util.ArrayList<>(unidades);
+            unidades.clear();
+            for (String u : copia) {
+                if (u.startsWith("=") && u.length() > 1) {
+                    char c = elegido.get(u.charAt(1));
+                    unidades.add(u.substring(2).indexOf(c) >= 0 ? String.valueOf(c) : "");
+                } else unidades.add(u);
+            }
+            boolean ok = emparejar(pips);
+            unidades.clear();
+            unidades.addAll(copia);
+            return ok;
+        }
+        for (char c : "WUBRG".toCharArray()) {
+            elegido.put(grupos.get(i), c);
+            if (conGrupos(pips, grupos, i + 1, elegido)) return true;
+        }
+        return false;
+    }
+
+    private boolean emparejar(String pips) {
         int[] duenio = new int[unidades.size()];
         java.util.Arrays.fill(duenio, -1);
         for (int i = 0; i < pips.length(); i++) {
@@ -60,7 +90,7 @@ public class Estado {
         StringBuilder sb = new StringBuilder();
         for (char c : "WUBRG".toCharArray()) {
             int n = 0;
-            for (String u : unidades) if (u.indexOf(c) >= 0) n++;
+            for (String u : unidades) if (u.indexOf(c, u.startsWith("=") ? 2 : 0) >= 0) n++;
             if (n == 0 && (c == 'U' || c == 'B')) continue;
             if (sb.length() > 0) sb.append(" · ");
             sb.append(c).append(' ').append(n);

@@ -58,7 +58,8 @@ public class Guia {
         public String entra;          // maná que da al entrar al campo por cualquier vía (Rocco, Pod...): número, sticker o enderezar
         public boolean sinGirar;
         public int extraPorElfo;
-        public int endereza = -1;     // {N},{T}: endereza otro permanente (Formidable Speaker): repite el mejor maná del campo
+        public int endereza = -1;
+        public boolean unColor;       // todo lo que da es de un solo color (Lion's Eye Diamond: tres de un color)     // {N},{T}: endereza otro permanente (Formidable Speaker): repite el mejor maná del campo
     }
 
     public static class LineaDef {
@@ -256,6 +257,7 @@ public class Guia {
                 case "nota": m.nota = v; return true;
                 case "entra": m.entra = v.toLowerCase().trim(); return true;
                 case "endereza": m.endereza = entero(v, n); return true;
+                case "un-color": m.unColor = si(v); return true;
                 case "color": m.color = v.toUpperCase().replaceAll("[^WUBRGC]", ""); return true;
                 default: return false;
             }

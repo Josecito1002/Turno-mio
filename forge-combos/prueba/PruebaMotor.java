@@ -204,7 +204,14 @@ public class PruebaMotor {
         ConsejoMulligan k3 = ConsejoMulligan.evaluar(m3, guia);
         System.out.println("=== Mulligan, LED + rituales sin rojo: " + k3.corto);
         if (k3.primerTurno == 1) { System.out.println("  FALLO: no debería decir turno 1"); fallos++; }
-        // Wirewood devuelve a Formidable Speaker, que vuelve a buscar (Rocco con impuesto 4 pediría 12)
+        // Lion's Eye Diamond da tres de UN color: con 1 más de reserva no paga R, G y W de Rocco
+        Estado led1 = colores(estado(4, new String[] {"Thunderclap", "Jennifer Walters"}, new String[] {"*Arena Rector", "Lion's Eye Diamond"}, nada),
+                "WUBRG", "=aWUBRG", "=aWUBRG", "=aWUBRG");
+        caso("LED de un solo color + 1: Rocco X=1 no se paga", led1, "!Vivien on the Hunt (Arena Rector)");
+        Estado led2 = colores(estado(5, new String[] {"Thunderclap", "Jennifer Walters"}, new String[] {"*Arena Rector", "Lion's Eye Diamond"}, nada),
+                "G", "W", "=aRUBGW", "=aWUBRG", "=aWUBRG");
+        caso("LED rojo + G + W: Rocco X=1 sí", led2, "Vivien on the Hunt (Arena Rector)");
+                // Wirewood devuelve a Formidable Speaker, que vuelve a buscar (Rocco con impuesto 4 pediría 12)
         Estado ws = estado(8, new String[] {"Silence", "Forest"}, new String[] {"Formidable Speaker", "Wirewood Symbiote", "Village Bell-Ringer"}, nada);
         ws.impuesto = 4;
         caso("Wirewood + Formidable Speaker buscan a Kiki", ws, "Kiki-Jiki + Village Bell-Ringer");

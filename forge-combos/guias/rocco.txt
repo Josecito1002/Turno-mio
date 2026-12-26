@@ -293,6 +293,7 @@ campo: 0
 [mana] Lion's Eye Diamond
 campo: 3
 sin-girar: si
+un-color: si
 nota: La cuenta incluye 3 de Lion's Eye Diamond: al usarlo descartas la mano, así que lanza antes lo que necesites de ella (o úsalo en respuesta, con el hechizo ya en la pila).
 [mana] Village Bell-Ringer
 entra: enderezar

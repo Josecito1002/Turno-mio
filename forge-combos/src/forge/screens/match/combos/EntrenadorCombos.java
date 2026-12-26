@@ -433,6 +433,7 @@ public final class EntrenadorCombos {
 
         int manaCampo = proximo ? 0 : p.getManaPool().totalMana();
         agregar(e.unidades, "WUBRG", manaCampo); // la reserva: no se sabe de qué color, se cuenta como cualquiera
+        int grupo = 0;              // fuentes de un solo color (Lion's Eye Diamond)
         int mejorMana = 0;          // para Formidable Speaker: el permanente que más maná da
         String mejorColor = "WUBRG";
         int endereza = -1;
@@ -463,6 +464,8 @@ public final class EntrenadorCombos {
                     // Bloom Tender / Faeburrow Elder: un maná de cada color entre tus permanentes
                     // (lo que pase del número de colores es la G extra de Badgermole Cub)
                     for (int i = 0; i < k.mana; i++) e.unidades.add(i < cadaColor.length() ? String.valueOf(cadaColor.charAt(i)) : "G");
+                } else if (m != null && m.unColor) {
+                    agregar(e.unidades, "=" + (char) ('a' + grupo++) + col, k.mana);
                 } else {
                     int extraG = c.isCreature() && !sinGirar && k.mana > 0 ? extraElfo : 0;
                     agregar(e.unidades, col, k.mana - extraG);

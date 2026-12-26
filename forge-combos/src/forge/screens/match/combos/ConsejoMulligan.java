@@ -259,7 +259,7 @@ public class ConsejoMulligan {
             e.rapidasMano.add(c.nombre);
         }
         // el maná del LED llega al final: lo que haya en la mano ya se lanzó o se descarta, así que no paga rituales
-        if (led != null) for (int i = valor(led, 0); i > 0; i--) u.add("WUBRG");
+        if (led != null) for (int i = valor(led, 0); i > 0; i--) u.add("=lWUBRG"); // tres de un mismo color
         e.unidades.addAll(u);
         e.manaCampo = u.size();
         e.manaMano = 0;
