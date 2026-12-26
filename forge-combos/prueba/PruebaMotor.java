@@ -170,6 +170,16 @@ public class PruebaMotor {
         ld.manaConNota = 3;
         caso("LED pagaría a Rocco X=4 pero descarta Infernal Plunge", ld, "!Vivien on the Hunt (Arena Rector)");
 
+        // Village Bell-Ringer entra y endereza a tus elfos: Nature's Rhythm por Bell-Ringer primero, luego Rocco X=5 por Kiki
+        Estado vb = estado(10, new String[] {"Shaman of Forgotten Ways", "Jeska's Will", "Ruby, Daring Tracker", "Grim Monolith", "Nature's Rhythm"}, new String[] {"Avacyn's Pilgrim", "Faeburrow Elder", "Temple Garden"}, nada);
+        vb.manaEnderezable = 3;
+        caso("Bell-Ringer endereza 3 de maná, 10 de maná, Rocco en mando", vb, "Kiki-Jiki + Village Bell-Ringer", "Vivien on the Hunt (Arena Rector)");
+
+        // Rocco X=3 trae a _____ Goblin (5 R al entrar) y es la criatura de 3 para Birthing Pod
+        Estado gb = estado(7, new String[] {"Birthing Pod", "Plains"}, nada, nada);
+        gb.vocalesSticker = 5;
+        caso("Pod en mano, Rocco en mando, 7 de maná: Rocco trae al Goblin de sacrificio", gb, "Birthing Pod");
+
         // consejo de mulligan
         Estado m1 = estado(0, new String[] {"Forest", "Temple Garden", "Plains", "Birds of Paradise", "Pia, Aether Ascetic", "Squee, the Immortal", "Sol Ring"}, nada, nada);
         ConsejoMulligan k1 = ConsejoMulligan.evaluar(m1, guia);

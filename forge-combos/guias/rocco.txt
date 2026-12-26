@@ -118,6 +118,11 @@ coste: 0
 requiere: otra-roja
 paso: Evoca a Fury exiliando otra carta roja de tu mano y hazle daño a {victima}
 
+[matar] Fury
+fuente: entra
+coste: 0
+paso: Fury entra: hazle daño a {victima} (y reparte el resto entre las criaturas del rival)
+
 [matar] Pyrokinesis
 fuente: mano
 coste: 0
@@ -222,8 +227,10 @@ color: R
 campo: 2
 mano: 1
 sin-girar: si
+entra: 2
 [mana] Wild Cantor
 sin-girar: si
+entra: 1
 [mana] Lotus Petal
 mano: 1
 sin-girar: si
@@ -233,6 +240,8 @@ campo: 0
 campo: 3
 sin-girar: si
 nota: La cuenta incluye 3 de Lion's Eye Diamond: al usarlo descartas la mano, así que lanza antes lo que necesites de ella (o úsalo en respuesta, con el hechizo ya en la pila).
+[mana] Village Bell-Ringer
+entra: enderezar
 [mana] Treasonous Ogre
 campo: vida-3
 sin-girar: si
@@ -254,6 +263,7 @@ mano: 2
 [mana] _____ Goblin
 color: R
 mano: sticker-3
+entra: sticker
 [mana] Chrome Mox
 mano: 1
 [mana] Jeska's Will

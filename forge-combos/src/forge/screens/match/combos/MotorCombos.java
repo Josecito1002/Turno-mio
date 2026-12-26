@@ -2,6 +2,7 @@ package forge.screens.match.combos;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -293,7 +294,38 @@ public class MotorCombos {
         if (e.enBiblioteca(n) != null && prof > 0) out.addAll(tutores(n, c, prof, veto));
         out.removeIf(r -> r == null || !libre(r, veto));
         for (Ruta r : out) r.usa.add(n);
+        // lo que da al entrar (_____ Goblin, Tinder Wall, Village Bell-Ringer...): se resta después de pagar la ruta
+        int da = manaAlEntrar(n);
+        if (da > 0) {
+            List<Ruta> con = new ArrayList<>();
+            for (Ruta r : out) {
+                Ruta x = r.mas(new Ruta(-da, textoEntra(n, da)));
+                con.add(x != null ? x : r);
+            }
+            out = con;
+        }
         return mejores(out, 12);
+    }
+
+    /** Maná que da la carta al entrar al campo (0 si nada, o si ya se contó como maná de la mano). */
+    private int manaAlEntrar(String n) {
+        Guia.Mana m = g.mana.get(n);
+        if (m == null || m.entra == null || e.rapidasMano.contains(n)) return 0;
+        switch (m.entra) {
+            case "sticker": return e.vocalesSticker;
+            case "enderezar": return e.manaEnderezable;
+            default:
+                try { return Math.max(0, Integer.parseInt(m.entra)); } catch (NumberFormatException ex) { return 0; }
+        }
+    }
+
+    private String textoEntra(String n, int da) {
+        Guia.Mana m = g.mana.get(n);
+        String cn = corto(n);
+        if ("enderezar".equals(m.entra)) return cn + " entra: endereza tus criaturas de maná y vuelve a girarlas (" + da + " más)";
+        if ("sticker".equals(m.entra)) return cn + " entra: ponle tu sticker de nombre con más vocales y te da " + da + " R";
+        String col = m.color != null && !m.color.isEmpty() ? " " + m.color.substring(0, 1).repeat(da) : "";
+        return cn + " entra: te da " + da + " de maná" + col;
     }
 
     private List<Ruta> tutores(String n, Carta c, int prof, Set<String> veto) {
@@ -472,6 +504,12 @@ public class MotorCombos {
         if (!faltan.isEmpty()) return new ArrayList<>();
         List<Ruta> todas = new ArrayList<>();
         buscar(ops, 0, base, todas);
+        if (ops.size() > 1) {
+            // al revés también: lo que devuelve maná al entrar (Bell-Ringer, Goblin) conviene hacerlo primero
+            List<List<Ruta>> rev = new ArrayList<>(ops);
+            Collections.reverse(rev);
+            buscar(rev, 0, base, todas);
+        }
         return mejores(todas, 10);
     }
 
@@ -701,6 +739,18 @@ public class MotorCombos {
         Set<String> v = new HashSet<>(r.usa);
         List<Ruta> fs = forraje(vm, true, v);
         if (!fs.isEmpty()) return r.mas(fs.get(0));
+        // o traer una criatura de ese valor de la biblioteca (Rocco con X=vm), mejor si da maná al entrar
+        List<Ruta> traidas = new ArrayList<>();
+        for (Carta c : e.biblioteca) {
+            if (!c.criatura || c.vm != vm || v.contains(c.nombre) || piezasLinea.contains(c.nombre)) continue;
+            for (Ruta t : alCampo(c.nombre, 1, true, v)) {
+                // primero (así su maná al entrar ayuda a pagar lo demás)
+                Ruta tt = t.mas(new Ruta(0, corto(c.nombre) + " es tu criatura de " + vm + " para sacrificar en el paso que la pide"));
+                Ruta x = tt == null ? null : tt.mas(r);
+                if (x != null) traidas.add(x);
+            }
+        }
+        if (!traidas.isEmpty()) { traidas.sort(POR_COSTE); return traidas.get(0); }
         Guia.Tutor t = g.tutor(g.comandante);
         if (cmd != null && cmd.vm == vm && t != null && !r.usa.contains(g.comandante)) {
             for (Ruta rc : lanzarComandante(t, t.costeBase)) {

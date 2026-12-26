@@ -51,6 +51,7 @@ public class Guia {
 
     public static class Mana {
         public String campo, mano, nota, color;
+        public String entra;          // maná que da al entrar al campo por cualquier vía (Rocco, Pod...): número, sticker o enderezar
         public boolean sinGirar;
         public int extraPorElfo;
     }
@@ -227,6 +228,7 @@ public class Guia {
                 case "sin-girar": m.sinGirar = si(v); return true;
                 case "extra-por-elfo": m.extraPorElfo = entero(v, n); return true;
                 case "nota": m.nota = v; return true;
+                case "entra": m.entra = v.toLowerCase().trim(); return true;
                 case "color": m.color = v.toUpperCase().replaceAll("[^WUBRGC]", ""); return true;
                 default: return false;
             }

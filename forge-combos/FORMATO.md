@@ -77,6 +77,7 @@ color: R               # de qué color es ese maná (W U B R G, C = incoloro). S
 ```
 
 `mano: mano-rival-3` = cartas en la mano rival más grande menos 3 (Jeska's Will).
+`entra: 2` = maná que da al entrar al campo por cualquier vía (Rocco, Pod, Vivien); también `entra: sticker` (_____ Goblin) y `entra: enderezar` (Village Bell-Ringer: lo que dan tus criaturas de maná giradas).
 `mano: sticker-3` = vocales distintas de tu mejor sticker de nombre menos 3 (_____ Goblin); lo lee de tus hojas de la partida.
 `campo: vida-3` = un maná por cada 3 de vida, sin bajar de 1 de vida (Treasonous Ogre).
 

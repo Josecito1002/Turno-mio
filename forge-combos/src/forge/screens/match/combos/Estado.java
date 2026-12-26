@@ -19,7 +19,8 @@ public class Estado {
     /** Maná del campo que tiene un precio (como Lion's Eye Diamond) y su aviso. */
     public int manaConNota;
     public final List<String> notasMana = new ArrayList<>();
-    public int vocalesSticker = 4;   // _____ Goblin: vocales distintas del mejor sticker de nombre que tienes a mano
+    public int vocalesSticker = 4;
+    public int manaEnderezable;      // lo que darían tus criaturas de maná ya giradas si se enderezan (Village Bell-Ringer)   // _____ Goblin: vocales distintas del mejor sticker de nombre que tienes a mano
     public final List<String> notasManaCartas = new ArrayList<>(); // las cartas de ese maná (Lion's Eye Diamond)
     public int vida = 40;
     public int impuesto;     // impuesto de comandante actual de Rocco

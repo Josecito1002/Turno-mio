@@ -36,7 +36,7 @@ public class ConsejoMulligan {
         if (c.tierra) return false;
         Guia.Mana m = datos(c);
         if (m != null && m.nota != null) return false; // como Lion's Eye Diamond: descarta la mano, no sirve para planear
-        if (m != null && m.campo != null) return true;
+        if (m != null && m.campo != null) return !m.campo.trim().equals("0");
         return c.daMana || c.daManaCriatura;
     }
 

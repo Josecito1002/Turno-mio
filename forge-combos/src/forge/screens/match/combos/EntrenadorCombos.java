@@ -417,6 +417,10 @@ public final class EntrenadorCombos {
             if (proximo) { k.girada = false; k.mareada = false; }
             Guia.Mana m = g.mana.get(c.getName());
             boolean sinGirar = m != null && m.sinGirar;
+            if (c.isCreature() && (proximo || !c.isSick()) && !sinGirar && !c.getManaAbilities().isEmpty()) {
+                // la giras para pagar y Village Bell-Ringer la endereza: da su maná otra vez
+                e.manaEnderezable += valor(m == null ? null : m.campo, criaturas, e.coloresEnCampo, manoRival, 1) + extraElfo;
+            }
             if (!c.getManaAbilities().isEmpty() && (proximo || sinGirar || (!c.isTapped() && !c.isSick()))) {
                 k.mana = valor(m == null ? null : m.campo, criaturas, e.coloresEnCampo, manoRival, 1);
                 if (c.isCreature() && !sinGirar && k.mana > 0) k.mana += extraElfo;
