@@ -216,15 +216,31 @@ public class MotorCombos {
         for (Guia.Matar m : g.matar) utiles.add(m.carta);
         utiles.addAll(e.rapidasMano); // ni el maná que ya se contó (Grim Monolith, rituales)
         for (Carta c : e.mano) if (g.mana.containsKey(c.nombre)) utiles.add(c.nombre);
-        for (int pasada = 0; pasada < 3; pasada++) {
+        for (int pasada = 0; pasada < 4; pasada++) {
             for (Carta c : e.mano) {
-                if (c.nombre.equals(tutor) || veto.contains(c.nombre) || piezas.contains(c.nombre)) continue;
+                if (c.nombre.equals(tutor) || veto.contains(c.nombre)) continue;
+                if (pasada == 2) {
+                    // una pieza que esta ruta no usa (si luego la usa, la ruta no junta las cartas y se descarta)
+                    if (piezas.contains(c.nombre) && !e.rapidasMano.contains(c.nombre) && !g.mana.containsKey(c.nombre)) return c.nombre;
+                    continue;
+                }
+                if (piezas.contains(c.nombre)) continue;
                 if (pasada == 0 && !c.tierra) continue;
                 if (pasada == 1 && utiles.contains(c.nombre)) continue;
                 return c.nombre;
             }
         }
         return null;
+    }
+
+    /** Maná que ya se contó de una carta de la mano que se descarta: hay que reponerlo. */
+    private int costeDescarte(String carta) {
+        if (!e.rapidasMano.contains(carta)) return 0;
+        Integer n = e.manaDeMano.get(carta);
+        if (n != null) return n;
+        Guia.Mana m = g.mana.get(carta);
+        if (m == null || m.mano == null) return 1;
+        try { return Math.max(0, Integer.parseInt(m.mano.trim())); } catch (NumberFormatException ex) { return 1; }
     }
 
     private String claveDescarte(String carta) {
@@ -418,7 +434,7 @@ public class MotorCombos {
                 if (t.descarta) {
                     String d = descarte(t.carta, r.usa);
                     if (d == null) continue;
-                    r = r.mas(new Ruta(0, texto(paso, "desc", corto(d)), claveDescarte(d)));
+                    r = r.mas(new Ruta(costeDescarte(d), texto(paso, "desc", corto(d)), claveDescarte(d)));
                     if (r == null) continue;
                 } else {
                     r = r.paso(0, paso);

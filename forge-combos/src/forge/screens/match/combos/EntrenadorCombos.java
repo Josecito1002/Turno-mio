@@ -455,18 +455,19 @@ public final class EntrenadorCombos {
         int endereza = -1;
         for (Card c : p.getCardsIn(ZoneType.Battlefield)) {
             Guia.Mana me = g.mana.get(c.getName());
-            if (me != null && me.endereza >= 0 && (proximo || (!c.isTapped() && !c.isSick()))) endereza = endereza < 0 ? me.endereza : Math.min(endereza, me.endereza);
+            if (me != null && me.endereza >= 0 && ((proximo && !(c.isTapped() && me.noEndereza)) || (!c.isTapped() && !c.isSick()))) endereza = endereza < 0 ? me.endereza : Math.min(endereza, me.endereza);
         }
         for (Card c : p.getCardsIn(ZoneType.Battlefield)) {
             Carta k = carta(c);
-            if (proximo) { k.girada = false; k.mareada = false; }
             Guia.Mana m = g.mana.get(c.getName());
+            boolean sigueGirada = proximo && c.isTapped() && m != null && m.noEndereza; // Grim Monolith, Mana Vault
+            if (proximo) { k.girada = sigueGirada; k.mareada = false; }
             boolean sinGirar = m != null && m.sinGirar;
             if (c.isCreature() && (proximo || !c.isSick()) && !sinGirar && !c.getManaAbilities().isEmpty()) {
                 // la giras para pagar y Village Bell-Ringer la endereza: da su maná otra vez
                 e.manaEnderezable += valor(m == null ? null : m.campo, criaturas, e.coloresEnCampo, manoRival, 1) + extraElfo;
             }
-            if (!c.getManaAbilities().isEmpty() && (proximo || sinGirar || (!c.isTapped() && !c.isSick()))) {
+            if (!c.getManaAbilities().isEmpty() && !sigueGirada && (proximo || sinGirar || (!c.isTapped() && !c.isSick()))) {
                 k.mana = valor(m == null ? null : m.campo, criaturas, e.coloresEnCampo, manoRival, 1);
                 if (c.isCreature() && !sinGirar && k.mana > 0) k.mana += extraElfo;
                 manaCampo += k.mana;
@@ -516,6 +517,7 @@ public final class EntrenadorCombos {
                 extra += r;
                 agregar(e.unidades, m.color != null ? m.color : "WUBRG", r);
                 e.rapidasMano.add(c.getName());
+                e.manaDeMano.put(c.getName(), r);
             }
         }
         if (e.miTurno && e.fasePrincipal && tierraEnMano && (proximo || p.getLandsPlayedThisTurn() < p.getMaxLandPlays())) {
@@ -536,6 +538,7 @@ public final class EntrenadorCombos {
             agregar(e.unidades, m.color != null ? m.color : "WUBRG", k.vm + r);
             extra += r;
             e.rapidasMano.add(k.nombre);
+            e.manaDeMano.put(k.nombre, r);
         }
         e.manaCampo = manaCampo;
         e.manaMano = extra;

@@ -260,10 +260,12 @@ mano: 1
 color: C
 campo: 3
 mano: 2
+no-endereza: si
 [mana] Grim Monolith
 color: C
 campo: 3
 mano: 1
+no-endereza: si
 [mana] Ancient Tomb
 campo: 2
 [mana] Gaea's Cradle

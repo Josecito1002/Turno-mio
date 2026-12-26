@@ -153,4 +153,5 @@ tocarlo ves primero las formas de ganar que te quedan.
   campo, se devuelve a la mano y se vuelve a lanzar.
 - `[mana]` con `un-color: si` (Lion's Eye Diamond): todo lo que da sale de un mismo color.
 - `[mana]` con `gratis: si`: se usa sin pagar su coste aunque tenga valor de maná (Simian y Elvish Spirit Guide).
+- `[mana]` con `no-endereza: si`: no se endereza en tu paso de enderezar (Grim Monolith, Mana Vault). Si está girada, el entrenador no cuenta su maná para el próximo turno.
 - `mano: pacto-esg` (Summoner's Pact): busca Elvish Spirit Guide y la exilias por una G.

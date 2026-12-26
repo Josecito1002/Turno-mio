@@ -92,10 +92,11 @@ public class ConsejoMulligan {
             if (fuera == null) for (Carta c : mano) if (!clave.contains(c.nombre)) fuera = c;
             if (fuera != null) { mano.remove(fuera); gemaExilia = fuera.nombre; }
         }
+        java.util.Set<Carta> trabadas = new java.util.HashSet<>(); // Grim Monolith / Mana Vault girados: no se enderezan
         for (int t = 1; t <= turnos; t++) {
             if ((t > 1 || !e.empiezas) && roba.hasNext()) { Carta r = roba.next(); mano.add(r); robados.add(r); }
             listas.clear();
-            for (Carta c : campo) { c.mareada = false; listas.add(c); } // empieza tu turno: ya no están mareadas
+            for (Carta c : campo) { c.mareada = false; if (!trabadas.contains(c)) listas.add(c); } // empieza tu turno: ya no están mareadas
             // baja una tierra (la primera que dé maná; si no, cualquiera)
             Carta tierra = null;
             for (Carta c : mano) if (c.tierra && (tierra == null || valor(c, 0) > valor(tierra, 0))) tierra = c;
@@ -105,6 +106,8 @@ public class ConsejoMulligan {
             List<String> unidades = new ArrayList<>();
             for (Carta c : listas) agregar(unidades, c, valor(c, criaturas));
             manaPorTurno[t] = unidades.size();
+            int deOtras = 0, gastado = 0;
+            for (Carta c : listas) if (!noEndereza(c)) deOtras += valor(c, criaturas);
             // ¿se abre algo con lo que hay, antes de gastar en fuentes?
             if (probar(e, mano, campo, unidades, t, false) || probar(e, mano, campo, unidades, t, true)) break;
             // baja fuentes de maná, de la más barata a la más cara (pagando sus colores)
@@ -114,11 +117,14 @@ public class ConsejoMulligan {
             for (Carta f : fs) {
                 if (!pagar(unidades, f.pips, f.vm)) continue;
                 mano.remove(f);
+                gastado += f.vm;
                 Carta k = copia(f, f.criatura && !sinGirar(f));
                 campo.add(k);
                 if (!k.mareada) agregar(unidades, k, valor(k, criaturas + (k.criatura ? 1 : 0)));
             }
             if (probar(e, mano, campo, unidades, t, false) || probar(e, mano, campo, unidades, t, true)) break;
+            // si para bajar fuentes hizo falta el maná de un Grim Monolith o Mana Vault, se queda girado
+            if (gastado > deOtras) for (Carta c : listas) if (noEndereza(c)) trabadas.add(c);
         }
         if (primerTurno > 0 && primerTurno <= 3) {
             veredicto = "Quédatela: con estas cartas ya se abre una línea en el turno " + primerTurno + ".";
@@ -180,6 +186,11 @@ public class ConsejoMulligan {
         u.clear();
         u.addAll(copia);
         return true;
+    }
+
+    private boolean noEndereza(Carta c) {
+        Guia.Mana m = datos(c);
+        return m != null && m.noEndereza;
     }
 
     private boolean sinGirar(Carta c) {
@@ -248,6 +259,7 @@ public class ConsejoMulligan {
                 if (!pagar(u, c.pips, c.vm)) continue;
                 for (int i = 0; i < base.vocalesSticker; i++) u.add(col);
                 e.rapidasMano.add(c.nombre);
+                e.manaDeMano.put(c.nombre, Math.max(0, base.vocalesSticker - c.vm));
                 continue;
             }
             int r = Integer.parseInt(m.mano.trim());
@@ -257,6 +269,7 @@ public class ConsejoMulligan {
             }
             for (int i = 0; i < r; i++) u.add(col);
             e.rapidasMano.add(c.nombre);
+            e.manaDeMano.put(c.nombre, esHechizo(c) ? r - c.vm : r);
         }
         // el maná del LED llega al final: lo que haya en la mano ya se lanzó o se descarta, así que no paga rituales
         if (led != null) for (int i = valor(led, 0); i > 0; i--) u.add("=lWUBRG"); // tres de un mismo color

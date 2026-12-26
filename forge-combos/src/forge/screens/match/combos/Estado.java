@@ -16,6 +16,7 @@ public class Estado {
     /** Maná extra que dan las cartas rápidas de tu mano (guías, Lotus Petal, rituales...). */
     public int manaMano;
     public final List<String> rapidasMano = new ArrayList<>();
+    public final java.util.Map<String, Integer> manaDeMano = new java.util.HashMap<>(); // maná neto que se contó de cada carta de la mano
     /** Maná del campo que tiene un precio (como Lion's Eye Diamond) y su aviso. */
     public int manaConNota;
     public final List<String> notasMana = new ArrayList<>();
