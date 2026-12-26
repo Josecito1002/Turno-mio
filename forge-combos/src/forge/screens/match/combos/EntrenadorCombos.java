@@ -432,7 +432,18 @@ public final class EntrenadorCombos {
         for (Player o : p.getOpponents()) manoRival = Math.max(manoRival, o.getCardsIn(ZoneType.Hand).size());
 
         int manaCampo = proximo ? 0 : p.getManaPool().totalMana();
-        agregar(e.unidades, "WUBRG", manaCampo); // la reserva: no se sabe de qué color, se cuenta como cualquiera
+        if (!proximo) {
+            // la reserva, con el color real de cada maná (el sticker del Goblin da R, Seething Song R...)
+            int contados = 0;
+            String[] letra = {"W", "U", "B", "R", "G", "C"};
+            byte[] col = forge.card.MagicColor.WUBRGC;
+            for (int i = 0; i < col.length; i++) {
+                int n = p.getManaPool().getAmountOfColor(col[i]);
+                agregar(e.unidades, letra[i], n);
+                contados += n;
+            }
+            agregar(e.unidades, "WUBRG", Math.max(0, manaCampo - contados)); // lo que no se pudo leer: cualquiera
+        }
         int grupo = 0;              // fuentes de un solo color (Lion's Eye Diamond)
         int mejorMana = 0;          // para Formidable Speaker: el permanente que más maná da
         String mejorColor = "WUBRG";
