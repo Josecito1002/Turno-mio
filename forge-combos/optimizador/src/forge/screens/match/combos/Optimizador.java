@@ -50,6 +50,8 @@ public class Optimizador {
 
     static Mesa mesa;          // modo mesa: contra tres mazos meta (rivales.txt y defensa.txt)
     static int defensaMinima;  // cartas de interacción o protección que siempre se quedan
+    static int defensaMaxima = 99;  // y como mucho (el modelo de mesa premia de más la interacción)
+    static int cambiosMaximos = 99; // cartas distintas de tu lista como mucho (con pocas partidas, los cambios de más son suerte)
     static String resumen = "";
 
     int defensa(List<String> l) {
@@ -118,9 +120,11 @@ public class Optimizador {
                 mesa = Mesa.leer(d.resolve("rivales.txt"), d.resolve("defensa.txt"));
             }
             if (l.matches("^defensa-minima:\\s*\\d+.*")) defensaMinima = Integer.parseInt(l.replaceAll("[^0-9]", ""));
+            if (l.matches("^defensa-maxima:\\s*\\d+.*")) defensaMaxima = Integer.parseInt(l.replaceAll("[^0-9]", ""));
+            if (l.matches("^cambios-maximos:\\s*\\d+.*")) cambiosMaximos = Integer.parseInt(l.replaceAll("[^0-9]", ""));
         }
         if (mesa != null) {
-            System.out.println("Modo mesa: " + mesa.rivales.size() + " mazos rivales, " + defensaMinima + " de defensa como mínimo");
+            System.out.println("Modo mesa: " + mesa.rivales.size() + " mazos rivales, defensa entre " + defensaMinima + " y " + defensaMaxima + ", hasta " + cambiosMaximos + " cambios");
             resumen = mesa.resumenRivales(2000);
             System.out.print(resumen);
         }
@@ -145,6 +149,7 @@ public class Optimizador {
         List<Lista> mejores = leer(dir.resolve("mejores.tsv"));
         mejores.removeIf(l -> (mesa != null) != (l.gana >= 0));
         mejores.removeIf(l -> l.n < partidas || !l.cartas.stream().allMatch(cat.cartas::containsKey));
+        mejores.removeIf(l -> distintas(base, l.cartas) > cambiosMaximos || o.defensa(l.cartas) > Math.max(defensaMaxima, o.defensa(base))); // límites nuevos
         Lista actual = mejores.isEmpty() ? suya : mejores.get(0);
         for (Lista l : mejores.subList(0, Math.min(3, mejores.size()))) o.evaluar(l, partidas * 4); // por si cambió la guía o el motor
         Collections.sort(mejores);
@@ -181,6 +186,8 @@ public class Optimizador {
             int tt = tierras(cat, nueva);
             if (!ok || tt < minT || tt > maxT) continue;
             if (o.defensa(nueva) < Math.min(defensaMinima, Math.max(o.defensa(base), defensaMinima))) continue;
+            if (o.defensa(nueva) > Math.max(defensaMaxima, o.defensa(base))) continue;
+            if (distintas(base, nueva) > cambiosMaximos) continue;
             Lista l = new Lista(nueva);
             if (!vistas.add(l.clave())) continue;
             o.evaluar(l, partidas);
@@ -201,6 +208,14 @@ public class Optimizador {
         Collections.sort(mejores);
         guardar(dir, mejores, suya, iter, aceptadas, cat);
         System.out.printf("Fin: %d listas probadas. Mejor: media T%.2f, gana %.1f%% (la tuya T%.2f, %.1f%%)%n", iter, mejores.get(0).media, mejores.get(0).gana, suya.media, suya.gana);
+    }
+
+    /** Cuántas cartas de la nueva no están en tu lista (contando copias de básicas). */
+    static int distintas(List<String> base, List<String> nueva) {
+        List<String> resto = new ArrayList<>(base);
+        int k = 0;
+        for (String n : nueva) if (!resto.remove(n)) k++;
+        return k;
     }
 
     static void guardarMejor(List<Lista> mejores, Lista l) {

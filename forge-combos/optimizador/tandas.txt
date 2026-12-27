@@ -1,9 +1,12 @@
 # Cambia este archivo (por ejemplo el número de abajo) y súbelo para arrancar cuatro tandas del optimizador.
 # minutos: lo que dura cada tanda buscando (GitHub corta a las 6 horas). partidas: partidas por lista probada.
 # modo: mesa = contra tres mazos meta (rivales.txt, defensa.txt); solitario = sin rival.
-# defensa-minima: cartas de interacción o protección (de defensa.txt, sin contar tierras) que siempre se quedan.
+# defensa-minima / defensa-maxima: cartas de interacción o protección (de defensa.txt, sin contar tierras) que se quedan, como mínimo y como máximo.
+# cambios-maximos: cuántas cartas distintas de tu lista puede tener una lista probada.
 minutos: 330
-partidas: 400
+partidas: 1000
 modo: mesa
 defensa-minima: 3
+defensa-maxima: 8
+cambios-maximos: 15
 arranque: 4

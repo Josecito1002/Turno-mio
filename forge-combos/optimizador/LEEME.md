@@ -34,3 +34,7 @@ contrahechizos. En tu turno de combo te responden ellos (lo que no es gratis nec
 Defense Grid, Veil of Summer, Deflecting Swat, las quitas) los para. Se ordena por partidas ganadas, y siempre se
 quedan al menos `defensa-minima` cartas de defensa (sin contar tierras). Los resultados del modo solitario quedaron en
 `resultados-solitario/`.
+
+Como el modelo de mesa premia de más la interacción, `defensa-maxima` pone un tope (8), y `cambios-maximos` (15) limita
+cuántas cartas distintas de tu lista puede tener una lista probada: con pocas partidas, los cambios de más entran por
+suerte. La primera tanda sin esos límites quedó en `resultados-mesa-sin-limites/` (21 cartas de defensa, 38 cambios).
