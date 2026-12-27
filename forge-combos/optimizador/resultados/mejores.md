@@ -11,55 +11,55 @@ Solos, sin nadie que los pare:
 
 Tu lista: gana el 12.6% de las partidas en la mesa; en solitario abre línea de media en el turno 5.41 (10000 partidas).
 
-En esta tanda: 17386 listas probadas, 2423 aceptadas como punto de partida.
+En esta tanda: 19175 listas probadas, 2692 aceptadas como punto de partida.
 
-## 1. Gana 16.7% · media turno 5.23 · T3 21.5% (1000 partidas)
-Entran: Aven Interrupter, Destiny Spinner, Dryad Arbor, Exotic Orchard, Last Chance, Prismatic Vista, Pyroblast, Savage Summoning, Shang-Chi, Master of Kung Fu, Shifting Woodland, Soul Partition, Spider Manifestation, Sunbaked Canyon, Talisman of Conviction, Tarnished Citadel
+## 1. Gana 18.4% · media turno 4.87 · T3 25.8% (1000 partidas)
+Entran: Arcane Signet, City of Traitors, Desperate Ritual, Destiny Spinner, Exotic Orchard, Fabled Passage, Gemstone Mine, Pyroblast, Red Elemental Blast, Somberwald Sage, Spider Manifestation, Survival of the Fittest, Talisman of Conviction, Talisman of Impulse, Veil of Summer
 
-Salen: Ancient Tomb, Badgermole Cub, Elvish Spirit Guide, Flooded Strand, Forest, Fury, Gaea's Cradle, Imperial Recruiter, Misty Rainforest, Pyrokinesis, Ranger-Captain of Eos, Temple Garden, Thunderclap, Tinder Wall, Witch Enchanter
+Salen: Badgermole Cub, Birthing Pod, City of Brass, Defense Grid, Final Fortune, Force of Vigor, Fury, Jeska's Will, Llanowar Elves, Open the Omenpaths, Sacred Foundry, Scalding Tarn, Silence, Springleaf Drum, Witch Enchanter
 
-## 2. Gana 16.6% · media turno 4.89 · T3 25.4% (1000 partidas)
-Entran: Commercial District, Emerald Charm, Erode, Fabled Passage, Grove of the Burnwillows, Heroic Intervention, Hexing Squelcher, Katilda, Dawnhart Prime, Ornithopter of Paradise, Plateau, Sage of the Maze, Shang-Chi, Master of Kung Fu, Snow-Covered Forest, Spire Garden, Veil of Summer
+## 2. Gana 18.3% · media turno 5.01 · T3 23.6% (4000 partidas)
+Entran: Arcane Signet, Bloodstained Mire, Desperate Ritual, Destiny Spinner, Exotic Orchard, Fabled Passage, Gemstone Mine, Incubation Druid, Pyroblast, Red Elemental Blast, Redirect Lightning, Shifting Woodland, Talisman of Conviction, Talisman of Impulse, Veil of Summer
 
-Salen: Avacyn's Pilgrim, Chance for Glory, Command Tower, Crop Rotation, Defense Grid, Flooded Strand, Force of Vigor, Fury, Jennifer Walters, Jeska's Will, Mountain, Springleaf Drum, Stomping Ground, Village Bell-Ringer, Witch Enchanter
+Salen: Badgermole Cub, Birthing Pod, City of Brass, Defense Grid, Final Fortune, Force of Vigor, Fury, High Market, Jeska's Will, Llanowar Elves, Open the Omenpaths, Scalding Tarn, Silence, Springleaf Drum, Witch Enchanter
 
-## 3. Gana 16.5% · media turno 5.18 · T3 21.2% (1000 partidas)
-Entran: Arcane Signet, Aven Interrupter, City of Traitors, Erode, Fellwar Stone, Gamble, Green Sun's Zenith, Heroic Intervention, Mind Stone, Pyretic Ritual, Rending Volley, Shang-Chi, Master of Kung Fu, Tarnished Citadel, Veil of Summer
+## 3. Gana 18.3% · media turno 4.90 · T3 26.4% (1000 partidas)
+Entran: Arcane Signet, City of Traitors, Commercial District, Erode, Exotic Orchard, Fabled Passage, Grand Abolisher, Pyroblast, Red Elemental Blast, Somberwald Sage, Spider Manifestation, Survival of the Fittest, Talisman of Conviction, Talisman of Impulse, Veil of Summer
 
-Salen: Ancient Tomb, Defense Grid, Delighted Halfling, Finale of Devastation, Flooded Strand, Fyndhorn Elves, Jennifer Walters, Jeska's Will, Ranger-Captain of Eos, Seething Song, The Jolly Balloon Man, Thunderclap, Wild Cantor, Witch Enchanter
+Salen: Badgermole Cub, Birthing Pod, City of Brass, Defense Grid, Final Fortune, Force of Vigor, Fury, Imperial Recruiter, Jeska's Will, Llanowar Elves, Sacred Foundry, Scalding Tarn, Silence, Springleaf Drum, Witch Enchanter
 
-## 4. Gana 16.5% · media turno 5.23 · T3 20.1% (1000 partidas)
-Entran: Aven Interrupter, Destiny Spinner, Dryad Arbor, Exotic Orchard, Last Chance, Prismatic Vista, Pyroblast, Reflecting Pool, Savage Summoning, Shang-Chi, Master of Kung Fu, Shifting Woodland, Soul Partition, Spider Manifestation, Talisman of Conviction, Tarnished Citadel
+## 4. Gana 18.3% · media turno 4.93 · T3 25.7% (1000 partidas)
+Entran: Arcane Signet, City of Traitors, Commercial District, Erode, Exotic Orchard, Fabled Passage, Heroic Intervention, Pyroblast, Red Elemental Blast, Somberwald Sage, Spider Manifestation, Talisman of Conviction, Talisman of Impulse, Veil of Summer
 
-Salen: Ancient Tomb, Badgermole Cub, Elvish Spirit Guide, Flooded Strand, Fury, Gaea's Cradle, Imperial Recruiter, Misty Rainforest, Pyrokinesis, Ranger-Captain of Eos, Temple Garden, Thunderclap, Tinder Wall, Witch Enchanter, Wooded Foothills
+Salen: Badgermole Cub, Birthing Pod, City of Brass, Defense Grid, Final Fortune, Force of Vigor, Fury, Imperial Recruiter, Jeska's Will, Llanowar Elves, Sacred Foundry, Scalding Tarn, Silence, Witch Enchanter
 
-## 5. Gana 16.5% · media turno 5.25 · T3 20.3% (1000 partidas)
-Entran: Aven Interrupter, Destiny Spinner, Dryad Arbor, Exotic Orchard, Last Chance, Prismatic Vista, Pyroblast, Reflecting Pool, Savage Summoning, Savannah, Shang-Chi, Master of Kung Fu, Shifting Woodland, Soul Partition, Spider Manifestation, Talisman of Conviction
+## 5. Gana 18.2% · media turno 5.00 · T3 25.0% (1000 partidas)
+Entran: Arcane Signet, City of Traitors, Desperate Ritual, Destiny Spinner, Exotic Orchard, Fabled Passage, Gemstone Mine, Pyroblast, Red Elemental Blast, Redirect Lightning, Somberwald Sage, Survival of the Fittest, Talisman of Conviction, Talisman of Impulse, Veil of Summer
 
-Salen: Ancient Tomb, Badgermole Cub, Elvish Spirit Guide, Flooded Strand, Force of Vigor, Fury, Gaea's Cradle, Imperial Recruiter, Misty Rainforest, Pyrokinesis, Scalding Tarn, Temple Garden, Thunderclap, Tinder Wall, Witch Enchanter
+Salen: Badgermole Cub, Birthing Pod, City of Brass, Defense Grid, Final Fortune, Force of Vigor, Fury, Jeska's Will, Llanowar Elves, Open the Omenpaths, Sacred Foundry, Scalding Tarn, Silence, Springleaf Drum, Witch Enchanter
 
-## 6. Gana 16.4% · media turno 5.37 · T3 20.2% (1000 partidas)
-Entran: Aven Interrupter, Destiny Spinner, Dryad Arbor, Exotic Orchard, Last Chance, Mountain, Prismatic Vista, Pyroblast, Savage Summoning, Shang-Chi, Master of Kung Fu, Shifting Woodland, Soul Partition, Spider Manifestation, Sunbaked Canyon, Tarnished Citadel
+## 6. Gana 18.1% · media turno 4.95 · T3 23.2% (4000 partidas)
+Entran: Arcane Signet, Bloodstained Mire, Desperate Ritual, Destiny Spinner, Exotic Orchard, Fabled Passage, Gemstone Mine, Incubation Druid, Pyroblast, Red Elemental Blast, Redirect Lightning, Shifting Woodland, Talisman of Conviction, Talisman of Impulse, Veil of Summer
 
-Salen: Ancient Tomb, Badgermole Cub, Elvish Spirit Guide, Faeburrow Elder, Flooded Strand, Forest, Fury, Gaea's Cradle, Misty Rainforest, Pyrokinesis, Ranger-Captain of Eos, Temple Garden, Thunderclap, Tinder Wall, Witch Enchanter
+Salen: Badgermole Cub, Birthing Pod, City of Brass, Defense Grid, Final Fortune, Force of Vigor, Fury, High Market, Jeska's Will, Llanowar Elves, Scalding Tarn, Silence, Springleaf Drum, Wild Cantor, Witch Enchanter
 
-## 7. Gana 16.4% · media turno 5.23 · T3 20.9% (4000 partidas)
-Entran: Aven Interrupter, Destiny Spinner, Dryad Arbor, Exotic Orchard, Last Chance, Prismatic Vista, Pyroblast, Reflecting Pool, Savage Summoning, Shang-Chi, Master of Kung Fu, Shifting Woodland, Soul Partition, Spider Manifestation, Talisman of Conviction, Tarnished Citadel
+## 7. Gana 18.1% · media turno 4.77 · T3 29.1% (1000 partidas)
+Entran: Arcane Signet, City of Traitors, Commercial District, Erode, Exotic Orchard, Fabled Passage, Gemstone Mine, Pyroblast, Red Elemental Blast, Somberwald Sage, Spider Manifestation, Survival of the Fittest, Talisman of Conviction, Talisman of Impulse, Veil of Summer
 
-Salen: Ancient Tomb, Badgermole Cub, Elvish Spirit Guide, Flooded Strand, Force of Vigor, Fury, Gaea's Cradle, Imperial Recruiter, Misty Rainforest, Pyrokinesis, Scalding Tarn, Temple Garden, Thunderclap, Tinder Wall, Witch Enchanter
+Salen: Badgermole Cub, Birthing Pod, City of Brass, Defense Grid, Final Fortune, Fury, Imperial Recruiter, Jeska's Will, Llanowar Elves, Nature's Rhythm, Sacred Foundry, Scalding Tarn, Silence, Springleaf Drum, Witch Enchanter
 
-## 8. Gana 16.3% · media turno 4.86 · T3 25.5% (10000 partidas)
-Entran: Emerald Charm, Erode, Fabled Passage, Grove of the Burnwillows, Heroic Intervention, Hexing Squelcher, Katilda, Dawnhart Prime, Ornithopter of Paradise, Plateau, Sage of the Maze, Shang-Chi, Master of Kung Fu, Snow-Covered Forest, Spire Garden, Starting Town, Veil of Summer
+## 8. Gana 18.0% · media turno 4.91 · T3 25.2% (1000 partidas)
+Entran: Arcane Signet, City of Traitors, Commercial District, Erode, Exotic Orchard, Fabled Passage, Forest, Heroic Intervention, Pyroblast, Red Elemental Blast, Somberwald Sage, Spider Manifestation, Talisman of Conviction, Talisman of Impulse, Veil of Summer
 
-Salen: Avacyn's Pilgrim, Chance for Glory, Command Tower, Crop Rotation, Defense Grid, Flooded Strand, Force of Vigor, Fury, Jennifer Walters, Jeska's Will, Mountain, Springleaf Drum, Stomping Ground, Village Bell-Ringer, Witch Enchanter
+Salen: Badgermole Cub, Birthing Pod, City of Brass, Coercive Recruiter, Defense Grid, Final Fortune, Force of Vigor, Fury, Imperial Recruiter, Jeska's Will, Llanowar Elves, Sacred Foundry, Scalding Tarn, Silence, Witch Enchanter
 
-## 9. Gana 16.3% · media turno 5.17 · T3 21.3% (1000 partidas)
-Entran: Allosaurus Shepherd, Aven Interrupter, Dryad Arbor, Last Chance, Orim's Chant, Plateau, Priest of Titania, Prismatic Vista, Sage of the Maze, Savannah, Shang-Chi, Master of Kung Fu, Shifting Woodland, Spider Manifestation, Talisman of Conviction, Unwanted Remake
+## 9. Gana 18.0% · media turno 4.94 · T3 26.5% (1000 partidas)
+Entran: Arcane Signet, City of Traitors, Desperate Ritual, Destiny Spinner, Exotic Orchard, Gemstone Mine, Goblin Cratermaker, Pyroblast, Red Elemental Blast, Somberwald Sage, Spider Manifestation, Survival of the Fittest, Talisman of Conviction, Talisman of Impulse, Veil of Summer
 
-Salen: Ancient Tomb, Badgermole Cub, Chance for Glory, City of Brass, Gaea's Cradle, Jennifer Walters, Llanowar Elves, Pyrokinesis, Rite of Flame, Scalding Tarn, Thunderclap, Tinder Wall, Village Bell-Ringer, Wild Cantor, Witch Enchanter
+Salen: Badgermole Cub, Birthing Pod, City of Brass, Defense Grid, Final Fortune, Force of Vigor, Fury, Jeska's Will, Llanowar Elves, Open the Omenpaths, Sacred Foundry, Scalding Tarn, Silence, Springleaf Drum, Witch Enchanter
 
-## 10. Gana 16.3% · media turno 5.30 · T3 23.3% (1000 partidas)
-Entran: Aven Interrupter, Emergence Zone, Flare of Fortitude, Gamble, Goblin Cratermaker, Green Sun's Zenith, Grove of the Burnwillows, Heroic Intervention, Pyretic Ritual, Relic of Legends, Snow-Covered Forest, Survival of the Fittest, Touch the Spirit Realm, Veil of Summer, Warrior's Oath
+## 10. Gana 18.0% · media turno 4.99 · T3 23.1% (10000 partidas)
+Entran: Arcane Signet, City of Traitors, Desperate Ritual, Destiny Spinner, Exotic Orchard, Fabled Passage, Gemstone Mine, Incubation Druid, Pyroblast, Red Elemental Blast, Redirect Lightning, Shifting Woodland, Talisman of Conviction, Talisman of Impulse, Veil of Summer
 
-Salen: Ancient Tomb, Defense Grid, Flooded Strand, Force of Vigor, Jennifer Walters, Jeska's Will, Ranger-Captain of Eos, Silence, Sol Ring, Stomping Ground, The Jolly Balloon Man, Thunderclap, Village Bell-Ringer, Wild Cantor, Witch Enchanter
+Salen: Badgermole Cub, Birthing Pod, City of Brass, Defense Grid, Final Fortune, Force of Vigor, Fury, High Market, Jeska's Will, Llanowar Elves, Open the Omenpaths, Scalding Tarn, Silence, Springleaf Drum, Witch Enchanter
 
