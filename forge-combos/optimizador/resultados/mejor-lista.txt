@@ -8,13 +8,13 @@
 1 Ashnod's Altar
 1 Avacyn's Pilgrim
 1 Birds of Paradise
+1 Bloodstained Mire
 1 Bloom Tender
 1 Boseiju, Who Endures
 1 Carpet of Flowers
 1 Cavern of Souls
 1 Chance for Glory
 1 Chrome Mox
-1 City of Traitors
 1 Coercive Recruiter
 1 Command Tower
 1 Crop Rotation
@@ -41,8 +41,8 @@
 1 Gemstone Caverns
 1 Gemstone Mine
 1 Grim Monolith
-1 High Market
 1 Imperial Recruiter
+1 Incubation Druid
 1 Infernal Plunge
 1 Jennifer Walters
 1 Karmic Guide
@@ -66,18 +66,18 @@
 1 Ragavan, Nimble Pilferer
 1 Ranger-Captain of Eos
 1 Red Elemental Blast
+1 Redirect Lightning
 1 Rite of Flame
 1 Ruby, Daring Tracker
+1 Sacred Foundry
 1 Seething Song
 1 Shaman of Forgotten Ways
+1 Shifting Woodland
 1 Simian Spirit Guide
 1 Sol Ring
-1 Somberwald Sage
-1 Spider Manifestation
 1 Squee, the Immortal
 1 Stomping Ground
 1 Summoner's Pact
-1 Survival of the Fittest
 1 Talisman of Conviction
 1 Talisman of Impulse
 1 Talon Gates of Madara
